@@ -331,3 +331,10 @@ The staged artifact hashes matched the audited PDFs, PNGs and counts.
 E07 report publication readback matched
 `5dc16e871ffe3f071f6ce1d09ff9d0b0c1d992f1`. Both reports are ready for
 user review. The execution revision remains the published E06 commit.
+
+## E07 user acceptance · 2026-12-03 JST
+
+The user approved the superdense color and Gong BB reports published in
+E07 commit `5dc16e871ffe3f071f6ce1d09ff9d0b0c1d992f1`. The extension status
+is `ACCEPTED`. Both runs used frozen E06 execution revision
+`7f179948b7623b6504a0e1cba055e908b026f43c`.
