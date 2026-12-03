@@ -226,7 +226,11 @@ class CorrectionWeightSpec:
         _identity(self.variable_domain, "variable_domain")
         _identity(self.probability_source, "probability_source")
         _identity(self.model_hash, "model_hash")
-        builtins = {"dem_mechanism": "raw_dem", "matching_graph_edge": "pre_correlation_graph"}
+        builtins = {
+            "dem_mechanism": "raw_dem",
+            "matching_graph_edge": "pre_correlation_graph",
+            "chromobius_mobius_graph_edge": "original_merged_mobius_graph",
+        }
         expected_source = builtins.get(self.variable_domain)
         if expected_source is not None and self.probability_source != expected_source:
             raise ValueError(f"{self.variable_domain} requires {expected_source} probabilities")

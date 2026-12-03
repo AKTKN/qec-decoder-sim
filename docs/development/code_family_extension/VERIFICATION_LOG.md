@@ -140,3 +140,42 @@ The E00 bounded native Relay probe on BB144, with unchanged default F64
 accuracy settings, averaged 0.6941 s/shot at p=.003 and 0.2190 s/shot at
 p=.002 for the full view on the measured core. These are pilot timings,
 not the acceptance experiment.
+
+E03 publication readback matched `3285788ff5aa9b8c7001764dcff829242d2a1324`.
+
+## E04 native Chromobius and Relay verification · 2026-12-03 JST
+
+The native fork is based on the exact 1.1.1 release. Push readback matched
+`1332b24387d3fca0fe9788201594ed6b0ae65345` on
+`AKTKN/chromobius:feat/original-mobius-prior`. The committed native change
+retains the original merged double weights from the embedded intermediate
+graph and scores the same selected edges used by the existing lift.
+Root independently reviewed the construction, endpoint normalization, and
+single decode path. The fork adds a diagnostic same-invocation witness.
+
+The first wheel selected system Python 3.10 in CMake. Its import preflight
+failed. The corrected Release build explicitly selected the Conda Python
+3.12 interpreter and produced only the expected CPython 3.12 module. The
+actual installed binary matched the prior isolated verification build
+byte for byte. Build, install, source and dependency hashes are documented
+in [CHROMOBIUS_BUILD.md](CHROMOBIUS_BUILD.md), with local logs
+`build/verification/E04-chromobius-build-python312.log` and
+`build/verification/E04-chromobius-install-py312.json`.
+
+`python -m pytest tests/benchmark/test_chromobius_native.py
+tests/benchmark/test_relay_families.py
+build/extension/chromobius-fork/src/chromobius/pybind/original_prior_pybind_test.py
+-q -rs --tb=short` ran in `qec-decoder-sim` from the checkout, with
+`CHROMOBIUS_STOCK_PATH` identifying the separately unpacked official
+CPython 3.12 wheel. Exit 0, 35 passed, zero skips. The unchanged
+`E04-gate.json` test-source digest is
+`908b047c34d2d774af9d085dd9b760accbaf1bd668c927c38bcf17939d2c2bd0`.
+Targeted Ruff passed.
+
+The 16 color physical points and both views matched 1,024 official stock
+native predictions. The original costs agreed with independent probability
+aggregation and selected-edge witnesses, including corner and parallel
+edges, plus byte-padding/layout fixtures. Direct native Relay comparisons
+matched costs, logical predictions, iterations and convergence for color,
+BB72 and BB144 samples. The prior-cost adapter rejected the stock
+quantized-only interface.
