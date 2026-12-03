@@ -15,6 +15,12 @@ from typing import Any
 import yaml
 
 GENERATOR = "stim.surface_code.rotated_memory_z"
+COLOR_PROVIDER = "builtin.superdense_color_memory"
+BB_PROVIDER = "builtin.gong_bb_memory"
+COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
+BB_PROFILE = "gong.ibm_circuit_noise.v1"
+_BB_CODES = {"bb72": (72, 6), "bb144": (144, 12)}
+_PROFILES = {COLOR_PROVIDER: COLOR_PROFILE, BB_PROVIDER: BB_PROFILE}
 NOISE_KNOBS = (
     "after_clifford_depolarization",
     "before_round_data_depolarization",
@@ -123,6 +129,113 @@ class PhysicalPoint:
 
 
 @dataclass(frozen=True, slots=True)
+class CircuitSpec:
+    """One validated physical point, independent of decoders and execution."""
+
+    provider: str
+    parameters: Mapping[str, Any]
+    provider_version: int = 1
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.provider, str)
+            or self.provider not in _PROFILES
+            or (type(self.provider_version) is not int or self.provider_version != 1)
+        ):
+            raise ValueError(
+                f"Unsupported provider/version {self.provider!r}/{self.provider_version}"
+            )
+        family_key = "distance" if self.provider == COLOR_PROVIDER else "code"
+        flag = "convert_to_cz" if self.provider == COLOR_PROVIDER else "hzh"
+        values = _mapping(
+            self.parameters,
+            "circuit.parameters",
+            required=(family_key, "rounds", "p"),
+            optional=("memory_basis", "noise_profile", flag),
+        )
+        if self.provider == COLOR_PROVIDER:
+            distance = _int(values["distance"], "circuit.parameters.distance", low=3)
+            if distance % 2 == 0:
+                raise ValueError("Color distance must be odd")
+        elif _string(values["code"], "circuit.parameters.code") not in _BB_CODES:
+            raise ValueError(f"Unknown Gong BB code {values['code']!r}")
+        if values.get("memory_basis", "Z") != "Z":
+            raise ValueError("Standard circuit providers support memory_basis Z")
+        profile = _PROFILES[self.provider]
+        if values.get("noise_profile", profile) != profile:
+            raise ValueError(f"Unsupported noise profile for {self.provider}: expected {profile}")
+        if _bool(values.get(flag, False), f"circuit.parameters.{flag}"):
+            raise ValueError(f"The pinned noise profile requires {flag}: false")
+        object.__setattr__(
+            self,
+            "parameters",
+            _freeze(
+                {
+                    family_key: values[family_key],
+                    "rounds": _int(
+                        values["rounds"],
+                        "circuit.parameters.rounds",
+                        low=2 if self.provider == COLOR_PROVIDER else 1,
+                    ),
+                    "p": _probability(values["p"], "circuit.parameters.p"),
+                    "memory_basis": "Z",
+                    "noise_profile": profile,
+                    flag: False,
+                },
+                "parameters",
+            ),
+        )
+
+    @property
+    def id(self) -> str:
+        return _digest(self.to_dict())
+
+    @property
+    def distance(self) -> int:
+        if self.provider == COLOR_PROVIDER:
+            return self.parameters["distance"]
+        return _BB_CODES[self.parameters["code"]][1]
+
+    @property
+    def n(self) -> int:
+        if self.provider == COLOR_PROVIDER:
+            return (3 * self.distance**2 + 1) // 4
+        return _BB_CODES[self.parameters["code"]][0]
+
+    @property
+    def k(self) -> int:
+        return 1 if self.provider == COLOR_PROVIDER else 12
+
+    @property
+    def construction(self) -> str:
+        if self.provider == COLOR_PROVIDER:
+            return f"superdense_d{self.distance}_z"
+        return self.parameters["code"]
+
+    @property
+    def rounds(self) -> int:
+        return self.parameters["rounds"]
+
+    @property
+    def p(self) -> float:
+        return self.parameters["p"]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "provider": self.provider,
+            "provider_version": self.provider_version,
+            "parameters": _plain(self.parameters),
+            "construction": self.construction,
+            "n": self.n,
+            "k": self.k,
+            "distance": self.distance,
+            "rounds": self.rounds,
+            "p": self.p,
+            "noise_profile": self.parameters["noise_profile"],
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class DecoderCase:
     id: str
     decoder: str
@@ -191,15 +304,40 @@ class StorageSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class AnalysisSpec:
+    metric: str
+    confidence_level: float = 0.95
+    interval: str = "clopper_pearson"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.metric, str) or self.metric not in {
+            "logical_bit_parity_per_round",
+            "logical_block_survival_per_round",
+        }:
+            raise ValueError(f"Unsupported analysis metric {self.metric!r}")
+        level = _number(self.confidence_level, "analysis.confidence_level")
+        if not 0 < level < 1:
+            raise ValueError("analysis.confidence_level must be between zero and one")
+        if self.interval != "clopper_pearson":
+            raise ValueError("analysis.interval must be clopper_pearson")
+        object.__setattr__(self, "confidence_level", level)
+
+    @property
+    def id(self) -> str:
+        return _digest(asdict(self))
+
+
+@dataclass(frozen=True, slots=True)
 class ExperimentSpec:
     name: str
     generator: str
-    points: tuple[PhysicalPoint, ...]
+    points: tuple[PhysicalPoint | CircuitSpec, ...]
     cases: tuple[DecoderCase, ...]
     sampling: SamplingSpec
     execution: ExecutionSpec
     storage: StorageSpec
     schema_version: int = 1
+    analysis: AnalysisSpec | None = None
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> ExperimentSpec:
@@ -212,6 +350,12 @@ class ExperimentSpec:
 
     @classmethod
     def from_mapping(cls, data: Mapping[str, Any], *, base_dir: str | Path = ".") -> ExperimentSpec:
+        if (
+            isinstance(data, Mapping)
+            and type(data.get("schema_version")) is int
+            and data["schema_version"] == 2
+        ):
+            return _experiment_v2(data, Path(base_dir).resolve())
         root = _mapping(
             data,
             "config",
@@ -219,7 +363,7 @@ class ExperimentSpec:
             optional=("execution",),
         )
         if type(root["schema_version"]) is not int or root["schema_version"] != 1:
-            raise ValueError("schema_version must be 1")
+            raise ValueError("schema_version must be 1 or 2")
         experiment = _mapping(
             root["experiment"],
             "experiment",
@@ -246,7 +390,7 @@ class ExperimentSpec:
         )
 
     @property
-    def expanded_cases(self) -> Iterator[tuple[PhysicalPoint, DecoderCase]]:
+    def expanded_cases(self) -> Iterator[tuple[PhysicalPoint | CircuitSpec, DecoderCase]]:
         return product(self.points, self.cases)
 
     @property
@@ -269,12 +413,15 @@ class ExperimentSpec:
 
     def to_dict(self) -> dict[str, Any]:
         """Expanded, JSON-compatible configuration for provenance and manifests."""
-        return {
+        result = {
             **self.scientific_spec,
             "name": self.name,
             "execution": asdict(self.execution),
             "storage": _plain(asdict(self.storage)),
         }
+        if self.analysis is not None:
+            result["analysis"] = {**asdict(self.analysis), "id": self.analysis.id}
+        return result
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -386,7 +533,92 @@ def _points(experiment: Mapping[str, Any]) -> tuple[PhysicalPoint, ...]:
     )
 
 
-def _cases(decoders: Any, modes: tuple[str, ...]) -> tuple[DecoderCase, ...]:
+def _experiment_v2(data: Mapping[str, Any], base_dir: Path) -> ExperimentSpec:
+    root = _mapping(
+        data,
+        "config",
+        required=("schema_version", "experiment", "sampling", "decoders", "storage"),
+        optional=("execution", "analysis"),
+    )
+    experiment = _mapping(root["experiment"], "experiment", required=("name", "circuit"))
+    circuit = _mapping(
+        experiment["circuit"],
+        "experiment.circuit",
+        required=("provider", "provider_version", "parameters"),
+    )
+    provider = _string(circuit["provider"], "experiment.circuit.provider")
+    if provider not in _PROFILES:
+        raise ValueError(f"Unsupported circuit provider {provider!r}")
+    color = provider == COLOR_PROVIDER
+    sweep_key, point_key = ("distances", "distance") if color else ("codes", "code")
+    flag = "convert_to_cz" if color else "hzh"
+    params = _mapping(
+        circuit["parameters"],
+        "experiment.circuit.parameters",
+        required=(sweep_key, "rounds", "p_values"),
+        optional=("memory_basis", "noise_profile", flag),
+    )
+    construction_values = tuple(_sequence(params[sweep_key], sweep_key))
+    probability_values = tuple(
+        _probability(p, "p_values") for p in _sequence(params["p_values"], "p_values")
+    )
+    _unique(probability_values, "p_values")
+    if color:
+        construction_values = tuple(_int(item, sweep_key, low=3) for item in construction_values)
+    else:
+        construction_values = tuple(_string(item, sweep_key) for item in construction_values)
+        if any(item not in _BB_CODES for item in construction_values):
+            raise ValueError("Gong BB codes must use bb72 or bb144")
+    _unique(construction_values, sweep_key)
+    rounds = params["rounds"]
+    selector = "distance" if color else "nominal_distance"
+    if rounds != selector:
+        rounds = _int(rounds, f"rounds (integer or {selector!r})", low=2 if color else 1)
+    common = {key: params[key] for key in ("memory_basis", "noise_profile", flag) if key in params}
+    points = []
+    for construction, p in product(construction_values, probability_values):
+        distance = construction if color else _BB_CODES[construction][1]
+        points.append(
+            CircuitSpec(
+                provider,
+                {
+                    **common,
+                    point_key: construction,
+                    "p": p,
+                    "rounds": distance if rounds == selector else rounds,
+                },
+                circuit["provider_version"],
+            )
+        )
+    analysis_values = _mapping(
+        root.get("analysis", {}),
+        "analysis",
+        optional=("metric", "confidence_level", "interval"),
+    )
+    analysis = AnalysisSpec(
+        **{
+            "metric": "logical_bit_parity_per_round"
+            if color
+            else "logical_block_survival_per_round",
+            **analysis_values,
+        }
+    )
+    if not color and analysis.metric == "logical_bit_parity_per_round":
+        raise ValueError("Gong BB block analysis requires logical_block_survival_per_round")
+    return ExperimentSpec(
+        _string(experiment["name"], "experiment.name"),
+        provider,
+        tuple(points),
+        _cases(root["decoders"], None),
+        _sampling(root["sampling"]),
+        _execution(root.get("execution", {})),
+        _storage(root["storage"], base_dir),
+        schema_version=2,
+        analysis=analysis,
+    )
+
+
+def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, ...]:
     cases = []
     ids = set()
     for index, value in enumerate(_sequence(decoders, "decoders")):
@@ -394,7 +626,7 @@ def _cases(decoders: Any, modes: tuple[str, ...]) -> tuple[DecoderCase, ...]:
         decoder = _mapping(
             value,
             field,
-            required=("id", "adapter"),
+            required=("id", "adapter") if modes is not None else ("id", "adapter", "views"),
             optional=("parameters", "mode_overrides", "metadata"),
         )
         ident = _string(decoder["id"], f"{field}.id")
@@ -404,8 +636,20 @@ def _cases(decoders: Any, modes: tuple[str, ...]) -> tuple[DecoderCase, ...]:
             raise ValueError(f"Duplicate decoder id: {ident!r}")
         ids.add(ident)
         adapter = _string(decoder["adapter"], f"{field}.adapter")
-        if adapter not in ("pymatching", "relay_bp") and not re.fullmatch(_FACTORY_PATH, adapter):
+        builtin = adapter in ("pymatching", "relay_bp") or (
+            adapter == "chromobius" and modes is None
+        )
+        if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
+        requested = modes
+        if requested is None:
+            requested = tuple(
+                _string(view, f"{field}.views")
+                for view in _sequence(decoder["views"], f"{field}.views")
+            )
+            _unique(requested, f"{field}.views")
+            if set(requested) - set(MODES):
+                raise ValueError(f"{field}.views must use {', '.join(MODES)}")
         default_metadata = RELAY_METADATA if adapter == "relay_bp" else ()
         metadata = tuple(
             _string(name, f"{field}.metadata")
@@ -416,19 +660,20 @@ def _cases(decoders: Any, modes: tuple[str, ...]) -> tuple[DecoderCase, ...]:
         _unique(metadata, f"{field}.metadata")
         if any(not re.fullmatch(_METADATA_NAME, name) for name in metadata):
             raise ValueError(f"{field}.metadata entries must be namespaced")
-        if adapter in ("pymatching", "relay_bp") and set(metadata) != set(default_metadata):
+        if builtin and set(metadata) != set(default_metadata):
             raise ValueError(f"{field}.metadata must be {list(default_metadata)!r} for {adapter}")
         if adapter == "relay_bp":
             metadata = RELAY_METADATA
         allowed = {
             "pymatching": ("enable_correlations",),
             "relay_bp": tuple(RELAY_DEFAULTS),
+            "chromobius": (),
         }.get(adapter)
         common = _mapping(decoder.get("parameters", {}), f"{field}.parameters", optional=allowed)
         overrides = _mapping(
-            decoder.get("mode_overrides", {}), f"{field}.mode_overrides", optional=modes
+            decoder.get("mode_overrides", {}), f"{field}.mode_overrides", optional=requested
         )
-        for mode in modes:
+        for mode in requested:
             mode_field = f"{field}.mode_overrides.{mode}"
             override = _mapping(overrides.get(mode, {}), mode_field, optional=allowed)
             parameters = {**common, **override}

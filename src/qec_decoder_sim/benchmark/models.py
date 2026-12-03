@@ -241,8 +241,9 @@ class PreparedView:
     num_observables: int
     detector_map: tuple[int, ...]
     raw_dem: str
-    decomposed_dem: str
+    decomposed_dem: str | None
     model_hash: str
+    color_coordinates: bool = False
 
     def __post_init__(self) -> None:
         _identity(self.mode, "mode")
@@ -254,8 +255,10 @@ class PreparedView:
         )
         if len(detector_map) != detectors or len(set(detector_map)) != detectors:
             raise ValueError("detector_map must contain one distinct full ID per view detector")
-        if not isinstance(self.raw_dem, str) or not isinstance(self.decomposed_dem, str):
-            raise TypeError("raw_dem and decomposed_dem must be serialized DEM text")
+        if not isinstance(self.raw_dem, str) or (
+            self.decomposed_dem is not None and not isinstance(self.decomposed_dem, str)
+        ):
+            raise TypeError("DEM artifacts must be serialized text, or None for an optional DEM")
         object.__setattr__(self, "num_detectors", detectors)
         object.__setattr__(self, "num_observables", observables)
         object.__setattr__(self, "detector_map", detector_map)
@@ -312,7 +315,9 @@ class SampleBlock:
         if not truth.shape[0] or not truth.shape[1] or len(packed) != len(truth):
             raise ValueError("packed_detectors and actual_obs_value must share nonempty shot rows")
         if shot_start != block_id * _SAMPLING_BLOCK_SIZE or len(truth) > _SAMPLING_BLOCK_SIZE:
-            raise ValueError("sample block must begin at its fixed offset and contain at most 256 shots")
+            raise ValueError(
+                "sample block must begin at its fixed offset and contain at most 256 shots"
+            )
         if shot_start + len(truth) - 1 > _MAX_SHOT_ID:
             raise ValueError("shot IDs must fit in signed 64-bit integers")
         object.__setattr__(self, "block_id", block_id)

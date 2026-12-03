@@ -4,22 +4,22 @@ This file tracks the new extension. The accepted P08 surface status remains hist
 
 | Field | Initial value |
 | --- | --- |
-| State | E00_VERIFIED |
-| Current phase | E00 |
+| State | E01_VERIFIED |
+| Current phase | E01 |
 | Reviewed baseline | `b0f320f88f2dba060e27310f99a74b4f08729544` |
 | Actual local HEAD / branch | `b0f320f88f2dba060e27310f99a74b4f08729544` at start |
 | Extension branch | `feat/code-family-extension` from the accepted surface baseline |
 | Conda environment | `qec-decoder-sim`; Stim 1.16.0, PyMatching 2.4.0, pinned Relay and rsmf verified |
 | Active agent ownership | Root integrates E01; E00-C and E00-B independently verified source lineage; E04-N researches native patch |
 | Active smoke processes | None |
-| Last verified extension phase | E00 |
-| Last published extension SHA | None |
+| Last verified extension phase | E01 |
+| Last published extension SHA | E00 `91814ec13d44c04beaa9da25c6b62043a5fd6740` |
 | Native Chromobius fork | Writable user fork `AKTKN/chromobius` verified. Stock release requires an exact-cost patch. |
 | User acceptance | Not yet requested for the extension |
 
 ## Next action
 
-Publish E00 and implement E01 independently usable circuit and decoder contracts.
+Publish E01. Integrate the pinned superdense (E02) and Gong BB (E03) providers serially while the reviewed native Chromobius fork builds.
 
 ## Controller ledger template
 

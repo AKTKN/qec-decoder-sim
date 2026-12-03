@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 
 import numpy as np
 import stim
 from numpy.typing import NDArray
 from scipy.sparse import csr_matrix
+
+STRICT_DEM_OPTIONS = MappingProxyType(
+    {
+        "ignore_decomposition_failures": False,
+        "approximate_disjoint_errors": False,
+        "allow_gauge_detectors": False,
+        "flatten_loops": False,
+    }
+)
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -23,9 +33,7 @@ def strict_dem(circuit: stim.Circuit, *, decompose_errors: bool) -> stim.Detecto
     """Analyze without approximations, preserving Stim's normal loop folding."""
     return circuit.detector_error_model(
         decompose_errors=decompose_errors,
-        ignore_decomposition_failures=False,
-        approximate_disjoint_errors=False,
-        allow_gauge_detectors=False,
+        **STRICT_DEM_OPTIONS,
     )
 
 

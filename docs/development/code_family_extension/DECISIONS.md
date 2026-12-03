@@ -24,3 +24,9 @@ This ledger separates explicit user requirements from implementation choices mad
 A different noise profile, generator/transpilation schedule, logical basis, round convention, DEM merge/flatten policy, common cost meaning, main smoke arm/budget, or failure metric changes the experiment and must be recorded before execution. Routine module naming and implementation details can be resolved by the controller without asking for new permission.
 
 If a source update changes one of these scientific properties, either retain the audited pin or state and test the new variant. Do not silently use a moving upstream branch. No fork is required merely to package licensed generator source under a private namespace; a fork is appropriate when modifying the native dependency's internal cost interface.
+
+- E01 uses `sampling.raw.dem` as the canonical v2 full model. The `xyz`
+  decoder view shares that file and stores its map separately. Version 1
+  keeps the existing artifact names and sampling identity. Legacy external
+  factories retain access to the optional decomposition unless the factory
+  declares its own `DecoderRequirements`.

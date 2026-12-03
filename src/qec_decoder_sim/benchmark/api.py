@@ -263,7 +263,7 @@ def _prepare(spec: ExperimentSpec, revision: str | None) -> _PreparedRun:
             tuning.row_group_bytes or 4 * _MIB
         )
     for point in spec.points:
-        prepared = prepare_point(point)
+        prepared = prepare_point(point, spec.cases)
         plan = PointPlan(prepared, spec.sampling, spec.cases)
         plans.append(plan)
         files = {name: text.encode("utf-8") for name, text in prepared.artifact_text().items()}

@@ -50,6 +50,8 @@ class PyMatchingDecoder:
         self._enable_correlations = enable_correlations
         self._num_detectors = view.num_detectors
         self._num_observables = view.num_observables
+        if view.decomposed_dem is None:
+            raise ValueError("PyMatching requires a strict decomposed DEM")
         dem = stim.DetectorErrorModel(view.decomposed_dem)
         if dem.num_detectors != self._num_detectors or dem.num_observables > self._num_observables:
             raise ValueError("PyMatching DEM dimensions disagree with the prepared view")

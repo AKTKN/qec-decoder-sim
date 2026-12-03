@@ -2,7 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from .config import ExperimentSpec
+from .adapters import DecoderRequirements, DecoderSpec, compile_decoder, decoder_requirements
+from .config import AnalysisSpec, CircuitSpec, ExperimentSpec
 from .models import (
     CorrectionWeightSpec,
     Decoder,
@@ -16,26 +17,42 @@ from .models import (
     SampleBlock,
     SamplingIdentity,
 )
+from .prepare import PreparedPoint, ViewSpec, prepare_circuit
+from .providers import CircuitArtifact, CircuitProvider, DetectorInfo, ObservableInfo, build_circuit
 
 if TYPE_CHECKING:
     from .api import RunResult, ShotResult, open_run, run
 
 __all__ = [
+    "AnalysisSpec",
+    "CircuitArtifact",
+    "CircuitProvider",
+    "CircuitSpec",
     "CorrectionWeightSpec",
     "Decoder",
     "DecoderBatch",
     "DecoderDescriptor",
     "DecoderFactory",
+    "DecoderRequirements",
+    "DecoderSpec",
+    "DetectorInfo",
     "EvaluatedBatch",
     "ExperimentSpec",
     "MetadataField",
     "MetadataSchema",
+    "ObservableInfo",
+    "PreparedPoint",
     "PreparedView",
     "RunResult",
     "SampleBlock",
     "SamplingIdentity",
     "ShotResult",
+    "ViewSpec",
+    "build_circuit",
+    "compile_decoder",
+    "decoder_requirements",
     "open_run",
+    "prepare_circuit",
     "run",
 ]
 

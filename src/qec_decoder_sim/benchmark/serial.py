@@ -56,9 +56,9 @@ class PointExecutor:
         expected_descriptors: Mapping[str, DecoderDescriptor] | None = None,
     ) -> None:
         self.plan = plan
-        self.full_view = plan.prepared.views["xyz"]
+        self.sampling_model = plan.prepared.sampling_model
         self.sampler = DemSampler(
-            self.full_view.raw_dem,
+            self.sampling_model.raw_dem,
             plan.sampling_identity,
             plan.sampling.shots_per_point,
             cache_bytes=cache_bytes,
@@ -96,7 +96,7 @@ class PointExecutor:
         cases = tuple(self.decoders) if case_ids is None else case_ids
         if not cases or len(set(cases)) != len(cases) or not set(cases) <= self.decoders.keys():
             raise ValueError("evaluation case IDs must be unique, known and nonempty")
-        num_observables = self.full_view.num_observables
+        num_observables = self.sampling_model.num_observables
         truth = np.empty((count, num_observables), dtype=bool)
         decoder_seconds = dict.fromkeys(cases, 0.0)
         buffers = {
@@ -120,7 +120,7 @@ class PointExecutor:
                 for offset in range(source, selection.stop, batches[ident]):
                     end = min(selection.stop, offset + batches[ident])
                     packed = block.packed_detectors[offset:end]
-                    detectors = unpack_detectors(packed, self.full_view.num_detectors)
+                    detectors = unpack_detectors(packed, self.sampling_model.num_detectors)
                     projected = np.take(detectors, self.detector_indices[ident], axis=1)
                     output = decoder.decode_batch(projected)
                     output.validate(
@@ -178,7 +178,9 @@ def iter_serial(
         raise ValueError("task_shots must be a positive integer")
     total = spec.sampling.shots_per_point
     for point in spec.points:
-        executor = PointExecutor(PointPlan(prepare_point(point), spec.sampling, spec.cases))
+        executor = PointExecutor(
+            PointPlan(prepare_point(point, spec.cases), spec.sampling, spec.cases)
+        )
         for start in range(0, total, task_shots):
             yield from executor.evaluate(
                 start, min(total, start + task_shots), microbatch_shots=microbatch_shots

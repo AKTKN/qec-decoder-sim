@@ -200,13 +200,13 @@ def case_resources(
     import stim
 
     profiles = []
-    full_detectors = point.prepared.views["xyz"].num_detectors
+    full_detectors = point.prepared.sampling_model.num_detectors
     for case in point.cases:
         view = point.prepared.views[case.mode]
         descriptor = descriptors[case.id]
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
-        model = 6 * (len(view.raw_dem.encode()) + len(view.decomposed_dem.encode()))
+        model = 6 * (len(view.raw_dem.encode()) + len((view.decomposed_dem or "").encode()))
         if case.adapter == "relay_bp":
             mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
             # Detailed native results retain float64 posterior arrays until the

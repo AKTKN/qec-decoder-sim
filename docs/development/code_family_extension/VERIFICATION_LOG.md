@@ -72,3 +72,25 @@ were outside staging. Flat delegation ran three independent source tasks.
   the legacy time-coordinate defect. Evidence
   `build/extension/bb/probe_results.json` SHA-256
   `d5156cee07dce9ebb41e9530fd6faf28c3169925553d322b1929cf3dec41e91a`.
+
+E00 publication readback matched `91814ec13d44c04beaa9da25c6b62043a5fd6740`
+on `origin/feat/code-family-extension`.
+
+## E01 independent circuit and decoder contracts · 2026-12-03 JST
+
+`python -m pytest tests/benchmark -q -rs --tb=short` under
+`qec-decoder-sim` with checkout `PYTHONPATH` exited 0 with 180 passes and
+zero skips. The unchanged `build/verification/E01-verified.json` source
+manifest digest is
+`d9354bd4194e4b30d6ff1cf9adcb45d46e4712a6ba5b97a74dd1b0e2bc3f2abb`.
+Ruff and the staged diff check passed.
+
+Version 1 retains its accepted physical identity and artifact bytes. The
+reader opened the accepted local run. Version 2 resolves family sweeps to
+immutable points, with decoder requirements per requested view and a
+separate analysis identity. The independent native Relay test prepared a
+strict hypergraph with a retained logical-only term and 12 observables,
+without constructing its unavailable decomposition. Both view choices
+produced the same canonical sample identity. Independent review added
+preflight checks for mismatched logical counts and claimed color coordinates,
+and made strict DEM extraction and the recorded repeat policy explicit.
