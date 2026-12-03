@@ -80,6 +80,15 @@ the logged JSON evidence, encoded as compact JSON in file order.
 | `P00-helper-tests.json` | `fe8ade0cf2c23ad9620225e0e3dd9b4cedad73bde5182da8675ae7f998647121` |
 | `P00-rsmf.json` | `d1b7720c90be0c7bd5287387db741268cff471a49bfab6381fec645f578bc39a` |
 
+### Publication
+
+Root reviewed all 34 staged paths against the installer and P00 ownership.
+`git diff --cached --check` exited 0. `git push --set-upstream origin
+feat/benchmark-platform-v1:refs/heads/feat/benchmark-platform-v1` exited 0.
+`git ls-remote --exit-code origin refs/heads/feat/benchmark-platform-v1` exited
+0 and returned `9ab9af927bdd94604ead5c9e263753bd6171557e`, equal to the P00
+commit. The status closure moves the checkout to `READY_FOR_IMPLEMENTATION`.
+
 ### Evidence format for subsequent phases
 
 Append one concise record per completed gate or material failure. Keep full

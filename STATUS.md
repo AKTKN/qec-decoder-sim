@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| State | VERIFIED |
+| State | READY_FOR_IMPLEMENTATION |
 | Current phase | P00 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
@@ -12,19 +12,20 @@
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
 | Last verified source identity | P00 content manifests in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | None |
+| Last published phase SHA | P00 `9ab9af927bdd94604ead5c9e263753bd6171557e` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish the verified P00 commit and compare the feature branch SHA with `origin`.
+Begin P01 in a new Codex chat with the [implementation prompt](docs/development/prompts/01_implement.md).
+Use the verified feature branch and `qec-decoder-sim` environment.
 
 ## Phase ledger
 
 | Phase | Implementation / gate | Review | Commit | Remote verification |
 | --- | --- | --- | --- | --- |
-| P00 | VERIFIED | Independent review completed | Pending | Pending |
+| P00 | PUBLISHED | Independent review completed | `9ab9af927bdd94604ead5c9e263753bd6171557e` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P01 | NOT_STARTED | — | — | — |
 | P02 | NOT_STARTED | — | — | — |
 | P03 | NOT_STARTED | — | — | — |
@@ -38,7 +39,7 @@ Publish the verified P00 commit and compare the feature branch SHA with `origin`
 
 | Task ID | Agent / parent | Writable paths | Dependency | State / evidence |
 | --- | --- | --- | --- | --- |
-| P00 | Root | Bootstrap paths, Git, Conda, shared evidence | None | Verified, publication pending |
+| P00 | Root | Bootstrap paths, Git, Conda, shared evidence | None | Gate and publication complete |
 | P00-A | Repository audit / root | Read-only | Installer report and Git checkout | Audited handoff, user changes and IDE runtime |
 | P00-B | Native API research / root | Read-only | Dependency pins and upstream source | Checked Relay source identity, toolchain and native probe |
 | P00-R | Reviewer / root | Read-only | Frozen bootstrap subset | Reviewed scripts, agent config, prompts and ownership boundaries |
