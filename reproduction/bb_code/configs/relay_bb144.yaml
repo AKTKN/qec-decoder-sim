@@ -22,12 +22,12 @@ sampling:
 decoders:
   - id: relay_bp
     adapter: paper_relay_check_matrices
-    views: [xyz, z_only]
+    views: [z_only]
     parameters:
       input_dem: raw
       alpha: 1.0
-      gamma0: 0.15000000000000002
-      gamma_dist_interval: [-0.22628432386414646, 0.6216020925981884]
+      gamma0: 0.125
+      gamma_dist_interval: [-0.24, 0.66]
       pre_iter: 80
       num_sets: 300
       set_max_iter: 60
