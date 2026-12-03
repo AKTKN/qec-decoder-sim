@@ -139,7 +139,7 @@ The BB72 standard pilot has a separate configuration and output.
 Independent review resolved the 25 plan YAMLs and compiled all 37
 production native arms at their exact probabilities and rounds with zero
 shots. It checked destinations, requested budgets, immutable circuit
-checksums, model/decoder options, exact Beta-quartile interval endpoints
+checksums, model/decoder options, exact Beta-quantile interval endpoints
 and the Sinter transform. The evidence is
 `build/reproduction/package/r04/exact-plan-models.log`.
 
@@ -151,3 +151,76 @@ exported the five-file transfer bundle and `--counts-dir` redrew it with
 byte-identical simulation CSV. Tests rejected altered input digests and
 changed publisher counts even when supplied a replacement digest.
 These probes are R04 evidence. The installed-wheel pilots belong to R05.
+
+Remote readback matched R04 `e07599674f8458418d9e87c494633ddc29fcf223`.
+
+## R05 installed-wheel pilot verification · 2026-12-03 JST
+
+`python -m pytest tests/benchmark tests/reproduction tests/development
+-q -rs --tb=short` exited 0 with 377 passes and zero skips from the frozen
+checkout in `qec-decoder-sim`. The official stock Chromobius wheel was
+available separately for the same-input regression. The unchanged source
+manifest digest in `build/reproduction/evidence/R05-regression.json` is
+`08b5457fcafa8254824c2adc9117326f59a5d6ee8c7fd579fe0b0eca34d5dd20`.
+
+The separate legacy command on `tests/test_noise_gate_decomposition.py`
+and `tests/test_extended_memory_experiment.py` exited 1 with 51 passes,
+five failures from the existing optional `ldpc` dependency, and one skip
+for an import-error branch because Chromobius is present. No legacy code
+paths were altered to suppress these results. The log and source record
+are `R05-legacy.log` and `R05-legacy.json` in the evidence directory.
+
+The frozen R04 checkout ran `bootstrap.sh --offline` and `--verify-only`
+with exit 0, including `pip check`. The installed project wheel digest is
+`6ce9a99c07b5afb04df812c6b6f2216632f4e0a42afd28c4d00366c208b56ab6`.
+Four pilots use the installed public CLI from an external working directory
+with `PYTHONPATH` unset. The 22 exact production configurations also passed
+installed native preflight with zero production shots, yielding actual
+per-config memory and writer estimates in `R05-production-preflight.json`.
+
+The original BB144 pilot coordinator received SIGTERM after its first
+16-shot task. It drained the already submitted second task, committed
+generation 2 with 64 rows, and returned 130. The checkpoint auditor stored
+all 64 row digests and the runtime log prefix. Its snapshot SHA-256 is
+`add4ad85e6e12fd0199ad40d77fcd54c4c9161fa8e7b999478267a18a66a1e7f`.
+Root reserved the automatic continuation's exclusive log to hand off to
+a separate tuned command. The first orchestrator therefore exited 1
+after capturing the checkpoint. The replacement changes CPU budget from
+4 to 8 and fixes both task and native microbatch width to one shot. The
+canonical science and analysis identities and durable output path agree.
+It read generation 2 and selected five workers under the observed local
+memory budget. Its final result is recorded by the continuation gate.
+
+The continuation exited 0 after 1,192.53 logged seconds, with an unchanged
+input manifest digest of
+`ce90110ad6ecc6064a70b6a7771376b2d6d13e5a534a9eada39f873802b1cd96`
+in `R05-bb-resume.json`. The final BB run committed 512 rows, coalesced
+into one Parquet segment in generation 81. All four pilots completed.
+The local per-arm counts, run IDs and resource measurements are in
+[LOCAL_PILOTS.md](LOCAL_PILOTS.md). The supplementary BB72 check confirmed
+the full set of 256 shot IDs and the shared 12-bit truth in both views.
+
+The three analysis wrappers completed with exit 0, each generating a
+vector PDF, 200 dpi PNG, exact counts, caption and provenance. Root
+inspected all three PNGs. The surface counts-only export ran with only
+the Conda binary directory in `PATH`. Redraw with the TeX environment
+reproduced the original PNG and simulation CSV byte for byte.
+
+| Family | PDF SHA-256 | PNG SHA-256 |
+| --- | --- | --- |
+| Surface | `1fd6dc8010ec0ed462b2189c6936b821185d7ec308c4158ed27a106dbaa312bd` | `3726b0349c6ea1e15ad448252dffdce7f22e966324cd7ec3481fddc547992795` |
+| Color | `56000197169d03dc13c4eac5e5eb125dc628aa4b2d5cc421ef4159f780646bfa` | `cef577c2c7d58aed97b74d0f5f7d54129fd097cfa7664c11d70b68caa86edb4f` |
+| BB144 | `1eb765326f60b87ffbcdb9e42c45226b04c9e5b1481800a3bdbd9f8e54f9792f` | `80de2e856f075d5f92e30930f0a9cf5fe07f4764c00f22ca9a8698808a37572b` |
+
+The independent installed-wheel gate replayed all 768 primary physical
+shots and checked all 1,536 committed rows across six arms. It matched
+14 direct native predictions and prior costs, including BB witnesses
+with nonconvergence in both views. All 64 interrupted BB rows survived
+byte-for-byte, and the resumed submitted ranges did not repeat those IDs.
+The three report audits recomputed the reference joins, counts, confidence
+intervals, metric coordinates and pixel-exact PDF rasterizations.
+
+| Local audit output | SHA-256 |
+| --- | --- |
+| `build/reproduction/pilot-audit/full-audit.json` | `b7a409d931c60fcba1bfe7161a16a640ac69edace84d0ff45fa24173d7736f2c` |
+| `build/reproduction/pilot-audit/full-report-audit.json` | `4f871eaf554ec3392d3aee7be9f2145ac132ec1419326761e682791430af9299` |
