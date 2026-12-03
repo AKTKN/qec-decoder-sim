@@ -111,3 +111,29 @@ uses the repository API and passed with the final gate. The stable-main
 checkpoint resumed to 148 rows under the upgraded legacy API, retaining
 the same run ID, source revision and all three historical runtime files
 byte for byte (`D02-legacy-migration-final.log`).
+
+D02 was pushed and read back at `77deabf1a94aa9c2f56ca14250b203b0bbc991a0`.
+
+## D03 · 2026-12-04 JST
+
+```bash
+python -m pytest tests/benchmark/test_{workers,dataset_scheduler,dataset_execution,dataset_transactions,sampling,serial,api,family_runtime}.py -q --tb=short
+```
+
+Exit 0, 48 passed in 41.28 s with identical audited source before and after
+(`D03-final.json`). The ordered worker handoff passed 29 tests, including
+actual spawn and worker death/restart, delayed early delivery, a simulated
+95-slot queue, a single-result wide metadata budget, and a large cap with
+bounded retained work. Root integration exercised separate 256- and
+777-shot case stops, unique prefixes, a partial atom replay, a 257-to-513
+extension, a later case registration and no-op completion. A native
+PyMatching run matched the accepted legacy sampling and cost arrays.
+
+The first integration attempt failed during collection on a misplaced
+lazy import. The correction passed its focused gate. The independent
+review identified two issues. Partial atoms now validate incoming
+metadata before assembly, and preflight checks committed segment bytes
+and footers before reporting completion. The reviewer exercised both
+fixes and passed a 12-test independent rerun. A final format check and
+test rerun followed. Runtime observations record the data generation
+before the separate compact telemetry publication.

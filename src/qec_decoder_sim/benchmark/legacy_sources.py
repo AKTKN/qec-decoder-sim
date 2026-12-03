@@ -7,7 +7,7 @@ from collections.abc import Mapping
 _TRANSITIONS = {
     "__init__.py": (
         "f69d3d5fd51c60b827134c64b7a8703c74cb92f4e33f19623b7636e820c15e15",
-        "c43159bb366f7133f2176151b03ab5f39adae0e0833d29e7c42889597628fc5d",
+        "b5ef84e1394357a4c77761f26f76390c1df0ddf940f51fba6e5e6a04d49c8ccd",
     ),
     "api.py": (
         "09209cb3061b7b5f52acdffad3207353a17b95e15567c934bd9e0cc9b2fc494e",
@@ -17,9 +17,17 @@ _TRANSITIONS = {
         "ffe48a05ab666c109aaca4c9fc0c64ac22fc0b913098933327c3da95f3fc1cbd",
         "50a400043ef88129cfe0883b5303d5b0305ce9c02e02a4dda4f8a110757192f7",
     ),
+    "serial.py": (
+        "31c9c3a9d4af64dd71a2ed063fe3ee775760784e27dd33f5b0e723f3cf52b633",
+        "2720fab5c8288eab10a992977fe238b056df13025220e0d96d523d25773de1c4",
+    ),
     "runtime/observations.py": (
         "dff3c8310fc55164dc51cbd68755f8a3a04656b7fce3c1e96cbe872ca52b0f8f",
         "0717e611a860e44d8ada05c9d0cf14734e104e63215f184f7275dc35e7a1ec97",
+    ),
+    "runtime/workers.py": (
+        "9c4e783618d0c8f8ce848b6d3eeb2c4846fced9e1cbb439862a34f6aa6490e97",
+        "b6e688f8fd224b3619a9e98adf59419dc0cb7dfbfee45e4687e72095e71d2183",
     ),
     "statistics.py": (
         "2801f457c46e54291bb38c3e06f8058a556175b212a6d1217142eed39eac8b7c",
@@ -36,13 +44,11 @@ def compatible_source_hashes(previous: Mapping[str, str], current: Mapping[str, 
     """Recognize only the tested control-plane changes and new dataset modules."""
     additions = current.keys() - previous.keys()
     if any(
-        not name.startswith("dataset/")
-        and name not in {"legacy_sources.py", "storage/dataset.py"}
+        not name.startswith("dataset/") and name not in {"legacy_sources.py", "storage/dataset.py"}
         for name in additions
     ):
         return False
     return all(
-        current.get(name) == digest
-        or _TRANSITIONS.get(name) == (digest, current.get(name))
+        current.get(name) == digest or _TRANSITIONS.get(name) == (digest, current.get(name))
         for name, digest in previous.items()
     )

@@ -14,9 +14,9 @@
 | --- | --- |
 | D00 | Passed and published at `3b790febbd4152b2aa8f16f16159642ef8160363` |
 | D01 | Passed and published at `2a8cb1b78045f65366c97aa4f078aebdd0cc33f6` |
-| D02 | Transactions, stopping counts, compact logging and independent review passed |
-| D03 | Ordered execution and continuation next |
-| D04 | Pending |
+| D02 | Passed and published at `77deabf1a94aa9c2f56ca14250b203b0bbc991a0` |
+| D03 | Adaptive execution, continuation and independent review passed |
+| D04 | Reader, CLI and installed PBS wrapper next |
 | D05 | Pending |
 | D06 | Pending |
 | D07 | Pending |

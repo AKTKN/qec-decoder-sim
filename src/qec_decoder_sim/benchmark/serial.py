@@ -21,6 +21,7 @@ class PointPlan:
     prepared: PreparedPoint
     sampling: SamplingSpec
     cases: tuple[DecoderCase, ...]
+    dataset_semantics: bool = False
 
     @property
     def sampling_identity(self) -> SamplingIdentity:
@@ -63,15 +64,18 @@ class PointExecutor:
             plan.sampling.shots_per_point,
             cache_bytes=cache_bytes,
         )
-        self.decoders = {
-            case.id: create_decoder(case, plan.prepared.views[case.mode]) for case in plan.cases
-        }
+        if plan.dataset_semantics:
+            from .dataset.identity import view_for_case
+
+            views = {case.id: view_for_case(plan, case) for case in plan.cases}
+        else:
+            views = {case.id: plan.prepared.views[case.mode] for case in plan.cases}
+        self.decoders = {case.id: create_decoder(case, views[case.id]) for case in plan.cases}
         self._descriptors = {ident: decoder.descriptor for ident, decoder in self.decoders.items()}
         if expected_descriptors is not None and self._descriptors != dict(expected_descriptors):
             raise ValueError("worker decoder descriptors differ from preflight")
         self.detector_indices = {
-            case.id: np.asarray(plan.prepared.views[case.mode].detector_map, dtype=np.intp)
-            for case in plan.cases
+            case.id: np.asarray(views[case.id].detector_map, dtype=np.intp) for case in plan.cases
         }
 
     @property
