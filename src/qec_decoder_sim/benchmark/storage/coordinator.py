@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import hashlib
 import json
 import os
 import re
 import shutil
+import stat
 import tempfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from itertools import chain, pairwise
 from pathlib import Path
@@ -190,9 +192,31 @@ def _digest(path: Path) -> str:
 
 
 @contextmanager
-def run_lock(path: Path, *, exclusive: bool) -> Iterator[None]:
+def _open_regular(path: Path, *, create: bool = False):
+    flags = os.O_NOFOLLOW | os.O_NONBLOCK
+    flags |= os.O_RDWR | os.O_CREAT if create else os.O_RDONLY
+    try:
+        descriptor = os.open(path, flags, 0o600)
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            raise ValueError(f"Expected a regular dataset file: {path}") from error
+        raise
+    with os.fdopen(descriptor, "r+b" if create else "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise ValueError(f"Expected a regular dataset file: {path}")
+        yield handle
+
+
+@contextmanager
+def run_lock(path: Path, *, exclusive: bool, dataset: bool = False) -> Iterator[None]:
     """Readers pin one generation. Writers and compactors take the same lock."""
-    with (path / ".coordinator.lock").open("a+b" if exclusive else "rb") as handle:
+    lock = path / ".coordinator.lock"
+    opened = (
+        _open_regular(lock, create=exclusive)
+        if dataset
+        else lock.open("a+b" if exclusive else "rb")
+    )
+    with opened as handle:
         try:
             fcntl.flock(handle, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
         except BlockingIOError as error:
@@ -202,38 +226,88 @@ def run_lock(path: Path, *, exclusive: bool) -> Iterator[None]:
         yield
 
 
-def load_progress(path: Path) -> dict:
-    with (path / "progress.json").open(encoding="utf-8") as handle:
-        result = json.load(handle)
-    if result["version"] != 1 or result["generation"] < 0:
+def _progress_digest(manifest: Mapping) -> str:
+    science = {key: value for key, value in manifest.items() if key != "progress_sha256"}
+    payload = json.dumps(science, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(b"qec-decoder-sim/dataset/progress/v2\0" + payload.encode()).hexdigest()
+
+
+def load_progress(path: Path, *, dataset: bool = False) -> dict:
+    target = path / "progress.json"
+    reader = _open_regular(target) if dataset else target.open(encoding="utf-8")
+    duplicate_keys: set[str] = set()
+
+    def object_from_pairs(pairs: list[tuple[str, object]]) -> dict:
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                duplicate_keys.add(key)
+            result[key] = value
+        return result
+
+    with reader as handle:
+        result = json.load(handle, object_pairs_hook=object_from_pairs)
+    if (
+        not isinstance(result, dict)
+        or type(result.get("version")) is not int
+        or result["version"] not in ((2,) if dataset else (1, 2))
+        or type(result.get("generation")) is not int
+        or result["generation"] < 0
+    ):
         raise ValueError("Unsupported progress manifest")
-    for segment in result["segments"]:
-        if any(
-            type(start) is not int or type(stop) is not int or not 0 <= start < stop
-            for _, _, start, stop in segment["coverage"]
+    if result["version"] == 2:
+        if duplicate_keys:
+            raise ValueError(
+                f"Duplicate key in dataset progress manifest: {sorted(duplicate_keys)}"
+            )
+        if result.get("progress_sha256") != _progress_digest(result):
+            raise ValueError("Dataset progress manifest checksum mismatch")
+    segments = result.get("segments")
+    if type(segments) is not list:
+        raise ValueError("Invalid committed segment inventory")
+    for segment in segments:
+        ranges = segment.get("coverage") if isinstance(segment, dict) else None
+        if (
+            not isinstance(ranges, list)
+            or not ranges
+            or any(
+                not isinstance(row, list)
+                or len(row) != 4
+                or any(not isinstance(identity, str) or not identity for identity in row[:2])
+                or type(row[2]) is not int
+                or type(row[3]) is not int
+                or not 0 <= row[2] < row[3]
+                for row in ranges
+            )
         ):
             raise ValueError("Invalid shot range in committed segment")
-        if segment["rows"] != sum(stop - start for _, _, start, stop in segment["coverage"]):
+        if type(segment.get("rows")) is not int or segment["rows"] != sum(
+            stop - start for _, _, start, stop in ranges
+        ):
             raise ValueError("Segment row count disagrees with its coverage")
-        if type(segment["row_group_rows"]) is not int or segment["row_group_rows"] <= 0:
+        if type(segment.get("row_group_rows")) is not int or segment["row_group_rows"] <= 0:
             raise ValueError("Invalid row group size in committed segment")
-    coverage = _coverage(result["segments"])
-    if result["coverage"] != _coverage_rows(coverage):
+    coverage = _coverage(segments)
+    if result.get("coverage") != _coverage_rows(coverage):
         raise ValueError("Progress coverage disagrees with committed segments")
-    if sum(item["rows"] for item in result["segments"]) != sum(
+    if sum(item["rows"] for item in segments) != sum(
         stop - start for spans in coverage.values() for start, stop in spans
     ):
         raise ValueError("Committed segment row count disagrees with covered shot IDs")
-    names = [item["name"] for item in result["segments"]]
-    if len(set(names)) != len(names) or any(not _SEGMENT_NAME.fullmatch(name) for name in names):
+    names = [item.get("name") for item in segments]
+    if any(not isinstance(name, str) or not _SEGMENT_NAME.fullmatch(name) for name in names) or (
+        len(set(names)) != len(names)
+    ):
         raise ValueError("Invalid committed segment names")
     return result
 
 
 def _read_segment(
-    directory: Path, segment: Segment, rows_per_batch: int
+    directory: Path, segment: Segment, rows_per_batch: int, *, dataset: bool = False
 ) -> Iterator[EvaluatedBatch]:
-    with pq.ParquetFile(directory / segment["name"]) as reader:
+    file = directory / segment["name"]
+    source = _open_regular(file) if dataset else nullcontext(file)
+    with source as opened, pq.ParquetFile(opened) as reader:
         if reader.metadata.num_rows != segment["rows"]:
             raise ValueError(f"Parquet row count disagrees with segment {segment['name']}")
         layout = BatchLayout.from_schema(reader.schema_arrow)
@@ -276,6 +350,8 @@ class ParquetStore:
     The caller owns the exclusive run lock for the lifetime of this object.
     """
 
+    _progress_version = 1
+
     def __init__(
         self,
         path: Path,
@@ -289,8 +365,6 @@ class ParquetStore:
         scratch_directory: Path | None = None,
         fault: Callable[[str], None] | None = None,
     ) -> None:
-        if not layouts:
-            raise ValueError("Storage requires at least one declared case layout")
         if not 0 < row_group_bytes <= min(segment_bytes, writer_bytes):
             raise ValueError("Row group bytes must fit in both writer and segment budgets")
         if checkpoint_seconds <= 0:
@@ -299,16 +373,13 @@ class ParquetStore:
         self.directory = path / "segments"
         self.directory.mkdir(exist_ok=True)
         _sync_directory(path)
-        self.layouts = dict(layouts)
         self.writer_bytes = writer_bytes
         self.row_group_bytes = row_group_bytes
         self.segment_bytes = segment_bytes
         self.checkpoint_seconds = checkpoint_seconds
         self.scratch_directory = None
         if scratch_directory is not None:
-            scope = hashlib.sha256(str(path.resolve()).encode()).hexdigest()[:24]
-            self.scratch_directory = scratch_directory / f"qec-decoder-sim-{scope}"
-            self.scratch_directory.mkdir(parents=True, exist_ok=True)
+            self.scratch_directory = self._scratch_path(scratch_directory)
         self._fault = fault
         self._pending: list[EvaluatedBatch] = []
         self.buffered_bytes = 0
@@ -316,21 +387,19 @@ class ParquetStore:
         self.last_commit = monotonic()
         self.tainted = False
 
-        if (path / "progress.json").exists():
-            self.progress = load_progress(path)
-            if self.progress["run_id"] != run_id:
+        target = path / "progress.json"
+        exists = target.exists() or (self._progress_version == 2 and target.is_symlink())
+        if exists:
+            self.progress = load_progress(path, dataset=self._progress_version == 2)
+            if (
+                self.progress.get("run_id") != run_id
+                or self.progress["version"] != self._progress_version
+            ):
                 raise ValueError("Run science, dependency or artifact identity changed")
-            for segment in self.progress["segments"]:
-                if _digest(self.directory / segment["name"]) != segment["sha256"]:
-                    raise ValueError(f"Corrupt committed segment {segment['name']}")
         else:
-            self.progress = {
-                "version": 1,
-                "run_id": run_id,
-                "generation": 0,
-                "segments": [],
-                "coverage": [],
-            }
+            self.progress = self._initial_progress(run_id)
+        self.layouts = self._resolve_layouts(layouts)
+        if not exists:
             self._save_progress(self.progress)
         self.committed_coverage = _coverage(self.progress["segments"])
         for schema in {entry.layout.schema_key for entry in self.layouts.values()}:
@@ -342,16 +411,44 @@ class ParquetStore:
                 or spans[-1].stop > self.layouts[key].shots
             ):
                 raise ValueError("Committed coverage falls outside the registered case budgets")
-        for segment in self.progress["segments"]:
-            self._validate_persisted_coverage(segment)
+        self._validate_segments()
         self._visible_coverage = {
             key: spans.copy() for key, spans in self.committed_coverage.items()
         }
         self._gc_unreferenced()
 
+    def _scratch_path(self, directory: Path) -> Path:
+        scope = hashlib.sha256(str(self.path.resolve()).encode()).hexdigest()[:24]
+        selected = directory / f"qec-decoder-sim-{scope}"
+        selected.mkdir(parents=True, exist_ok=True)
+        return selected
+
+    def _initial_progress(self, run_id: str) -> dict:
+        return {
+            "version": self._progress_version,
+            "run_id": run_id,
+            "generation": 0,
+            "segments": [],
+            "coverage": [],
+        }
+
+    def _resolve_layouts(self, supplied: Mapping[CaseKey, CaseLayout]) -> dict[CaseKey, CaseLayout]:
+        if not supplied:
+            raise ValueError("Storage requires at least one declared case layout")
+        return dict(supplied)
+
+    def _batches_in_segment(self, segment: Segment, limit: int) -> Iterator[EvaluatedBatch]:
+        return _read_segment(self.directory, segment, limit, dataset=self._progress_version == 2)
+
+    def _validate_segments(self) -> None:
+        for segment in self.progress["segments"]:
+            if _digest(self.directory / segment["name"]) != segment["sha256"]:
+                raise ValueError(f"Corrupt committed segment {segment['name']}")
+            self._validate_persisted_coverage(segment)
+
     def _validate_persisted_coverage(self, segment: Segment) -> None:
         actual: defaultdict[CaseKey, list[Span]] = defaultdict(list)
-        for batch in _read_segment(self.directory, segment, 4096):
+        for batch in self._batches_in_segment(segment, 4096):
             key = _key(batch)
             case = self.layouts.get(key)
             if case is None or case.layout.schema_key != segment["schema"]:
@@ -387,7 +484,7 @@ class ParquetStore:
                 (sample, case) == key and _intersection(requested, Span(start, stop))
                 for sample, case, start, stop in segment["coverage"]
             ):
-                for batch in _read_segment(self.directory, segment, limit):
+                for batch in self._batches_in_segment(segment, limit):
                     if _key(batch) == key and _intersection(requested, _span(batch)):
                         yield batch
 
@@ -433,11 +530,15 @@ class ParquetStore:
             raise ValueError("One delivered task exceeds the writer buffer budget")
         if size + self.buffered_bytes > self.writer_bytes:
             self.flush()
+        self._admit(accepted)
         self._pending.extend(accepted)
         self._visible_coverage = new_coverage
         self.buffered_bytes += size
         self.peak_buffered_bytes = max(self.peak_buffered_bytes, self.buffered_bytes)
         self.checkpoint_if_due()
+
+    def _admit(self, accepted: list[EvaluatedBatch]) -> None:
+        """Update any working state for these unique slices before a checkpoint."""
 
     def estimate_buffer_bytes(self, batch: EvaluatedBatch) -> int:
         key = _key(batch)
@@ -529,6 +630,7 @@ class ParquetStore:
     ) -> None:
         self._inject("before_row_group_write")
         writer.write_table(pa.Table.from_batches(groups, schema=schema))
+        self._inject("after_row_group_write")
 
     def _publish_segment(
         self,
@@ -549,6 +651,7 @@ class ParquetStore:
         final = self.directory / f"segment-{identifier}.parquet"
         os.replace(destination, final)
         _sync_directory(self.directory)
+        self._inject("after_segment_rename")
         if _digest(final) != checksum:
             raise OSError(f"Segment checksum changed during publication: {final.name}")
         staged.unlink(missing_ok=True)
@@ -569,6 +672,7 @@ class ParquetStore:
             raise ValueError("Proposed segment generation has duplicate or missing rows")
         manifest = {
             **self.progress,
+            **self._progress_fields(coverage),
             "generation": self.progress["generation"] + 1,
             "segments": segments,
             "coverage": _coverage_rows(coverage),
@@ -579,6 +683,9 @@ class ParquetStore:
         self.progress = manifest
         self.committed_coverage = coverage
         self.last_commit = monotonic()
+
+    def _progress_fields(self, coverage: Mapping[CaseKey, list[Span]]) -> dict:
+        return {}
 
     def flush(self) -> None:
         if self.tainted:
@@ -600,7 +707,7 @@ class ParquetStore:
 
     def iter_committed(self, *, rows_per_batch: int = 4096) -> Iterator[EvaluatedBatch]:
         for segment in self.progress["segments"]:
-            yield from _read_segment(self.directory, segment, rows_per_batch)
+            yield from self._batches_in_segment(segment, rows_per_batch)
 
     def compact(self, *, min_segments: int = 2) -> bool:
         """Rewrite small closed segments without reading an entire run into memory."""
@@ -626,7 +733,7 @@ class ParquetStore:
                     (
                         batch
                         for segment in group
-                        for batch in _read_segment(self.directory, segment, rows)
+                        for batch in self._batches_in_segment(segment, rows)
                     ),
                     layout,
                 )

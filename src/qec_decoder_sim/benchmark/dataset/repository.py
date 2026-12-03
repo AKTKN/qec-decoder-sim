@@ -19,7 +19,7 @@ import yaml
 
 from ..models import SamplingIdentity
 from ..sampling import sample_set_id
-from ..storage.coordinator import _sync_directory, atomic_write
+from ..storage.coordinator import _sync_directory, atomic_write, run_lock
 from .identity import (
     CaseIdentity,
     PointIdentity,
@@ -174,18 +174,22 @@ def initialize_dataset(path: Path, name: str, revision: str | None = None) -> di
             if record["name"] != name:
                 raise ValueError(f"Dataset is already named {record['name']!r}, requested {name!r}")
             return record
-        _directory(path / "points", create=True)
-        nonce = uuid4().hex
-        record = {
-            "version": _STORE_VERSION,
-            "dataset_id": _dataset_id(name, nonce),
-            "name": name,
-            "nonce": nonce,
-            "revision": revision,
-            "created_at": _now(),
-        }
-        _write_object(path / "dataset.json", record)
-        return record
+        # Reserve the root against a simultaneous schema-v1/v2 writer while
+        # publishing its format. Existing dataset jobs never take this root lock.
+        with run_lock(path, exclusive=True, dataset=True):
+            _reject_legacy(path)
+            _directory(path / "points", create=True)
+            nonce = uuid4().hex
+            record = {
+                "version": _STORE_VERSION,
+                "dataset_id": _dataset_id(name, nonce),
+                "name": name,
+                "nonce": nonce,
+                "revision": revision,
+                "created_at": _now(),
+            }
+            _write_object(path / "dataset.json", record)
+            return record
 
 
 def _store_name(point: Mapping[str, Any], digest: str) -> str:

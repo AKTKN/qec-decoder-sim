@@ -317,3 +317,13 @@ def test_same_version_native_wrapper_changes_case_identity(monkeypatch):
     assert changed_native["version"] == native["version"]
     assert changed_native["binary_sha256"] == native["binary_sha256"]
     assert changed.decoder_case_id != original.decoder_case_id
+
+
+def test_cross_schema_first_use_cannot_publish_two_root_formats(tmp_path):
+    root = tmp_path / "one-format"
+    root.mkdir()
+    with run_lock(root, exclusive=True):
+        with pytest.raises(RuntimeError, match="active coordinator"):
+            repository.initialize_dataset(root, "one_format")
+        assert not (root / "dataset.json").exists()
+    assert repository.initialize_dataset(root, "one_format")["name"] == "one_format"

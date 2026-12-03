@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 from importlib import import_module, metadata
@@ -44,10 +43,7 @@ def _run_cases(mapping, directory, expected):
     spec = ExperimentSpec.from_mapping(mapping)
     result = open_run(run(spec).path)
     assert result.summary["complete"] and result.summary["decoder_rows"] == shots * len(expected)
-    events = [
-        json.loads(line) for line in (directory / "runtime_events.jsonl").read_text().splitlines()
-    ]
-    worker_pids = {e["worker_pid"] for e in events if e["event"] == "completed"}
+    worker_pids = set(result.summary["runtime"]["observations"]["worker_pids"])
     assert worker_pids and os.getpid() not in worker_pids, worker_pids
 
     shared_truth = None

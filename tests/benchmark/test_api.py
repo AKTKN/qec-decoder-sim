@@ -124,3 +124,18 @@ def test_reader_rejects_unrelated_progress_and_tampered_config(tmp_path):
     manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="configuration does not match"):
         open_run(result.path)
+
+
+def test_legacy_rebuilds_torn_summary_without_persisting_task_logs(tmp_path):
+    path = tmp_path / "legacy"
+    spec = ExperimentSpec.from_mapping(_fixture(path))
+    first = run(spec)
+    expected = _scientific_rows(first)
+    (path / "summary.json").write_text("{", encoding="utf-8")
+
+    resumed = run(spec)
+
+    assert resumed.summary["complete"]
+    assert _scientific_rows(resumed) == expected
+    assert not list(path.glob("runtime_*"))
+    assert resumed.summary["runtime"]["observations"]["durable_decoder_rows"] == len(expected)

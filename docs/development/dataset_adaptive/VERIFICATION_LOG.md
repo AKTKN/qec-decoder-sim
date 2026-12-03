@@ -79,3 +79,35 @@ hash the native package's Python code, and clean interrupted stages under
 the point lock. Regressions cover wrapper identity changes, injected 12-hex
 collisions, incompatible sampler fingerprints, and real concurrent root
 initialization. Accepted reports and pinned reference files have no diffs.
+
+D01 was pushed and read back at `2a8cb1b78045f65366c97aa4f078aebdd0cc33f6`.
+
+## D02 · 2026-12-04 JST
+
+```bash
+python -m pytest tests/benchmark/test_{api,family_runtime,storage,storage_codec,dataset_statistics,statistics,dataset_transactions,dataset_identity,compact_runtime_logging}.py -q --tb=short
+```
+
+Exit 0, 67 passed with unchanged audited benchmark and test inputs
+(`D02-final.json`). The previous 66-pass attempt overlapped the addition of
+an after-row-group hook and test. The source audit flagged the change and
+the final run includes that case. The focused transaction gate passed 41
+tests, and the compact logging gate passed seven. Ruff passed.
+
+Independent review used 920 high-precision Wilson comparisons and measured
+a maximum absolute discrepancy of `2.22e-16`. It forced a pre-add flush and
+a failure after progress replacement, then reopened and recounted. A
+257-to-513 extension retained its former nonaligned prefix and matched the
+independent expectation of 31 mismatches. The transaction suite injected
+faults around registration, row-group writes, segment rename, progress
+replacement, policy-only changes and compaction. Tests also proved
+metadata-only reopen, duplicate retry accounting, and explicit recount
+failure on corrupted or duplicate rows.
+
+Review reproduced a torn legacy summary and concurrent cross-format
+initialization. The fixes and focused reruns passed. An initial root
+regression test used an unqualified helper name and exited 1. The test now
+uses the repository API and passed with the final gate. The stable-main
+checkpoint resumed to 148 rows under the upgraded legacy API, retaining
+the same run ID, source revision and all three historical runtime files
+byte for byte (`D02-legacy-migration-final.log`).

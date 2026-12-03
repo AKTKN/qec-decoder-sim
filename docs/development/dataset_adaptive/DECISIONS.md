@@ -25,3 +25,10 @@ it requeues later work before admitting any more data. Dataset readers hold
 shared point locks while reading committed snapshots. The coordinator emits
 one durable transaction for a decision prefix and its counts, with bounded
 coalescing between commits.
+
+D02 review found that concurrent first use through the legacy API and the
+dataset initializer could publish two incompatible headers. The dataset
+initializer now uses the same root file lock as legacy execution while
+publishing its header. After initialization, dataset jobs only lock point
+stores. Optional legacy runtime observations never make a derived summary
+a required or authoritative resume input.
