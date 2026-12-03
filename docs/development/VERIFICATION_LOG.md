@@ -153,3 +153,26 @@ sampling block ranges. Legacy HGP and vendored topological dependencies load
 at the relevant operation. Core import and unrelated legacy command imports
 passed with optional dependencies explicitly blocked. The installed-wheel
 external client is part of P07.
+
+## P02 Stim provider, DEM and fixed sampling blocks · 2026-12-03 JST
+
+From the repository root in `qec-decoder-sim` with `PYTHONPATH="$PWD/src"`,
+`python -m pytest tests/benchmark/test_stim_surface.py tests/benchmark/test_dem.py
+tests/benchmark/test_sampling.py -q -rs --tb=short` exited 0 at 19:36:57 JST.
+All 46 tests passed with no skips. The test source snapshot in
+`P02-gate.json` has manifest SHA-256
+`05b8d4ce2f3c2f0fbd7daf04c7d06bcf599af2f8c904204240eb572fbb790ce6`.
+No files changed or were missing during verification. Targeted Ruff passed.
+
+Both full and Z-only strict DEMs were generated at each of the 12 points.
+Detecting regions classified the expected X/Z counts. Circuit measurement
+replay confirmed the exact Z projection and shared truth. Sparse H and O
+preserved detectorless logical mechanisms. The Bernoulli parity oracle
+matched all projected full raw terms to Z-view raw probabilities within
+`1e-15`. Seed fixtures pinned the block format. Slice, reordering, eviction
+and tail tests reproduced Stim's packed samples. The full sampling model
+preserves Stim's normal DEM loops.
+
+The independent reviewer reran the 46 tests successfully and checked the
+strict raw model, projection and sampling contract. Integration derives the
+sampler identity and DEM text from one prepared physical point.

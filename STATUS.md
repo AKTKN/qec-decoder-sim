@@ -5,29 +5,29 @@
 | Field | Value |
 | --- | --- |
 | State | IN_PROGRESS |
-| Current phase | P01 |
+| Current phase | P02 / P03 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P01 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P00 `9ab9af927bdd94604ead5c9e263753bd6171557e` |
+| Last verified source identity | P02 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last published phase SHA | P01 `385e2d138397ae6bfb681152898ac67aa55cc017` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish the verified P01 gate, then integrate the Stim provider and native adapters.
+Publish the verified P02 gate, then close the native adapter review and publish P03.
 
 ## Phase ledger
 
 | Phase | Implementation / gate | Review | Commit | Remote verification |
 | --- | --- | --- | --- | --- |
 | P00 | PUBLISHED | Independent review completed | `9ab9af927bdd94604ead5c9e263753bd6171557e` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P01 | VERIFIED | Independent review completed | Pending publication | — |
-| P02 | NOT_STARTED | — | — | — |
-| P03 | NOT_STARTED | — | — | — |
+| P01 | PUBLISHED | Independent review completed | `385e2d138397ae6bfb681152898ac67aa55cc017` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
+| P02 | VERIFIED | Independent review completed | Pending publication | — |
+| P03 | IN_PROGRESS | Pending | — | — |
 | P04 | NOT_STARTED | — | — | — |
 | P05 | NOT_STARTED | — | — | — |
 | P06 | NOT_STARTED | — | — | — |
@@ -38,6 +38,10 @@ Publish the verified P01 gate, then integrate the Stim provider and native adapt
 
 | Task ID | Agent / parent | Writable paths | Dependency | State / evidence |
 | --- | --- | --- | --- | --- |
+| P02-P | Provider implementer / root | prepare.py, providers/, dem.py and provider tests | P01 | 42 tests passed; writer closed |
+| P02-S | Root | sampling.py and sampling tests | P01 | 46-test combined gate passed |
+| P03-PM | PyMatching implementer / root | adapters/pymatching.py and native tests | P01 | In progress |
+| P03-REL | Relay implementer / root | adapters/relay.py and native tests | P01 and DEM interface | In progress |
 | P01-C | Config implementer / root | benchmark/config.py and test_config.py | Design and YAML template | 35 tests passed; writer closed |
 | P01-M | Contracts implementer / root | benchmark/models.py and test_models.py | Design | 16 tests passed; writer closed |
 | P03-RS | Native researcher / root | Read-only | P00 pins | Pinned native API probes passed |
