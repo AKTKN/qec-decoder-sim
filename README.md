@@ -1,109 +1,146 @@
 # qec-decoder-sim
 
-This repository contains Stim-based circuit generation, sampling, and Sinter
-experiments for quantum error correction, including a metadata-aware benchmark
-for native decoders.
+`qec-decoder-sim` benchmarks quantum error correction decoders on Stim
+circuits. It shares physical shots across decoder cases, records per-shot
+predictions, correction weights, and decoder metadata, and checkpoints runs
+for local multiprocessing and single-node PBS jobs. The package also retains
+its legacy Sinter experiment tools.
 
-## Existing entry points
+## Install
 
-| Path | Responsibility |
+From a committed checkout, run the bootstrap on a local machine or a
+site-approved login or build node with Conda available.
+
+```bash
+bash scripts/cluster/bootstrap.sh
+bash scripts/cluster/bootstrap.sh --verify-only
+```
+
+The bootstrap uses the Python 3.12 Conda environment `qec-decoder-sim`, builds
+and installs a wheel, and records the installed package and native binary
+identities. Runtime pins include Stim and Sinter 1.16.0 and PyMatching 2.4.0.
+Relay-BP uses the pinned F64 build and Chromobius uses the pinned fork with
+original-prior API 1. See the [runtime requirements](requirements/cluster-runtime.txt),
+[Relay pin](requirements/benchmark-baseline.txt), and
+[Chromobius pin](requirements/code-family-extension.txt).
+
+See the [development environment guide](docs/development/ENVIRONMENT.md) for
+worktree testing and the TeX and PDF rasterizer setup used to render the
+`rsmf` reports. Decoding runs need no TeX installation.
+
+## Circuit providers and decoders
+
+| Circuit recipe | Validated decoder pairings |
 | --- | --- |
-| `src/qec_decoder_sim/circuits/` and `codes/` | Circuit and code builders, including bivariate bicycle, HGP, and topological circuits |
-| `src/qec_decoder_sim/noise/` and `sampling/` | Circuit noise insertion and legacy sampling |
-| `src/qec_decoder_sim/runner/` and `decoder/` | YAML-driven Sinter experiments and decoder selection |
-| `scripts_shell/` | Circuit generation, sampling, and experiment launchers with example configurations |
-| `relay-post-selection/` | Separate decoder post-selection experiments |
-| `generated_circuits/`, `sampled_data/`, `results/`, and `plots/` | Existing experiment inputs and outputs |
+| Stim rotated surface Z memory | PyMatching and Relay-BP in `xyz` and `z_only` |
+| Superdense color Z memory | Chromobius in both views, with Relay-BP also verified through the public API |
+| Gong bivariate bicycle Z memory | Relay-BP in both views for BB72 and BB144, with all 12 logical observables retained |
+| Pinned Relay paper circuits | PyMatching and the opt-in Relay CheckMatrices adapter for surface, and the CheckMatrices adapter for BB144 |
 
-## Metadata-aware benchmark
+Circuit recipes and decoder choices are independent. PyMatching requires a
+strict graphlike decomposition. Chromobius requires a compatible color-code
+DEM with detector basis and color annotations. The [preflight command](#run-locally)
+checks that the selected cases can compile before workers start.
 
-The surface baseline runs Stim rotated surface-code Z memory through native PyMatching
-and Relay-BP. For each physical point, four decoder/view cases share the same
-valid sample IDs and observable truth. The `z_only` view projects those samples
-onto Z detectors. The legacy Sinter runner remains available.
+## Run locally
 
-Use the pinned [Conda environment](docs/development/ENVIRONMENT.md) from the
-repository root. To exercise all four cases with a small run:
+The small surface example shares 32 physical shots across four decoder/view
+cases. Run from the repository root after installation.
 
 ```bash
 conda run --no-capture-output -n qec-decoder-sim \
-  bash examples/surface_memory_z/run.sh examples/surface_memory_z/small.yaml
+  qec-benchmark preflight examples/surface_memory_z/small.yaml
+conda run --no-capture-output -n qec-decoder-sim \
+  qec-benchmark run examples/surface_memory_z/small.yaml
 ```
 
-Use `examples/surface_memory_z/baseline_10k.yaml` for the fixed baseline. The
-YAML paths are relative to each YAML file. `execution.cpus` counts the coordinator.
-Time and byte limits determine task sizing, native batches, and Parquet layout.
-Expert settings are documented in the [benchmark design](docs/architecture/benchmark_platform_v1_design.md#108-manual-overrides-と監査可能性).
+`python -m qec_decoder_sim.benchmark` provides the same commands. YAML sets
+the circuit, sampling budget and seed, decoder settings, execution budget,
+and output path. Version 1 supports the accepted surface configuration.
+Version 2 makes the circuit provider and each decoder's selected views
+explicit. See the [surface](examples/surface_memory_z/baseline_10k.yaml),
+[superdense color](examples/superdense_memory_z/baseline_10k.yaml), and
+[Gong BB](examples/bb_memory_z/baseline_10k.yaml) fixed-budget examples.
+Relative paths resolve from the YAML directory. `execution.cpus` includes
+the coordinator. CPU and batching changes preserve physical sample identity.
 
-The Python API and shell runner share the same execution path:
+## Python API and external decoders
+
+Client code can import the installed package from its own repository. Pass
+the path to the [small surface YAML](examples/surface_memory_z/small.yaml)
+to run this example. Keep the `__main__` guard when using spawned workers.
 
 ```python
+from sys import argv
+
 from qec_decoder_sim.benchmark import ExperimentSpec, run
 
 if __name__ == "__main__":
-    result = run(ExperimentSpec.from_yaml("examples/surface_memory_z/small.yaml"))
+    result = run(ExperimentSpec.from_yaml(argv[1]))
     for batch in result.iter_batches(decoder="relay_bp", mode="xyz"):
         print(batch.shot_id, batch.decoder.metadata["relay_bp.iterations"])
 ```
 
-`open_run(path)` opens committed results without decoding again. Each batch
-contains one case and a contiguous shot range. `estimated_obs_value` is a
-`bool[B, K]` observable-flip prediction. `correction_weight` is a
-`float64[B]` sum of the original prior log odds for the selected correction.
-PyMatching scores pre-correlation merged graph edges. Relay scores raw DEM
-mechanisms and reports `relay_bp.iterations` as `uint32[B]` and
-`relay_bp.converged` as `bool[B]`. The manifest identifies each weight model
-and metadata schema. Endpoint error statistics include all evaluated shots.
+Register a custom adapter in YAML as `module:factory`. The module must be
+importable in the worker environment. The factory receives a `PreparedView`
+and resolved parameters. It returns a decoder with a `DecoderDescriptor`
+and a `decode_batch(detectors)` method returning a `DecoderBatch`. The
+[external adapter example](examples/surface_memory_z/external_client.py)
+declares and reads a typed custom metadata column. The
+[Relay-on-color example](examples/relay_color/external_client.py) shows how
+to compose `CircuitSpec` and `DecoderSpec` using `build_circuit`,
+`prepare_circuit`, and `compile_decoder`.
 
-Reissue the run command to resume. The coordinator verifies the science,
-dependency and artifact identity and proceeds from the durable manifest.
-CPU and batching settings can change on resume. Keep the run directory on a
-persistent POSIX filesystem. Optional scratch only stages output. While
-recovering from an interrupted write, committed batches are authoritative and
-the summary may need to be regenerated by resume.
+## Read results and resume
 
-An external adapter can be registered as `module:factory`. It receives a
-`PreparedView` and resolved parameters, and returns a decoder with a
-`DecoderDescriptor` and `decode_batch(detectors)`. See the
-[external Python example](examples/surface_memory_z/external_client.py).
-Use immutable dependencies when resuming a run. Source identity includes
-the factory and its import package.
+`open_run(path)` opens committed results without decoding again.
+`iter_batches()` reads contiguous shot ranges from typed Parquet segments.
+Each batch carries evaluated truth, `estimated_obs_value` (`bool[B, K]`),
+`correction_weight` (`float64[B]`), and any declared metadata. The decoder
+receives only detector data. The `xyz` and `z_only` views draw from the
+same strict full-DEM sample, with `z_only` selecting Z detectors.
 
-The [fixed-run report](reports/surface_memory_z_smoke/README.md) includes the
-rsmf figure, verified counts, provenance, and rerun commands.
+The correction weight sums original prior log odds for the selected
+correction. Each manifest records the model hash and metadata schema for
+its cases. PyMatching scores pre-correlation merged graph edges, standard
+Relay-BP scores raw DEM mechanisms, and Chromobius scores original merged
+Möbius graph edges. The paper Relay adapter uses the pre-clamp CheckMatrices
+effective priors for its stochastic variables. Relay records
+`relay_bp.iterations` (`uint32[B]`) and `relay_bp.converged` (`bool[B]`).
+Endpoint counts include all evaluated shots. BB reports include block and
+per-observable counts.
 
-### Color and bivariate bicycle memory
+Keep the run directory on persistent POSIX storage. Reissue the same `run`
+command to resume from the durable checkpoint. The coordinator validates
+the scientific and installed dependency identities and commits bounded,
+coalesced segments. Node-local scratch can stage writes. After an
+interruption, read committed batches or resume to refresh the summary.
 
-Version 2 experiment YAML specifies the circuit provider and decoder views
-independently. The [superdense color example](examples/superdense_memory_z/baseline_10k.yaml)
-uses the pinned Chromobius original Möbius prior build. The
-[Gong BB example](examples/bb_memory_z/baseline_10k.yaml) uses Relay-BP for
-BB72 and BB144, retaining all 12 logical observables and reporting both
-block and per-observable endpoint counts. Each example includes a `run.sh`
-and an `analyze.py` that verifies the committed results and renders an rsmf
-figure. Both views share the same strict full-DEM sample and actual observables.
+## PBS and paper reproduction
 
-The [Relay-on-color client](examples/relay_color/external_client.py) builds a
-`CircuitSpec` and a `DecoderSpec` separately through the public Python API.
-The [extension documentation](docs/development/code_family_extension/README.md)
-covers the version 2 YAML, provider noise recipes and pinned native dependencies.
-The [superdense color report](reports/superdense_memory_z_smoke/README.md)
-and the [Gong BB report](reports/bb_memory_z_smoke/README.md) include the
-fixed-run figures, counts, provenance and reproducible commands.
+The [paper reproduction guide](reproduction/README.md) covers published
+reference counts, fetching and verifying pinned circuit artifacts, pilot
+and production YAMLs, and analysis. The workflows reconstruct Relay surface
+and BB144 experiments and Chromobius superdense color experiments.
 
-### PBS and paper reproduction
+Use the [PBS deployment handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
+for installation, scheduler allocation, pilot submission, resume, and
+analysis commands. The launcher, installed wheel, and bounded pilots were
+verified locally. The [cluster status](docs/development/cluster_reproduction/STATUS.md)
+records the remaining compute-node pilot gate before production jobs.
 
-The [paper reproduction workflows](reproduction/README.md) use opt-in
-published recipes for Relay surface and BB144 and Chromobius superdense
-color. The [PBS deployment handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
-gives the install, pilot, resume and analysis commands. The
-[workstream status](docs/development/cluster_reproduction/STATUS.md) records
-the verified release and cluster readiness.
+## Accepted benchmarks and development
 
-## Development
+The accepted [surface](reports/surface_memory_z_smoke/README.md),
+[superdense color](reports/superdense_memory_z_smoke/README.md), and
+[Gong BB](reports/bb_memory_z_smoke/README.md) reports contain rendered
+figures, verified counts, provenance, and rerun commands.
 
-- [Current status](STATUS.md) records the phase, verification, and next action.
-- [Benchmark design](docs/architecture/benchmark_platform_v1_design.md) defines the scientific and runtime contracts.
-- [Environment setup](docs/development/ENVIRONMENT.md) creates the `qec-decoder-sim` Conda environment and checks the native and plotting dependencies.
-- [Development controller](docs/development/CONTROLLER.md), [phase gates](docs/development/PHASES.md), and [test matrix](docs/development/TEST_MATRIX.md) govern implementation and publication.
-- [Implementation prompt](docs/development/prompts/01_implement.md) continues from the verified bootstrap. Use the [resume prompt](docs/development/prompts/02_resume.md) after an interruption.
+See the [benchmark design](docs/architecture/benchmark_platform_v1_design.md),
+[code-family architecture](docs/development/code_family_extension/ARCHITECTURE.md),
+and [repository status](STATUS.md) for implementation contracts and
+verification records. The legacy Sinter runner is under
+[`src/qec_decoder_sim/runner/`](src/qec_decoder_sim/runner/), with circuit
+generation, sampling, and experiment launchers in
+[`scripts_shell/`](scripts_shell/). Decoder post-selection experiments live
+under [`relay-post-selection/`](relay-post-selection/).

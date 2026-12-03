@@ -1,26 +1,27 @@
 # PBS deployment and paper reproduction
 
-Use the published `feat/pbs-paper-reproduction` branch. The fixed local
-validation used the executable revision pinned in the checkout command
-below. The three paper workflows are ready for a compute-node pilot.
-The cluster owner submits the jobs and records scheduler and run evidence
-before moving to `CLUSTER_PILOT_VERIFIED`. The full reference-budget runs
-and their statistical comparisons are a separate `REPRODUCTION_COMPLETE`
-gate. User review follows the completed comparison.
+Deploy from the published `main` branch for compute-node pilots of the three
+paper workflows. The cluster owner submits the jobs and records scheduler
+and run evidence before moving to `CLUSTER_PILOT_VERIFIED`. The full
+reference-budget runs and their statistical comparisons are a separate
+`REPRODUCTION_COMPLETE` gate. User review follows the completed comparison.
 
 The [local pilot evidence](LOCAL_PILOTS.md) records all four installed-wheel
-runs, including the BB144 checkpoint and resume. The local BB144
-continuation used one-shot task and native microbatch widths to avoid
-serial calibration for expensive decodes. These are execution settings.
+runs, including the BB144 checkpoint and resume, at the frozen R04 executable
+revision `e07599674f8458418d9e87c494633ddc29fcf223`. The local BB144 continuation
+used one-shot task and native microbatch widths to avoid serial calibration
+for expensive decodes. The [R06 workstream record](STATUS.md) identifies the
+original handoff published on `feat/pbs-paper-reproduction`.
 
 ## Prepare a clean worktree from the existing clone
 
 Start in the old clone on a POSIX filesystem visible to the compute nodes.
 Check that no active jobs are using the Conda installation you will update.
-The block below verifies the remote branch and pins its current published
-tip, provided the executable inputs still match the frozen pilot revision.
-A detached sibling worktree keeps the existing checkout and its local edits
-in place.
+Run the following in Bash. It fetches `main`, verifies the remote tip and
+checks that its executable inputs match the frozen pilot revision. A detached
+sibling worktree pins that exact commit and keeps the existing checkout and
+its local edits in place. The comparison excludes Markdown and the obsolete
+generated setuptools metadata removed during integration.
 
 ```bash
 qec_worktree=$(
@@ -32,20 +33,27 @@ qec_worktree=$(
     *) printf 'Unexpected origin: %s\n' "$qec_origin" >&2; exit 1 ;;
   esac
   git -C "$qec_old_clone" status --short --branch >&2
-  qec_branch=feat/pbs-paper-reproduction
   qec_frozen=e07599674f8458418d9e87c494633ddc29fcf223
-  git -C "$qec_old_clone" fetch --no-tags origin "$qec_branch" >&2
+  git -C "$qec_old_clone" fetch --no-tags origin main >&2
   qec_tip=$(git -C "$qec_old_clone" rev-parse FETCH_HEAD)
-  qec_remote=$(git -C "$qec_old_clone" ls-remote --exit-code --heads origin "refs/heads/$qec_branch" | cut -f1)
-  test "$qec_tip" = "$qec_remote"
+  qec_remote=$(git -C "$qec_old_clone" ls-remote --exit-code --heads origin refs/heads/main | cut -f1)
+  if [[ "$qec_tip" != "$qec_remote" ]]; then
+    printf '%s\n' 'Remote main moved during verification. Retry the checkout block.' >&2
+    exit 1
+  fi
   git -C "$qec_old_clone" merge-base --is-ancestor "$qec_frozen" "$qec_tip"
   git -C "$qec_old_clone" diff --exit-code "$qec_frozen" "$qec_tip" -- \
     src requirements pyproject.toml environment.yml scripts/cluster reproduction \
-    ':(exclude,glob)**/*.md' >&2
+    ':(exclude,glob)**/*.md' ':(exclude,glob)src/qec_decoder_sim.egg-info/**' >&2
   qec_pinned="${qec_old_clone%/*}/qec-decoder-sim-pbs-${qec_tip:0:12}"
   if [[ -e "$qec_pinned" ]]; then
     test "$(git -C "$qec_pinned" rev-parse --show-toplevel)" = "$qec_pinned"
     test "$(git -C "$qec_pinned" rev-parse HEAD)" = "$qec_tip"
+    qec_edits=$(git -C "$qec_pinned" status --porcelain=v1 --untracked-files=no)
+    if [[ -n "$qec_edits" ]]; then
+      printf 'Pinned worktree has tracked edits: %s\n' "$qec_pinned" >&2
+      exit 1
+    fi
   else
     git -C "$qec_old_clone" worktree add --detach "$qec_pinned" "$qec_tip" >&2
   fi
@@ -55,13 +63,16 @@ if [[ -n "$qec_worktree" ]]; then
   cd -- "$qec_worktree" && git log -1 --format='%H %s'
 else
   printf '%s\n' 'Checkout verification failed. Resolve the reported issue before continuing.' >&2
+  false
 fi
 ```
 
-If the frozen-source check reports an executable change, use the recorded
-release revision and investigate the difference before submitting. Once jobs
-start, keep the checked-out source, installed wheel and Conda prefix stable
-for the duration of the runs, including any resumes.
+If the frozen-source check reports an executable change, investigate the
+difference before using that `main` revision for a paper run. The original
+[R06 handoff](https://github.com/AKTKN/qec-decoder-sim/blob/bba3215e4c0eb17b684d3967e0506cf480b34cab/docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
+records the previous deployment. Once jobs start, keep the checked-out
+source, installed wheel and Conda prefix stable for the duration of the runs,
+including any resumes.
 
 ## Install and fetch on the login or approved build node
 
@@ -69,6 +80,8 @@ Load the site Conda module if necessary, or set `CONDA_BASE` to the site's
 shared Conda installation. Run these commands from the pinned worktree.
 Bootstrap targets the `qec-decoder-sim` environment, prepares the pinned
 native decoders and installs an immutable wheel built from committed source.
+When a previous installation matches all release files and native binaries,
+bootstrap reuses the verified wheel. This can happen after documentation edits.
 For native source builds it uses at most four build jobs, with three by
 default. The installation path and SHA-256 are logged under
 `build/cluster/install.*/`. The verification command reads back the wheel
@@ -98,6 +111,33 @@ and compute nodes. The batch launcher loads the installed wheel, and Relay
 paper jobs read the verified `.stim` inputs from the worktree's ignored
 reference cache. Color jobs generate their pinned circuits locally. TeX
 and `pdftocairo` are needed on the analysis machine.
+
+To explicitly rebuild and reinstall the project wheel, run this block from the
+pinned worktree after bootstrap has prepared the named environment and its
+native dependencies. Use the same login or build node.
+
+```bash
+(
+  set -euo pipefail
+  . "$CONDA_BASE/etc/profile.d/conda.sh"
+  conda activate qec-decoder-sim
+  qec_checkout=$(pwd -P)
+  mkdir -p build/cluster
+  qec_reinstall=$(mktemp -d "$qec_checkout/build/cluster/reinstall.XXXXXXXX")
+  mkdir -p "$qec_reinstall/source" "$qec_reinstall/wheelhouse"
+  git archive HEAD -- pyproject.toml README.md src | tar -xf - -C "$qec_reinstall/source"
+  python -I -m build --wheel --no-isolation \
+    --outdir "$qec_reinstall/wheelhouse" "$qec_reinstall/source"
+  qec_wheels=("$qec_reinstall"/wheelhouse/qec_decoder_sim-*.whl)
+  test "${#qec_wheels[@]}" = 1 && test -f "${qec_wheels[0]}" || exit 1
+  sha256sum "${qec_wheels[0]}"
+  python -I -m pip install --no-index --no-deps --force-reinstall "${qec_wheels[0]}"
+  cd -- "$qec_reinstall"
+  python -I -m qec_decoder_sim.benchmark.deployment record \
+    --checkout "$qec_checkout" --wheel "${qec_wheels[0]}"
+  bash "$qec_checkout/scripts/cluster/bootstrap.sh" --verify-only
+)
+```
 
 ## Submit and verify the three cluster pilots
 
