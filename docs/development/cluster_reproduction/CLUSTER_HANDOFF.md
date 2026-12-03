@@ -234,6 +234,29 @@ Record the resume's final coverage with no missing or duplicate shots. The
 same submission command with the exact production YAML resumes a production
 case; use a fresh log prefix and retain the same durable run path.
 
+## Submit with a YAML path set in the PBS script
+
+From the prepared checkout root, make a local copy of the
+[submission script](../../../scripts/submit_cluster_simulation.sh).
+The `cluster/` directory is Git-ignored.
+
+```bash
+mkdir -p cluster logs
+cp -n scripts/submit_cluster_simulation.sh cluster/cluster_run_simulation.sh
+```
+
+Set `CONFIG_FILE` in the local script to the YAML path, either absolute or
+relative to the checkout root. The example selects the eight-CPU surface
+pilot. When switching YAML files, align the PBS CPU request with `execution.cpus`
+and use distinct stdout and stderr paths for concurrent submissions. Set
+`CONDA_BASE` in the script if `conda` is unavailable on the compute node's `PATH`.
+The local script calls the launcher under `scripts/cluster/`, whose tracked
+contents are checked against the installed wheel's deployment receipt.
+
+```bash
+qsub cluster/cluster_run_simulation.sh
+```
+
 ## Analyze committed runs
 
 Run analysis from the pinned checkout in the Conda environment on a
