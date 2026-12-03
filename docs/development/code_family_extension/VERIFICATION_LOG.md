@@ -327,3 +327,7 @@ The combined independent gate `bash build/extension/E07-audit/run.sh
 combined evidence SHA-256 is
 `5dbce8e8f97f97e47fb236ec689f11bc98e2a9917b78a01e3a18d83fcceb67b6`.
 The staged artifact hashes matched the audited PDFs, PNGs and counts.
+
+E07 report publication readback matched
+`5dc16e871ffe3f071f6ce1d09ff9d0b0c1d992f1`. Both reports are ready for
+user review. The execution revision remains the published E06 commit.
