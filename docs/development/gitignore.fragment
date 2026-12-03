@@ -1,0 +1,15 @@
+# Merge these entries into the existing .gitignore; do not replace that file.
+/.codex-handoff/
+/.venv/
+/build/
+/dist/
+/results/
+/runs/
+**/__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+*.egg-info/
+
+# Keep final compact reports, figures, source/configuration and tests tracked.

@@ -1,0 +1,33 @@
+name: qec-decoder-sim
+
+# Conda owns the scientific/runtime toolchain. Install the small, separately
+# recorded decoder/figure requirement set afterwards; see ENVIRONMENT.md.
+# This is a portable environment specification, not a solved platform lock.
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.12
+  - pip
+  - setuptools>=68
+  - wheel
+  - packaging
+  - numpy>=1.26,<3
+  - scipy>=1.13,<2
+  - matplotlib-base>=3.9,<4
+  - pyarrow>=17
+  - pyyaml>=6,<7
+  - psutil>=5.9
+  - threadpoolctl>=3.5,<4
+  - networkx>=3,<4
+  - pytest>=8,<10
+  - ruff>=0.8,<1
+  - mypy>=1.13,<2
+  - python-build>=1.2,<2
+  - git
+  - rust>=1.92
+
+# TeX is intentionally not represented by an unverified Conda package name.
+# Use a site-provided or user-scoped TeX installation and pass the actual rsmf
+# PDF/PNG rendering preflight before running the fixed-budget smoke experiment.

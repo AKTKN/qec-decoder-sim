@@ -1,0 +1,113 @@
+# Verification ledger
+
+## P00 bootstrap · 2026-12-03 JST
+
+The root controller ran the commands from the repository root on Linux x86-64
+(Ubuntu 22.04 under WSL2). The original local `main` was
+`c9a79569a439a69e760fc20b99247cd08e2686a5`. Remote readback and fetch found
+`origin/main` at its direct child `cea5670142301cf832a17da05586929034068dd0`.
+`feat/benchmark-platform-v1` starts at that fetched revision. The user work
+listed in [STATUS.md](../../STATUS.md) was preserved. Production source and
+packaging configuration matched the feature branch base.
+
+### Environment and build
+
+| Actual command or operation | Exit | Result |
+| --- | ---: | --- |
+| `conda env list --json` | 0 | The requested environment was absent |
+| `conda env create --file environment.yml` | 0 | Created `qec-decoder-sim` with 192 conda-forge packages |
+| `MATURIN_PEP517_ARGS=--locked conda run --no-capture-output -n qec-decoder-sim python -m pip install -v --report build/verification/P00-benchmark-pip-report.json -r requirements/benchmark-baseline.txt` | 1 | Inherited Rustup 1.89.0 was below Relay's Rust 1.92 minimum |
+| Same requirements install inside `conda run` with `PATH="$CONDA_PREFIX/bin:$PATH"` prepended in a child Bash | 0 | Conda Rust and Cargo 1.100.1, system GCC 11.4.0, Maturin 1.16.0 and Cargo `--locked` built Relay from the pinned source |
+| `conda run --no-capture-output -n qec-decoder-sim python -m pip install -v --report build/verification/P00-editable-pip-report.json -c requirements/benchmark-baseline.txt -e .` | 0 | Installed the legacy package and six transitive pip additions. Generated changes to tracked egg-info were restored from the pre-install snapshot |
+| `conda run --no-capture-output -n qec-decoder-sim python -m pip check` | 0 | No broken requirements |
+| `conda list -n qec-decoder-sim --explicit --sha256`, `conda run --no-capture-output -n qec-decoder-sim python -m pip freeze` | 0, 0 | Captured both resolutions. Conda packages were identical before and after the pip installs |
+
+Executed CPython 3.12.16 from the named environment. Native and analysis
+packages resolved to that environment's `lib/python3.12/site-packages`.
+The editable package resolved to this checkout's `src/qec_decoder_sim/__init__.py`
+with `PYTHONPATH` unset. Verified Stim and Sinter 1.16.0, PyMatching 2.4.0,
+Relay-BP 0.3.0, rsmf 0.2.1, Matplotlib 3.11.2, NumPy 2.5.5, SciPy 1.18.1,
+and PyArrow 26.0.1. The installed Relay extension and VCS metadata resolve
+to `trmue/relay@5eb5b8fc61b2169066962ef90e4a6826024b5565`. The wheel built in
+this run was `relay_bp-0.3.0-cp312-cp312-linux_x86_64.whl`, SHA-256
+`7e0218096358f1292ab66ccba1866d8f30eee81bd91b6103a7845fbb1fdaf274`.
+
+The tracked [Conda lock](../../requirements/locks/conda-linux-64.explicit.txt)
+has SHA-256 `b2f7741956f2a2ecaf3705ba4f55b84b07460e4e0dec75a0f7d626bc7b954304`.
+The tracked [pip lock](../../requirements/locks/pip-linux-64.txt) has SHA-256
+`7cdf36d5cc29c0b10d9d2254573fc4ace6c18309e43b57cf76ca912f93750566`.
+
+### Verification
+
+Python verification ran via `conda run --no-capture-output -n qec-decoder-sim`.
+The pytest baseline used `PYTHONPATH="$PWD/src"`. The evidence runner recorded
+actual argv, cwd, durations, exit codes, and before/after file SHA-256 manifests
+under `build/verification/`.
+
+| Check | Exit | Actual result |
+| --- | ---: | --- |
+| `env -u PYTHONPATH python scripts/dev/check_native.py` | 0 | Stim sampling, PyMatching correlated batch and boundary-edge decoding, Relay F64 scalar and batch detailed outputs passed |
+| `python -m pytest tests/development -q -rs` | 0 | 8 passed, 0 failed, 0 skipped |
+| `python -m pytest tests -q -rs --tb=short` | 1 | 27 passed, 38 failed, 0 skipped. The eager HGP `quits` import caused 37 failures and the optional `ldpc` BPLSD path caused one |
+| `python -m pytest tests src/qec_decoder_sim/circuits/from_chromobius -q -rs --continue-on-collection-errors --tb=short` | 1 | 27 passed, 38 failed, 488 errors, 0 skipped. The vendored suite added 487 setup errors caused by eager `quits` imports and one collection error for optional `chromobius` |
+| `python build/verification/P00-render.py` using the [documented rsmf recipe](ENVIRONMENT.md#3-tex-と-rsmf-の実描画確認), then `pdftocairo -png -singlefile -r 200` | 0 | Actual PGF PDF and a 1232 × 708 PNG. Root and independent reviewer checked readable axes, legend, and LaTeX math |
+| `python build/verification/P00-validate-docs.py` | 0 | Parsed project TOML, five roles and two YAML files. Validated relative document links, ignore rules and both prompts |
+| `conda run --no-capture-output -n qec-decoder-sim ruff check scripts/dev tests/development` | 0 | Passed after sorting the new probe's imports. The Conda Ruff package installs the executable, so invoke `ruff` directly |
+| Bundled `codex app-server --strict-config --print-startup-config` and JSON-RPC `config/read` | 0 | VS Code extension 26.1117.41037, app server 0.171.0-alpha.13. Confirmed project layer active with `enabled=true` and a spawned-agent limit of three |
+
+The baseline failures are recorded for P01 and P07. P00 requires the measured
+baseline and native environment preflight. It has no mandatory native skips.
+TeX Live 2022 and Poppler 22.02.0 produced these local synthetic preflights.
+
+| Local file under `build/rsmf_preflight/` | SHA-256 |
+| --- | --- |
+| `rsmf_preflight.pdf` | `c5e448a9ca3928eb1765125283ec1e419ddfaef66bc4560f948624a6529c44d4` |
+| `rsmf_preflight.png` | `6f698947cbd4c6b63f429a0c97300690a1f7caac86cf7d267855f787d4670d37` |
+
+Independent review checked the bootstrap sources, evidence runner, ownership
+boundaries, dependency provenance, settings and figure. Flat roles and a
+read-only grandchild were exercised. After fixing the probe's import order,
+the root reran the native check and the broad pytest baseline. The latter
+reproduced the results above. Neither run had missing or changed source hashes.
+
+The following SHA-256 digests identify the `source_manifest_before` arrays in
+the logged JSON evidence, encoded as compact JSON in file order.
+
+| Evidence record | Manifest SHA-256 |
+| --- | --- |
+| `P00-native-final.json` | `0bb70398ec12d362c92894f390616c9ee45502c7814e81b6d32fc7d7743b2069` |
+| `P00-test-baseline-final.json` | `a717b6d0a5eef9f56891d8666ff783601f66b0ff21b9be9aed69a69ecdc08cc9` |
+| `P00-helper-tests.json` | `fe8ade0cf2c23ad9620225e0e3dd9b4cedad73bde5182da8675ae7f998647121` |
+| `P00-rsmf.json` | `d1b7720c90be0c7bd5287387db741268cff471a49bfab6381fec645f578bc39a` |
+
+### Evidence format for subsequent phases
+
+Append one concise record per completed gate or material failure. Keep full
+logs in `build/verification/` and distinguish historical probes from local
+results.
+
+## Record template
+
+```text
+Phase / task:
+Timestamp / runtime:
+Repository / branch / baseline HEAD:
+Tested content manifest or source digest:
+Conda environment / Python / import origin:
+Actual command(s) and cwd:
+Exit code(s):
+Tests: passed / failed / skipped; mandatory skip details:
+Native versions / fork commits where relevant:
+Measured memory / I/O / runtime where required:
+Review owner and findings:
+Resolved findings / remaining limitations:
+Artifacts and hashes:
+Phase commit:
+Remote / branch / verified SHA:
+Next action:
+```
+
+For P08 also record coverage of all 48 cases, each `shot_id=0..9999`, the
+120,000 unique physical input identities, 480,000 result rows, paired truth
+checks, raw errors/nonconvergence counts, interval/transform validation,
+figure-to-data comparison, rendered visual review, and `AWAITING_USER_REVIEW`.

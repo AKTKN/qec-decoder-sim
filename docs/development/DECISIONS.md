@@ -1,0 +1,29 @@
+# Design decisions
+
+This ledger records agreed requirements and future concrete decisions. The
+initial entries are specifications, not evidence of implemented behavior.
+
+| ID | Decision | Reason / verification owner |
+| --- | --- | --- |
+| D001 | Core prepares circuits/DEMs, samples, runs workers, stores/returns typed metadata; decoder-specific analysis stays external | Python API and external installed-wheel example, P07 |
+| D002 | Rotated Stim Z memory; d=5/7/9, rounds=d, four p values; four noise knobs all p | Full resolved recipe and artifacts, P02 |
+| D003 | Share full raw DEM samples across four decoder/mode arms | Paired IDs/truth and projected inputs, P02/P04/P08 |
+| D004 | Two common scientific fields; extra decoder metadata is typed/namespaced | Contract/schema tests, P01/P03 |
+| D005 | Prior LLR sum uses PM pre-correlation merged graph edges or Relay DEM mechanisms; static descriptor identifies the domain | Explicit user decision; same-correction validation, P03 |
+| D006 | Native PyMatching correlation and direct Relay detailed API | Native integration; conditional external fork only for demonstrated internal gaps, P03 |
+| D007 | Fixed 256-shot sampling blocks, versioned seeding; adaptive tasks and native microbatches are separate | Invariance under worker/task changes and resume, P02/P05/P06 |
+| D008 | CPU budget is public; resource, batching, storage tuning defaults to auto | Bounded bytes and scientific-output invariance, P05/P06 |
+| D009 | Single manifest commit coordinator; typed segments, bounded writer, transactional resume/compaction | Fault injection and duplicate tests, P06 |
+| D010 | Legacy entry points retained; optional imports separated; catalog repo deferred | Legacy regression and packaging tests, P01/P07 |
+| D011 | Conda name qec-decoder-sim; exact decoder/source targets in requirements | Local build/install/import evidence, P00 |
+| D012 | P00–P08 have explicit gates and phase commit/push; parent alone publishes | Git evidence and remote readback |
+| D013 | Final 10,000 valid shots per point; 120,000 physical inputs / 480,000 results / 48 rows | Fixed-budget smoke, P08 |
+| D014 | Effective per-round parity transform; two-sided 95% Clopper–Pearson interval; zero failures shown as upper limits on log plot | Independent metric and figure tests, P07/P08 |
+| D015 | Four panels: rows decoder, columns xyz/z_only; three distance curves per panel; actual rsmf PDF + PNG and caption | Render and visual review, P08 |
+| D016 | End at AWAITING_USER_REVIEW; only user can accept | Final handoff |
+
+For a later change append: date, affected decision/phase, observed evidence,
+choice, alternatives relevant to that issue, compatibility effect, required
+revalidation, and author. Implementation details can be chosen autonomously
+within these contracts. Do not silently reduce the scientific experiment or
+replace required metadata/plotting to make a gate pass.

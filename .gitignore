@@ -42,3 +42,10 @@ analysis/
 refs/
 directional_benchmark/
 scripts_shell/fetch_cluster.sh
+
+# Benchmark build outputs and local handoff artifacts
+/.codex-handoff/
+/build/
+/dist/
+/runs/
+*.egg-info/

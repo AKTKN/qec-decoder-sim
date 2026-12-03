@@ -1,0 +1,6 @@
+# Project-scoped settings for current Codex clients.
+# Preserve the user's selected model, sandbox, approval policy, and provider.
+# This budget covers spawned agents, including grandchildren; the root is excluded.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
