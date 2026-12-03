@@ -591,24 +591,12 @@ def build_bb_ibm_noisy_stim_circuit(
         p=p,
     )
 
-    # --- Original implementation (explicit unroll) ---
-    # Kept here for reference; see comment below for why this was replaced.
-    #
-    # for round_index in range(num_rounds):
-    #     _append_round_ibm(circuit, **round_args, repeat=round_index > 0, round_index=round_index)
-
-    # --- Current implementation (stim REPEAT block) ---
-    # Using a REPEAT block instead of explicit unrolling so that stim keeps
-    # independent error mechanisms from different gates separate in the DEM.
-    # With explicit unrolling, stim merges error mechanisms that share the same
-    # detector pattern, producing a coarser factor-graph (~1584 fewer variable
-    # nodes for d=12) which degrades BP decoding performance.
-    # SHIFT_COORDS(0, 1, 0) at the end of the body increments the round
-    # coordinate so DETECTOR visualisation remains correct across iterations.
+    # Preserve the source round structure and let Stim extract the DEM from
+    # the repeated circuit. The repeat starts at round one.
     _append_round_ibm(circuit, **round_args, repeat=False, round_index=0)
     if num_rounds > 1:
         rep_body = stim.Circuit()
-        _append_round_ibm(rep_body, **round_args, repeat=True, round_index=0)
+        _append_round_ibm(rep_body, **round_args, repeat=True, round_index=1)
         rep_body.append("SHIFT_COORDS", [], [0.0, 1.0, 0.0])
         circuit += (num_rounds - 1) * rep_body
 
@@ -625,7 +613,8 @@ def build_bb_ibm_noisy_stim_circuit(
         nnz = np.nonzero(stabilizer)[0]
         targets = [stim.target_rec(-n + int(index)) for index in nnz]
         targets.append(stim.target_rec(-n - n + i) if z_basis else stim.target_rec(-n - n // 2 + i))
-        circuit.append("DETECTOR", targets, [check_offset + i, num_rounds, colors[i]])
+        # The repeated body already shifted time by num_rounds - 1.
+        circuit.append("DETECTOR", targets, [check_offset + i, 1, colors[i]])
 
     for i, logical in enumerate(logical_pcm):
         nnz = np.nonzero(logical)[0]

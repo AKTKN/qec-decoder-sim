@@ -113,3 +113,30 @@ strict full/Z-only DEMs, common measurement replay, declared basis/color
 labels, repeated body counts, and noiseless circuits. The wrong X-only view
 retains an undetectable logical term whose source is traced with Stim.
 A native decomposition error at distance 5 is retained when requested.
+
+E02 publication readback matched `0145bc0e95ecfce050c849aeae2e1bf7ac6fccbb`.
+
+## E03 pinned Gong BB provider · 2026-12-03 JST
+
+`python -m pytest tests/benchmark/test_gong_bb.py -q -rs --tb=short`
+with checkout `PYTHONPATH` in `qec-decoder-sim` exited 0 with 29 passes
+and zero skips. The unchanged `build/verification/E03-gate.json` source
+manifest SHA-256 is
+`b1be41e233280d4a78652902410c07475629b5a9728471f02258a19ab68d215a`.
+Targeted Ruff passed. Root reviewed the diff and the pinned circuit and
+algebra digest oracles after the implementer closed writes.
+
+The 36 independent normalized circuit hashes match the pinned source's
+physical operations, detector measurement targets and 12 ordered logical
+observables. Strict raw DEMs succeeded for all 16 construction/view/p
+points, including the full hypergraphs with unavailable decomposition.
+Shared Stim replay validates the Z projection at r=1,2,d for both codes.
+Repeated-loop structure, renamed absolute times, raw marginal probabilities,
+ranks, nominal distances and dormant logical-only variables are covered.
+The Gong MIT notice is shipped as provider package data. The legacy IBM
+builder changed annotation time only.
+
+The E00 bounded native Relay probe on BB144, with unchanged default F64
+accuracy settings, averaged 0.6941 s/shot at p=.003 and 0.2190 s/shot at
+p=.002 for the full view on the measured core. These are pilot timings,
+not the acceptance experiment.
