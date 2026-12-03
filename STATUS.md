@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| State | VERIFYING_FIXED_EXPERIMENT |
+| State | AWAITING_USER_REVIEW |
 | Current phase | P08 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
@@ -12,13 +12,17 @@
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
 | Last verified source identity | P08 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P07 `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` |
+| Last published phase SHA | P08 `7c9f8c83f0d6de55332c55650cfd10b266f760e7` |
 | Active run / immutable science revision | `results/surface_memory_z_smoke`, run ID `ebcd6708607f8a23c8480b819c652ab3c0f729faa62b4336775a16cec73b76eb`, revision `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73`, coordinator PID 58624 exited 0 |
-| User acceptance | Not requested; not granted |
+| User acceptance | Awaiting explicit approval of the published figure |
 
 ## Next concrete action
 
-Publish the verified [fixed-run report](reports/surface_memory_z_smoke/README.md). The experiment and independent audit are complete.
+Review the published [PDF](reports/surface_memory_z_smoke/logical_error_per_round.pdf)
+or [PNG](reports/surface_memory_z_smoke/logical_error_per_round.png) against the
+[caption and report](reports/surface_memory_z_smoke/README.md). The fixed run is complete
+and reads from durable generation 2. The status remains `AWAITING_USER_REVIEW`
+until the user explicitly approves the figure.
 
 ## Phase ledger
 
@@ -32,7 +36,7 @@ Publish the verified [fixed-run report](reports/surface_memory_z_smoke/README.md
 | P05 | PUBLISHED | Independent review completed | `235d16f60836b5e26b56ed21c0de24a192e01570` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P06 | PUBLISHED | Independent review completed | `5600462f8421183989a4c1d807039c5a1bc8fe2c` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P07 | PUBLISHED | Independent review completed | `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P08 | VERIFIED | Independent review completed | Pending publication | — |
+| P08 | PUBLISHED | Independent review completed | `7c9f8c83f0d6de55332c55650cfd10b266f760e7` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 
 ## Active delegation and ownership
 
@@ -89,3 +93,19 @@ See [verification ledger](docs/development/VERIFICATION_LOG.md) for the P00
 commands, counts and reproducibility details. Raw logs are in
 `build/verification/`. The synthetic rsmf PDF and PNG are under
 `build/rsmf_preflight/`. The fixed-budget experiment belongs to P08.
+
+
+## Fixed-run handoff
+
+The run at `results/surface_memory_z_smoke/` produced 120,000 unique valid
+physical shots, 480,000 decoder rows and 48 complete cases. The independent
+audit verified all shot IDs and shared truth, native spot corrections, exact
+intervals, figure coordinates and the rendered PNG. Raw Parquet and artifacts
+remain available locally. The [run inventory](reports/surface_memory_z_smoke/run_inventory.json)
+identifies the durable generation and segment checksums.
+
+The source execution revision is `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73`.
+The P08 report commit is `7c9f8c83f0d6de55332c55650cfd10b266f760e7`,
+observed on `origin/feat/benchmark-platform-v1` before this status closure.
+The benchmark suite passed 169 tests with no skips. The first-party legacy
+suite has five remaining BPLSD failures because optional `ldpc` is absent.

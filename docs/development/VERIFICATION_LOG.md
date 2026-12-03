@@ -353,3 +353,8 @@ provenance. User review of the actual figure remains pending.
 
 The report's CSV keeps the analyzer's CRLF record terminators in Git. The
 path-specific attribute preserves the verified CSV bytes across checkouts.
+
+Publication readback returned `7c9f8c83f0d6de55332c55650cfd10b266f760e7`
+from `refs/heads/feat/benchmark-platform-v1` on `origin`, matching the P08
+report commit. The committed summary CSV SHA-256 matched the verified
+working copy. The status closure records `AWAITING_USER_REVIEW`.
