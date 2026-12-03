@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| State | AWAITING_USER_REVIEW |
+| State | ACCEPTED |
 | Current phase | P08 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
@@ -14,15 +14,15 @@
 | Last verified source identity | P08 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
 | Last published phase SHA | P08 `7c9f8c83f0d6de55332c55650cfd10b266f760e7` |
 | Active run / immutable science revision | `results/surface_memory_z_smoke`, run ID `ebcd6708607f8a23c8480b819c652ab3c0f729faa62b4336775a16cec73b76eb`, revision `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73`, coordinator PID 58624 exited 0 |
-| User acceptance | Awaiting explicit approval of the published figure |
+| User acceptance | User explicitly approved the published figure on 2026-12-03 JST |
 
-## Next concrete action
+## Accepted result
 
-Review the published [PDF](reports/surface_memory_z_smoke/logical_error_per_round.pdf)
-or [PNG](reports/surface_memory_z_smoke/logical_error_per_round.png) against the
-[caption and report](reports/surface_memory_z_smoke/README.md). The fixed run is complete
-and reads from durable generation 2. The status remains `AWAITING_USER_REVIEW`
-until the user explicitly approves the figure.
+The accepted P08 result includes the published
+[PDF](reports/surface_memory_z_smoke/logical_error_per_round.pdf),
+[PNG](reports/surface_memory_z_smoke/logical_error_per_round.png), and
+[fixed-run report](reports/surface_memory_z_smoke/README.md). The completed run
+reads from durable generation 2.
 
 ## Phase ledger
 

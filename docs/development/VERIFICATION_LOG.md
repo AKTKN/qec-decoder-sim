@@ -349,7 +349,7 @@ caption are in the [report](../../reports/surface_memory_z_smoke/README.md).
 
 All source-manifest checks were unchanged with no missing paths. The report
 inventory records raw Parquet checksums and environment and execution
-provenance. User review of the actual figure remains pending.
+provenance. The report was submitted for user review.
 
 The report's CSV keeps the analyzer's CRLF record terminators in Git. The
 path-specific attribute preserves the verified CSV bytes across checkouts.
@@ -358,3 +358,9 @@ Publication readback returned `7c9f8c83f0d6de55332c55650cfd10b266f760e7`
 from `refs/heads/feat/benchmark-platform-v1` on `origin`, matching the P08
 report commit. The committed summary CSV SHA-256 matched the verified
 working copy. The status closure records `AWAITING_USER_REVIEW`.
+
+## P08 user acceptance · 2026-12-03 JST
+
+The user explicitly approved the published P08 result in the follow-up
+conversation. [STATUS.md](../../STATUS.md) records `ACCEPTED` for the report
+published at `7c9f8c83f0d6de55332c55650cfd10b266f760e7`.
