@@ -1,0 +1,53 @@
+schema_version: 2
+experiment:
+  name: bb_memory_z_smoke
+  circuit:
+    provider: builtin.gong_bb_memory
+    provider_version: 1
+    parameters:
+      codes: [bb72, bb144]
+      rounds: nominal_distance
+      p_values: [0.0008, 0.001, 0.002, 0.003]
+      memory_basis: Z
+      noise_profile: gong.ibm_circuit_noise.v1
+      hzh: false
+sampling:
+  backend: dem
+  shots_per_point: 10000
+  root_seed: 20261203
+decoders:
+  - id: relay_bp
+    adapter: relay_bp
+    views: [xyz, z_only]
+    parameters:
+      implementation: RelayDecoderF64
+      alpha: null
+      alpha_iteration_scaling_factor: 1.0
+      gamma0: 0.1
+      data_scale_value: null
+      max_data_value: null
+      pre_iter: 80
+      num_sets: 300
+      set_max_iter: 60
+      gamma_dist_interval: [-0.24, 0.66]
+      explicit_gammas: null
+      stop_nconv: 1
+      stopping_criterion: nconv
+      logging: false
+      seed: 0
+      min_log_prior_ratio: null
+    metadata: [relay_bp.iterations, relay_bp.converged]
+execution:
+  cpus: 8
+  memory_limit: auto
+storage:
+  path: ../../results/bb_memory_z_smoke
+  format: parquet
+  scratch_directory: auto
+  checkpoint_interval: auto
+  compaction: auto
+  save_detectors: false
+analysis:
+  metric: logical_block_survival_per_round
+  confidence_level: 0.95
+  interval: clopper_pearson

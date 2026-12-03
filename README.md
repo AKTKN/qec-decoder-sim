@@ -17,7 +17,7 @@ for native decoders.
 
 ## Metadata-aware benchmark
 
-The benchmark runs Stim rotated surface-code Z memory through native PyMatching
+The surface baseline runs Stim rotated surface-code Z memory through native PyMatching
 and Relay-BP. For each physical point, four decoder/view cases share the same
 valid sample IDs and observable truth. The `z_only` view projects those samples
 onto Z detectors. The legacy Sinter runner remains available.
@@ -71,6 +71,22 @@ the factory and its import package.
 
 The [fixed-run report](reports/surface_memory_z_smoke/README.md) includes the
 rsmf figure, verified counts, provenance, and rerun commands.
+
+### Color and bivariate bicycle memory
+
+Version 2 experiment YAML specifies the circuit provider and decoder views
+independently. The [superdense color example](examples/superdense_memory_z/baseline_10k.yaml)
+uses the pinned Chromobius original Möbius prior build. The
+[Gong BB example](examples/bb_memory_z/baseline_10k.yaml) uses Relay-BP for
+BB72 and BB144, retaining all 12 logical observables and reporting both
+block and per-observable endpoint counts. Each example includes a `run.sh`
+and an `analyze.py` that verifies the committed results and renders an rsmf
+figure. Both views share the same strict full-DEM sample and actual observables.
+
+The [Relay-on-color client](examples/relay_color/external_client.py) builds a
+`CircuitSpec` and a `DecoderSpec` separately through the public Python API.
+The [extension documentation](docs/development/code_family_extension/README.md)
+covers the version 2 YAML, provider noise recipes and pinned native dependencies.
 
 ## Development
 

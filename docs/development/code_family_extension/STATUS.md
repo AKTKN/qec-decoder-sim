@@ -4,22 +4,22 @@ This file tracks the new extension. The accepted P08 surface status remains hist
 
 | Field | Current value |
 | --- | --- |
-| State | E05_VERIFIED |
-| Current phase | E05 |
+| State | E06_VERIFIED |
+| Current phase | E06 |
 | Reviewed baseline | `b0f320f88f2dba060e27310f99a74b4f08729544` |
-| Integrated source | E05 gate source digest `f3a010e151d61245b93ed86cd8463da644e708c41bf5148042b3e2054ea5820f` |
+| Integrated source | E06 gate source digest `42f29a2f790c64b11de6f76dfcd75d6d2018272a4b0b88b0c48c685d10bc4dc3` |
 | Extension branch | `feat/code-family-extension` from the accepted surface baseline |
 | Conda environment | `qec-decoder-sim`; Stim 1.16.0, PyMatching 2.4.0, pinned Relay and rsmf verified |
-| Active agent ownership | E06-F drafts analysis and tests. E07-A prepares independent coverage and native audits. |
+| Active agent ownership | E06-F handed back the completed analysis and tests. E07-A prepares independent coverage and native audits. |
 | Active smoke processes | None |
-| Last verified extension phase | E05, 259 tests passed and both installed-wheel fixtures passed |
-| Last published extension SHA | E04 `ef3d5b04eba5013247354369f4f76746568422d8` |
+| Last verified extension phase | E06, 270 tests passed and both real CLI pilots rendered and redrew |
+| Last published extension SHA | E05 `bafa827be4f189206c05bd2139293f3741c08db9` |
 | Native Chromobius fork | `AKTKN/chromobius@1332b24387d3fca0fe9788201594ed6b0ae65345` published and installed, with original-prior API 1. |
 | User acceptance | Not yet requested for the extension |
 
 ## Next action
 
-Publish E05, then run the bounded family pilots and freeze the E06 execution revision.
+Publish the E06 execution revision and verify its remote SHA. Launch the two fixed-budget E07 runs at that revision.
 
 ## Controller ledger template
 

@@ -212,3 +212,36 @@ convergence from standalone native Relay on each replayed input. The
 larger source example matched 1,024 rows at distances 3 and 5. Local logs
 are `build/verification/E05-wheel-*.log` and
 `build/extension/wheel/source-color-result.log`.
+
+E05 publication readback matched `bafa827be4f189206c05bd2139293f3741c08db9`.
+
+## E06 scientific freeze and real pilots · 2026-12-03 JST
+
+`python -m pytest tests/benchmark -q -rs --tb=short` in `qec-decoder-sim`
+with the checkout and separate stock Chromobius comparison build exited
+0 with 270 passes and zero skips. The unchanged tested-source manifest
+digest in `build/verification/E06-gate.json` is
+`42f29a2f790c64b11de6f76dfcd75d6d2018272a4b0b88b0c48c685d10bc4dc3`.
+The focused family and accepted surface figure tests passed 17/17, with
+the real rsmf, LaTeX and Poppler executables. Targeted Ruff, both runner
+syntax checks and the staged diff check passed.
+
+Both `bash examples/<family>/run.sh build/extension/E06-pilots/<family>.yaml`
+commands exited 0. Each CLI pilot used 17 shots at four points, yielding
+68 unique physical shots and 136 decoder rows across eight cases. The
+report validation replayed all shared full-DEM truth, observed five color
+and eight BB zero-error cases, and exported all 96 BB per-observable
+endpoints. `python build/extension/E06-pilots/render_pilots.py` exited 0.
+Both pilot PDFs rendered at 200 dpi, and both counts-only PNG redraws
+were byte-identical to the run-based PNG. Two readers inspected the
+pilots and verified the labels, intervals and zero markers. The full
+CLI examples use the fixed presets under `examples/`. The E05 standalone
+Relay-on-color proof covers the bounded composition alongside these
+family-specific pilots. Local command evidence is in
+`build/verification/E06-*-pilot.json` and `E06-pilot-render.json`.
+
+Independent review expanded the actual YAMLs to all 24 physical points
+and 48 cases, checked both views, the valid shot budget, rounds, code
+sizes and all Relay defaults, and compared the analysis calculations to
+independent Beta quantiles and formulas across the two metrics. The
+source and native versions used at this gate are frozen for E07.
