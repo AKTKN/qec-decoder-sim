@@ -2,9 +2,12 @@
 
 | Field | Actual value |
 | --- | --- |
-| State | IMPLEMENTING |
+| State | `READY_FOR_CLUSTER_PILOT` |
 | Verified base | `origin/main@ab548e71034f02f7458d0dd035e20768a6c8b319` |
 | Worktree and publication | `build/dataset-adaptive-worktree`, `origin/feat/dataset-adaptive-sampling` |
+| Executable release | `97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc` |
+| Installed wheel SHA-256 | `0dab116229fcfb20929e7bc6322034b312d50f532b043d5c594be9a1b1238d0d` |
+| Native pilot execution | `f39bd757ae53cdde7fab52b8b042b7bd875dc42d` |
 | Environment | `qec-decoder-sim`, CPython 3.12.16 |
 | Cluster execution | Pending user compute-node pilot |
 | Verification | [Commands and evidence](VERIFICATION_LOG.md) |
@@ -18,5 +21,5 @@
 | D03 | Passed and published at `4ddc518d3e7eb9f520198b6494e38613070f20ae` |
 | D04 | Passed and published at `9da0d2c5d7aef1f243999ee254558ffd6ff984fe` |
 | D05 | Passed and published at `f39bd757ae53cdde7fab52b8b042b7bd875dc42d` |
-| D06 | Full native suite, installed pilots, portable figures and independent audits passed |
-| D07 | Final release handoff and rendering review fixes next |
+| D06 | Passed and published at `42b4ee3509a8d91a8a5de4e57761088809a32e4b` |
+| D07 | Final affected tests, installed release, portable redraw and independent review passed |

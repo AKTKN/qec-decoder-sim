@@ -283,8 +283,9 @@ BB Sinter transform. Detailed counts, report coordinates, audited identities,
 command records and PDFs/PNGs are under `pilots/` and `reports/`.
 The study's compute-node, full-sweep and user acceptance gates are separate.
 
-The consolidated independent audit passed from the installed environment
-(`independent-pilot-audit-all.json`). Its first receipt probe included a
+The consolidated independent audit passed from the installed environment.
+It checked 5,283 rows, including replay witnesses, across 20 case variants
+and 11 datasets or snapshots (`independent-pilot-audit-all.json`). Its first receipt probe included a
 development Markdown note outside the declared wheel payload. The
 corrected audit checks the installed package inventory and executable
 files. A preliminary Sinter comparison exposed a sub-femtoscale rounding
@@ -299,3 +300,41 @@ The installed legacy reader also opened the accepted 480,000-row surface,
 batch from each. The initial probe passed a dataset-only batch-size
 keyword to the legacy method. The corrected probe exited 0
 (`accepted-legacy-read-final.log`).
+
+D06 was pushed and read back at `42b4ee3509a8d91a8a5de4e57761088809a32e4b`.
+
+## D07 · 2026-12-04 JST
+
+The executable release is `97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc`.
+Independent review found that the pilot caption should also apply to
+compute-node data and that surface labels were crowded. The final
+renderer uses a neutral pilot label and fewer surface tick labels while
+plotting every reference coordinate. D06 and D07 have byte-identical
+simulation inputs and all 213 installed package files. The final
+`bootstrap.sh --offline` and `--verify-only` exited 0 with `pip check`,
+the same native receipts, and wheel SHA-256
+`0dab116229fcfb20929e7bc6322034b312d50f532b043d5c594be9a1b1238d0d`.
+
+```bash
+python -m pytest tests/reproduction tests/benchmark/test_{dataset_config,dataset_reader,dataset_cli,pbs_deployment}.py -q -rs --tb=short
+```
+
+Exit 0, 158 passed in 24.28 s with unchanged audited inputs
+(`D07/affected.json`). All three final reports were regenerated from
+the installed wheel outside the checkout. The new counts-only and redraw
+CSV files match the D06 exports byte for byte. Independent review
+reproduced all final PNGs from their PDFs, checked the coordinates and
+scope labels, and inspected rendering. Final reports and portable count
+directories are in `D07/reports/`.
+
+All nine Bash blocks in the [cluster handoff](../cluster_reproduction/CLUSTER_HANDOFF.md)
+passed syntax checks. The documented config preparation script produced
+three relocated pilot configs. Their installed preflights succeeded.
+The final installed local fake PBS invocation selected two color points,
+committed 32 rows, and passed recount and typed summary export. The CLI
+uses `verified_cases` in recount JSON. An initial evidence assertion
+used a different key, then verified the completed artifact with the
+correct key. The final simulation hashes, published inputs and historical
+reports were compared with their frozen or stable-main counterparts.
+PBS compute-node and shared-storage checks remain at the
+`READY_FOR_CLUSTER_PILOT` gate.

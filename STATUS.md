@@ -63,17 +63,20 @@ Earlier implementation and verification records remain in the
 The production reproduction configuration is anchored to scientific
 execution revision `e07599674f8458418d9e87c494633ddc29fcf223`.
 
-## Pending work
+## Cluster and dataset status
 
-The cluster workstream is `READY_FOR_CLUSTER_PILOT`. PBS launcher and installed
-pilot behavior have local evidence. User-cluster scheduler, compute-node,
-durable-output, and resume evidence is pending. Full publication-budget
-reproductions follow that pilot. See the
-[cluster handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
-for deployment and pilot commands.
+The stable-main workflow retains its historical R06 gate and pilot
+evidence. See the [original R06 handoff](https://github.com/AKTKN/qec-decoder-sim/blob/bba3215e4c0eb17b684d3967e0506cf480b34cab/docs/development/cluster_reproduction/CLUSTER_HANDOFF.md).
 
-## Dataset and adaptive sampling
+Workstream D has passed the local verification gates on
+`feat/dataset-adaptive-sampling` and is `READY_FOR_CLUSTER_PILOT`.
+Executable release `97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc`
+has a verified wheel and preserves the D06 pilot simulation inputs.
+The feature branch includes the canonical sweep configs, dataset reader,
+adaptive continuation, compact logs, and reference analysis with independent
+simulation budgets. The [dataset verification ledger](docs/development/dataset_adaptive/VERIFICATION_LOG.md)
+records the passing native suite, installed pilots, and portable comparisons.
 
-Workstream D is active on a dedicated feature branch. The baseline regression
-and design review passed. Follow the [dataset workstream status](docs/development/dataset_adaptive/STATUS.md)
-for implementation gates and evidence.
+Actual PBS allocation, compute-node execution, and shared-filesystem
+checkpoint behavior are the remaining cluster pilot checks. Follow the
+[current cluster handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md).

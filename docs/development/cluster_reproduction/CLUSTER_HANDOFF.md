@@ -1,61 +1,61 @@
-# PBS deployment and paper reproduction
+# Dataset reproduction on PBS
 
-Deploy from the published `main` branch for compute-node pilots of the three
-paper workflows. The cluster owner submits the jobs and records scheduler
-and run evidence before moving to `CLUSTER_PILOT_VERIFIED`. The full
-reference-budget runs and their statistical comparisons are a separate
-`REPRODUCTION_COMPLETE` gate. User review follows the completed comparison.
+The dataset workflow is published on `feat/dataset-adaptive-sampling`.
+The workstream ledger records local installed-wheel, native pilot and fake-PBS
+evidence. The compute-node pilot checks below require the site's PBS allocation
+and shared filesystem. [Dataset status](../dataset_adaptive/STATUS.md) · [Verification record](../dataset_adaptive/VERIFICATION_LOG.md)
 
-The [local pilot evidence](LOCAL_PILOTS.md) records all four installed-wheel
-runs, including the BB144 checkpoint and resume, at the frozen R04 executable
-revision `e07599674f8458418d9e87c494633ddc29fcf223`. The local BB144 continuation
-used one-shot task and native microbatch widths to avoid serial calibration
-for expensive decodes. The [R06 workstream record](STATUS.md) identifies the
-original handoff published on `feat/pbs-paper-reproduction`.
+The accepted fixed-budget deployment has its own pinned checkout, commands
+and evidence. [Original R06 handoff](https://github.com/AKTKN/qec-decoder-sim/blob/bba3215e4c0eb17b684d3967e0506cf480b34cab/docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
 
-## Prepare a clean worktree from the existing clone
+## Pin the checkout
 
-Start in the old clone on a POSIX filesystem visible to the compute nodes.
-Check that no active jobs are using the Conda installation you will update.
-Run the following in Bash. It fetches `main`, verifies the remote tip and
-checks that its executable inputs match the frozen pilot revision. A detached
-sibling worktree pins that exact commit and keeps the existing checkout and
-its local edits in place. The comparison excludes Markdown and the obsolete
-generated setuptools metadata removed during integration.
+Use a Git checkout on persistent POSIX storage visible to the build and
+compute nodes. From a fresh location, clone the feature branch as follows.
+If you have an existing clone, start the next block in that clone.
+
+```bash
+git clone --branch feat/dataset-adaptive-sampling --single-branch \
+  https://github.com/AKTKN/qec-decoder-sim.git qec-decoder-sim
+cd qec-decoder-sim
+```
+
+The next block checks `origin`, compares the fetched feature tip with its
+remote readback, and pins the verified executable revision in a detached
+sibling worktree. Keep the existing development checkout and any local
+edits there. Reusing a pinned worktree requires the same revision and clean
+tracked files.
 
 ```bash
 qec_worktree=$(
   set -euo pipefail
-  qec_old_clone=$(git rev-parse --show-toplevel)
-  qec_origin=$(git -C "$qec_old_clone" remote get-url origin)
+  qec_clone=$(git rev-parse --show-toplevel)
+  qec_origin=$(git -C "$qec_clone" remote get-url origin)
   case "${qec_origin%.git}" in
     https://github.com/AKTKN/qec-decoder-sim|git@github.com:AKTKN/qec-decoder-sim|ssh://git@github.com/AKTKN/qec-decoder-sim) ;;
-    *) printf 'Unexpected origin: %s\n' "$qec_origin" >&2; exit 1 ;;
+    *) printf 'Unexpected origin %s\n' "$qec_origin" >&2; exit 1 ;;
   esac
-  git -C "$qec_old_clone" status --short --branch >&2
-  qec_frozen=e07599674f8458418d9e87c494633ddc29fcf223
-  git -C "$qec_old_clone" fetch --no-tags origin main >&2
-  qec_tip=$(git -C "$qec_old_clone" rev-parse FETCH_HEAD)
-  qec_remote=$(git -C "$qec_old_clone" ls-remote --exit-code --heads origin refs/heads/main | cut -f1)
+  qec_frozen=97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc
+  qec_ref=refs/heads/feat/dataset-adaptive-sampling
+  [[ "$qec_frozen" =~ ^[0-9a-f]{40}$ ]]
+  git -C "$qec_clone" fetch --no-tags origin "$qec_ref" >&2
+  qec_tip=$(git -C "$qec_clone" rev-parse FETCH_HEAD)
+  qec_remote=$(git -C "$qec_clone" ls-remote --exit-code --heads origin "$qec_ref" | cut -f1)
   if [[ "$qec_tip" != "$qec_remote" ]]; then
-    printf '%s\n' 'Remote main moved during verification. Retry the checkout block.' >&2
+    printf '%s\n' 'Remote feature branch moved during verification. Retry this block.' >&2
     exit 1
   fi
-  git -C "$qec_old_clone" merge-base --is-ancestor "$qec_frozen" "$qec_tip"
-  git -C "$qec_old_clone" diff --exit-code "$qec_frozen" "$qec_tip" -- \
-    src requirements pyproject.toml environment.yml scripts/cluster reproduction \
-    ':(exclude,glob)**/*.md' ':(exclude,glob)src/qec_decoder_sim.egg-info/**' >&2
-  qec_pinned="${qec_old_clone%/*}/qec-decoder-sim-pbs-${qec_tip:0:12}"
+  git -C "$qec_clone" merge-base --is-ancestor "$qec_frozen" "$qec_tip"
+  qec_pinned="${qec_clone%/*}/qec-decoder-sim-dataset-${qec_frozen:0:12}"
   if [[ -e "$qec_pinned" ]]; then
     test "$(git -C "$qec_pinned" rev-parse --show-toplevel)" = "$qec_pinned"
-    test "$(git -C "$qec_pinned" rev-parse HEAD)" = "$qec_tip"
-    qec_edits=$(git -C "$qec_pinned" status --porcelain=v1 --untracked-files=no)
-    if [[ -n "$qec_edits" ]]; then
-      printf 'Pinned worktree has tracked edits: %s\n' "$qec_pinned" >&2
+    test "$(git -C "$qec_pinned" rev-parse HEAD)" = "$qec_frozen"
+    if [[ -n "$(git -C "$qec_pinned" status --porcelain=v1 --untracked-files=no)" ]]; then
+      printf 'Pinned worktree has tracked edits at %s\n' "$qec_pinned" >&2
       exit 1
     fi
   else
-    git -C "$qec_old_clone" worktree add --detach "$qec_pinned" "$qec_tip" >&2
+    git -C "$qec_clone" worktree add --detach "$qec_pinned" "$qec_frozen" >&2
   fi
   printf '%s\n' "$qec_pinned"
 )
@@ -67,295 +67,258 @@ else
 fi
 ```
 
-If the frozen-source check reports an executable change, investigate the
-difference before using that `main` revision for a paper run. The original
-[R06 handoff](https://github.com/AKTKN/qec-decoder-sim/blob/bba3215e4c0eb17b684d3967e0506cf480b34cab/docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
-records the previous deployment. Once jobs start, keep the checked-out
-source, installed wheel and Conda prefix stable for the duration of the runs,
-including any resumes.
+## Bootstrap and verify the paper inputs
 
-## Install and fetch on the login or approved build node
-
-Load the site Conda module if necessary, or set `CONDA_BASE` to the site's
-shared Conda installation. Run these commands from the pinned worktree.
-Bootstrap targets the `qec-decoder-sim` environment, prepares the pinned
-native decoders and installs an immutable wheel built from committed source.
-When a previous installation matches all release files and native binaries,
-bootstrap reuses the verified wheel. This can happen after documentation edits.
-For native source builds it uses at most four build jobs, with three by
-default. The installation path and SHA-256 are logged under
-`build/cluster/install.*/`. The verification command reads back the wheel
-receipt and checks its source files and native binary identities.
+Use a site-approved login or build node. Load the site's Conda module if
+needed. The Conda prefix must be visible to the compute nodes. Stop jobs
+using the environment before changing its installed packages. The bootstrap
+installs a wheel from committed inputs in the `qec-decoder-sim` environment
+and verifies the native Stim, PyMatching, Relay-BP and Chromobius pins.
+If the native pins are already installed, `--offline` builds the project
+wheel without acquiring dependencies. New native builds need a C++ compiler
+and Rust 1.92 or newer. The Chromobius build requires paths without whitespace.
 
 ```bash
 export CONDA_BASE="${CONDA_BASE:-$(conda info --base)}"
-. "$CONDA_BASE/etc/profile.d/conda.sh"
+source "$CONDA_BASE/etc/profile.d/conda.sh"
 bash scripts/cluster/bootstrap.sh
 bash scripts/cluster/bootstrap.sh --verify-only
 
-conda run --no-capture-output -n qec-decoder-sim \
-  python -m reproduction.common.references fetch \
-  --family surface_code --family bb_code --role circuit
-conda run --no-capture-output -n qec-decoder-sim \
-  python -m reproduction.common.references verify \
-  --family surface_code --family bb_code --role circuit
+qec_checkout=$(pwd -P)
+(
+  cd -- "${qec_checkout%/*}"
+  env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim \
+    python -I -m qec_decoder_sim.benchmark.deployment verify \
+      --checkout "$qec_checkout" --log-identity
+)
+
+env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim \
+  python -m reproduction.common.references fetch --role circuit
+env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim \
+  python -m reproduction.common.references verify --role counts --role circuit
 mkdir -p logs
 ```
 
-Where the runtime dependencies and approved native decoders are already
-installed, use `bash scripts/cluster/bootstrap.sh --offline` in place of the
-online bootstrap. For initial native builds, use a compatible Linux build
-node with a C++ compiler and Rust 1.92 or newer. The pinned Chromobius build
-requires paths without whitespace. Use a Conda prefix shared by the build
-and compute nodes. The batch launcher loads the installed wheel, and Relay
-paper jobs read the verified `.stim` inputs from the worktree's ignored
-reference cache. Color jobs generate their pinned circuits locally. TeX
-and `pdftocairo` are needed on the analysis machine.
+The reference commands acquire and verify the ten pinned Relay circuit files
+and check the tracked counts for all three families. Keep the fetched files
+on shared storage under the reference caches used by the canonical YAMLs.
+Use the wheel receipt and the bootstrap log under `build/cluster/install.*/`
+to record the actual installed wheel SHA-256 for this installation. The
+PBS launcher checks the same receipt and emits installed and checkout
+identity in the job logs.
 
-To explicitly rebuild and reinstall the project wheel, run this block from the
-pinned worktree after bootstrap has prepared the named environment and its
-native dependencies. Use the same login or build node.
+## Submit a bounded compute-node pilot
 
-```bash
-(
-  set -euo pipefail
-  . "$CONDA_BASE/etc/profile.d/conda.sh"
-  conda activate qec-decoder-sim
-  qec_checkout=$(pwd -P)
-  mkdir -p build/cluster
-  qec_reinstall=$(mktemp -d "$qec_checkout/build/cluster/reinstall.XXXXXXXX")
-  mkdir -p "$qec_reinstall/source" "$qec_reinstall/wheelhouse"
-  git archive HEAD -- pyproject.toml README.md src | tar -xf - -C "$qec_reinstall/source"
-  python -I -m build --wheel --no-isolation \
-    --outdir "$qec_reinstall/wheelhouse" "$qec_reinstall/source"
-  qec_wheels=("$qec_reinstall"/wheelhouse/qec_decoder_sim-*.whl)
-  test "${#qec_wheels[@]}" = 1 && test -f "${qec_wheels[0]}" || exit 1
-  sha256sum "${qec_wheels[0]}"
-  python -I -m pip install --no-index --no-deps --force-reinstall "${qec_wheels[0]}"
-  cd -- "$qec_reinstall"
-  python -I -m qec_decoder_sim.benchmark.deployment record \
-    --checkout "$qec_checkout" --wheel "${qec_wheels[0]}"
-  bash "$qec_checkout/scripts/cluster/bootstrap.sh" --verify-only
-)
-```
-
-## Submit and verify the three cluster pilots
-
-Run these commands from the pinned worktree. Each pilot uses 256 shared
-physical shots, an eight-CPU budget including the coordinator, and its own
-output directory. The submissions request eight CPUs in one PBS chunk.
-The launcher default remains `select=1:ncpus=96` with a 24 hour walltime.
-Submit one pilot at a time if the site has a shared CPU or memory quota.
-Keep the job IDs and log paths for the run record.
-[PBS Professional resource request syntax](https://help.altair.com/2024.1.0/PBS%20Professional/PBSUserGuide2024.1.pdf#page=66)
+Run from the pinned worktree. The examples use fixed caps of 64 surface, 256 color, and 16 BB144 shots
+per case, with eight PBS CPUs including the coordinator.
+Use the site's job quota to decide whether to submit them one at a time.
+The preparation step places pilot configs and durable stores under
+`build/pbs-dataset-pilot/` on the shared worktree. Each submission prints a
+job ID and uses a separate stdout and stderr path. The production launcher defaults to one 96-CPU chunk and
+24 hours.
 
 ```bash
-qec_logs="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+qec_launcher=scripts/cluster/cluster_run_simulation.sh
+qec_color_cfg=reproduction/color_code/configs/chromobius.yaml
+qec_logs=$(mktemp -d "$PWD/logs/dataset-pilot.XXXXXXXX")
+qec_pilot_root="$PWD/build/pbs-dataset-pilot"
+mkdir -p "$qec_pilot_root"
 
-surface_job=$(qsub -l select=1:ncpus=8 -l walltime=24:00:00 \
-  -o "$PWD/logs/surface-pilot.$qec_logs.o" -e "$PWD/logs/surface-pilot.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/surface_code/configs/pilot.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh)
-printf 'Surface pilot %s\n' "$surface_job"
+env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim \
+  python -I - "$PWD" "$qec_pilot_root" <<'PYCONFIG'
+import sys
+from pathlib import Path
+import yaml
 
-color_job=$(qsub -l select=1:ncpus=8 -l walltime=24:00:00 \
-  -o "$PWD/logs/color-pilot.$qec_logs.o" -e "$PWD/logs/color-pilot.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/color_code/configs/pilot.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh)
-printf 'Color pilot %s\n' "$color_job"
+checkout, pilot = map(Path, sys.argv[1:])
+for name, rel in {
+    "surface": "surface_code/configs/relay_surface.yaml",
+    "color": "color_code/configs/chromobius.yaml",
+    "bb144": "bb_code/configs/relay_bb144.yaml",
+}.items():
+    source = checkout / "reproduction" / rel
+    config = yaml.safe_load(source.read_text(encoding="utf-8"))
+    experiment = config["experiment"]
+    experiment["name"] += "_pbs_pilot"
+    params = experiment["circuit"]["parameters"]
+    if "artifact_manifest" in params:
+        params["artifact_manifest"] = str((source.parent / params["artifact_manifest"]).resolve())
+    config["storage"]["path"] = str(pilot / experiment["name"])
+    (pilot / f"{name}.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+PYCONFIG
 
-bb_job=$(qsub -l select=1:ncpus=8 -l walltime=24:00:00 \
-  -o "$PWD/logs/bb144-pilot.$qec_logs.o" -e "$PWD/logs/bb144-pilot.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/bb_code/configs/pilot.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh)
-printf 'BB144 pilot %s\n' "$bb_job"
+qec_surface_pilot_cfg="$qec_pilot_root/surface.yaml"
+qec_color_pilot_cfg="$qec_pilot_root/color.yaml"
+qec_bb_pilot_cfg="$qec_pilot_root/bb144.yaml"
 
-qstat -f "$surface_job" "$color_job" "$bb_job"
+qec_benchmark() {
+  env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim \
+    python -I -m qec_decoder_sim.benchmark "$@"
+}
+
+qec_benchmark preflight "$qec_color_pilot_cfg" --distance 3 --p 0.003 --cpus 2 \
+  --max-shots 256 --max-errors none --target-relative-ci-half-width none
+
+qec_pilot() {
+  local qec_label=$1 qec_config=$2 qec_distance=$3 qec_p=$4 qec_cap=$5
+  qsub -N "$qec_label" -l select=1:ncpus=8 -l walltime=00:30:00 \
+    -o "$qec_logs/$qec_label.o" -e "$qec_logs/$qec_label.e" \
+    -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_config,QEC_CPUS=8,QEC_DISTANCE=$qec_distance,QEC_P=$qec_p,QEC_MAX_SHOTS=$qec_cap,QEC_MAX_ERRORS=none,QEC_TARGET_RELATIVE_CI_HALF_WIDTH=none" \
+    "$qec_launcher"
+}
+
+qec_surface_job=$(qec_pilot relay_surface "$qec_surface_pilot_cfg" 11 0.005 64)
+printf 'Surface job %s · %s\n' "$qec_surface_job" "$qec_logs"
+qec_color_job=$(qec_pilot chromobius "$qec_color_pilot_cfg" 3 0.003 256)
+printf 'Color job %s · %s\n' "$qec_color_job" "$qec_logs"
+qec_bb_job=$(qec_pilot relay_bb144 "$qec_bb_pilot_cfg" 12 0.005 16)
+printf 'BB144 job %s · %s\n' "$qec_bb_job" "$qec_logs"
 ```
 
-The supplemental BB72 job tests the accepted Gong provider and standard
-Relay adapter. Its outputs are separate from the BB144 publication arm.
+Use `qstat -f JOB_ID` for live allocation and `qstat -fx JOB_ID` or the
+site's accounting command for the completed job. Check the following on
+the actual compute node before recording `CLUSTER_PILOT_VERIFIED`.
+
+- Record the job ID, node, allocated CPU and memory, exit status, wall time,
+  and observed resource use. Compare `Resource_List`, `schedselect`, node
+  limits and the compact runtime plan under committed progress. Confirm
+  single-host operation, the unlimited stack, single native threads,
+  and installed wheel imports in both coordinator and spawned workers.
+- Confirm that the durable dataset stays visible from the login and compute
+  nodes. Check the site's POSIX lock, atomic rename and fsync behavior on
+  that storage by observing disjoint point writers and an explicit busy
+  error for a competing writer on the same point. A reader for an active
+  selected point also reports busy.
+- Record whether the job had usable node-local `TMPDIR` staging. The
+  durable segments and progress must be readable after the job exits.
+  Confirm the segment checksums, accepted shot counts, observable width,
+  and compact runtime counters with the commands below. The sampled
+  process-tree RSS can include shared pages more than once.
+- Use the site's approved procedure to deliver SIGTERM and SIGINT to a
+  bounded test job. Check exit status 130 for a graceful signal and
+  inspect the committed generation before resubmitting. A hard walltime
+  kill can leave work to replay from the last committed prefix. Verify
+  the continued case has unique contiguous shot IDs, and reissue the
+  same completed selection to check that its scientific rows are reused.
+
+### Resume or extend one selected point
+
+Wait for the original job to exit. To resume an interrupted job, send its
+original cap and other policy settings with `RESUME_CONFIG` and the same
+selectors. This example raises the fixed BB144 pilot cap to 32. Preserving
+the same circuit, seed and cases preserves the previous accepted prefix.
 
 ```bash
-bb72_job=$(qsub -l select=1:ncpus=8 -l walltime=24:00:00 \
-  -o "$PWD/logs/bb72-pilot.$qec_logs.o" -e "$PWD/logs/bb72-pilot.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/bb_code/configs/standard_bb72.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh)
-printf 'Standard BB72 pilot %s\n' "$bb72_job"
+qec_resume_logs=$(mktemp -d "$PWD/logs/dataset-resume.XXXXXXXX")
+qec_bb_resume=$(qsub -N bb144_extend -l select=1:ncpus=8 -l walltime=00:30:00 \
+  -o "$qec_resume_logs/bb144.o" -e "$qec_resume_logs/bb144.e" \
+  -v "CONDA_BASE=$CONDA_BASE,RESUME_CONFIG=$qec_bb_pilot_cfg,QEC_CPUS=8,QEC_DISTANCE=12,QEC_P=0.005,QEC_MAX_SHOTS=32,QEC_MAX_ERRORS=none,QEC_TARGET_RELATIVE_CI_HALF_WIDTH=none" \
+  "$qec_launcher")
+qstat -f "$qec_bb_resume"
 ```
 
-| Pilot | Physical point | Expected decoder rows | Durable run directory |
-| --- | --- | ---: | --- |
-| Surface | d=11, r=11, p=.005 | 768 across three arms | `reproduction/surface_code/outputs/surface_code_pilot` |
-| Color | d=3, r=12, p=.003 | 256 in the full view | `reproduction/color_code/outputs/color_code_pilot` |
-| BB144 | d=12, r=12, p=.005 | 512 across two views | `reproduction/bb_code/outputs/bb_code_pilot` |
-| Standard BB72 | d=6, r=6, p=.003 | 512 across two views | `reproduction/bb_code/outputs/bb72_standard_cluster_pilot` |
+For an adaptive case, a larger shot cap can leave its current precision
+or error target satisfied by the existing counts. A tighter target can reopen
+the case. A cap below the accepted prefix is rejected.
 
-Check stdout and stderr and, where PBS history is enabled, inspect completed
-job accounting with `qstat -xf "$bb_job"` and the corresponding other job
-IDs. Some sites expose completed-job exit status and resource use in a
-separate accounting tool. Require exit status zero, `summary.json` with
-`complete: true`, and the specified arms and counts. Check the installed
-wheel and revision in job logs. The durable run contains
-`run_manifest.json` with resolved model and seed identities,
-`runtime_plan.json` with affinity and allocation evidence, worker and
-buffer limits, and `runtime_observations.json` with sampled aggregate RSS,
-OS thread counts, CPU seconds, writes and final Parquet file counts.
-Compare observed resource use with the actual PBS allocation. Aggregate RSS
-includes shared pages and is a sampled process-tree measure.
+## Select disjoint production points after cluster validation
 
-Keep the durable run path on shared storage. A valid PBS `TMPDIR` can stage
-Parquet writes with sufficient free space. The planner intersects process
-affinity, cgroup and verified scheduler limits. In the absence of a
-trustworthy memory allocation, automatic memory planning uses a conservative
-2 GiB fallback, further bounded by available host memory. With a verified
-128 GiB or larger job allocation, an execution-only `memory_limit: 96GiB`
-is a possible site budget. Keep the default `auto` during the pilot.
-A sibling local YAML copy with only execution settings changed can preserve
-relative artifact and output paths for a site override.
-
-To exercise resume, use a pilot interrupted after it writes durable progress
-under the site's approved signal procedure. Wait for the prior job to exit
-before reissuing the exact configuration. A handler exit of 130 records
-incomplete coverage. A hard kill may replay work beyond the last durable
-checkpoint. A run with the same science and output path resumes, and the
-coordinator lock prevents concurrent writers.
+The canonical color config covers all 117 source points. The following
+examples share the `chromobius_superdense_z_uniform` dataset while selecting
+all configured probabilities for d=5 and d=19 separately. Review the selected
+preflight row and storage upper bounds and the site allocation before
+submitting. To limit either invocation to specific probabilities, add
+`QEC_P=0.001:0.002` to its `-v` list.
 
 ```bash
-bb_resume_job=$(qsub -l select=1:ncpus=8 -l walltime=24:00:00 \
-  -o "$PWD/logs/bb144-pilot-resume.$qec_logs.o" -e "$PWD/logs/bb144-pilot-resume.$qec_logs.e" \
-  -v "RESUME_CONFIG=reproduction/bb_code/configs/pilot.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh)
-printf 'BB144 pilot resume %s\n' "$bb_resume_job"
-qstat -f "$bb_resume_job"
+qec_sweep_logs=$(mktemp -d "$PWD/logs/color-sweep.XXXXXXXX")
+qec_color_d5=$(qsub -N cc_d5 -o "$qec_sweep_logs/cc_d5.o" -e "$qec_sweep_logs/cc_d5.e" \
+  -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_color_cfg,QEC_DISTANCE=5" \
+  "$qec_launcher")
+qec_color_d19=$(qsub -N cc_d19 -o "$qec_sweep_logs/cc_d19.o" -e "$qec_sweep_logs/cc_d19.e" \
+  -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_color_cfg,QEC_DISTANCE=19,QEC_MAX_SHOTS=1000000000" \
+  "$qec_launcher")
+printf 'Color d=5 job %s\nColor d=19 job %s\n' "$qec_color_d5" "$qec_color_d19"
 ```
 
-Record the resume's final coverage with no missing or duplicate shots. The
-same submission command with the exact production YAML resumes a production
-case; use a fresh log prefix and retain the same durable run path.
+| PBS variable | Benchmark setting |
+| --- | --- |
+| `CONFIG_FILE` or `RESUME_CONFIG` | Path to the YAML for that run. Different values supplied together are rejected. |
+| `QEC_DISTANCE`, `QEC_P` | Repeatable `--distance` and `--p`. Use a colon to separate values in `qsub -v`. |
+| `QEC_MAX_SHOTS` | Positive hard cap per selected case. |
+| `QEC_MAX_ERRORS`, `QEC_TARGET_RELATIVE_CI_HALF_WIDTH` | Optional stopping criteria. Use `none` to disable either. |
+| `QEC_CPUS`, `QEC_MEMORY_LIMIT`, `QEC_LOG_LEVEL` | Execution-only overrides. CPU includes the coordinator. Memory can use `auto` or an explicit size within the allocation. Logging is `off`, `summary`, or `debug`. |
 
-## Analyze committed runs
+Unset overrides use the YAML defaults. Each case is evaluated in physical
+shot order and can stop independently. The default summary logging and
+committed count metadata keep task-level history out of ordinary output.
+Use the public dataset reader to discover stores, variants and complete
+prefixes. [Dataset usage](../dataset_adaptive/USAGE.md)
 
-Run analysis from the pinned checkout in the Conda environment on a
-designated analysis machine with rsmf, TeX and `pdftocairo`. The machine
-needs read access to the committed run directories. These commands compare
-pilot counts with their pinned reference cases and render rsmf PDF and PNG
-reports. Pilot sample sizes support pipeline validation and descriptive
-comparison.
+## Summarize and recount committed rows
+
+Use the same pinned checkout on the login or approved analysis node.
+Summary exports carry committed point and case identities, counts, policies,
+stop reasons and progress generations. Explicit verification streams the
+committed Parquet and validates the prefix and counters. A subset summary
+reports its named cases and their status, separate from full sweep coverage.
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/surface_code/analyze.py \
-  --run-dir reproduction/surface_code/outputs/surface_code_pilot \
-  --output-dir reproduction/surface_code/outputs/surface_code_pilot_report
+qec_surface="$qec_pilot_root/relay_surface_z_uniform_pbs_pilot"
+qec_color="$qec_pilot_root/chromobius_superdense_z_uniform_pbs_pilot"
+qec_bb="$qec_pilot_root/relay_bb_z_uniform_pbs_pilot"
 
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/color_code/analyze.py \
-  --run-dir reproduction/color_code/outputs/color_code_pilot \
-  --output-dir reproduction/color_code/outputs/color_code_pilot_report
-
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/bb_code/analyze.py \
-  --run-dir reproduction/bb_code/outputs/bb_code_pilot \
-  --output-dir reproduction/bb_code/outputs/bb_code_pilot_report
+qec_benchmark summarize "$qec_color" --distance 3 --output build/color-d3-pilot-summary.parquet
+qec_benchmark verify "$qec_surface" --distance 11 --p 0.005 --rows-per-batch 4096
+qec_benchmark verify "$qec_color" --distance 3 --p 0.003 --rows-per-batch 4096
+qec_benchmark verify "$qec_bb" --distance 12 --p 0.005 --rows-per-batch 4096
 ```
 
-Use the same wrappers with completed production run paths and a separate
-report directory. Pass one `--run-dir` per completed case in the same family
-to assemble a larger comparison. Keep raw Parquet on the data filesystem
-and transfer the small generated comparison and provenance files and plots.
+## Export counts and redraw on a workstation
 
-If the cluster analysis node lacks TeX, export counts there and transfer
-the entire five-file `bb_pilot_counts` directory to your workstation.
-Run the second command on the workstation from the same published checkout
-after placing the transferred directory at `build/bb_pilot_counts`.
+The family analyzers use the simulation's actual committed counts and the
+reference's own counts. Exports include reference and simulation counts,
+the comparison, digest and coverage metadata, and a caption. Add
+`--allow-incomplete` to include incomplete committed prefixes explicitly.
+Use `--seed` or a full `--case-id` to resolve an ambiguous variant. Wilson
+intervals are nominal for sequentially stopped data. Keep the pilot label
+on a bounded comparison.
+
+Run the following on the cluster using the fixed pilot points above.
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/bb_code/analyze.py --counts-only \
-  --run-dir reproduction/bb_code/outputs/bb_code_pilot \
-  --output-dir reproduction/bb_code/outputs/bb_pilot_counts
+qec_analysis() {
+  env -u PYTHONPATH conda run --no-capture-output -n qec-decoder-sim python -I "$@"
+}
 
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/bb_code/analyze.py --counts-dir build/bb_pilot_counts \
-  --output-dir build/bb_pilot_report
+qec_analysis reproduction/surface_code/analyze.py \
+  --dataset "$qec_surface" --distance 11 --p 0.005 --seed 20261203 \
+  --pilot --counts-only --output-dir build/dataset-pilot-counts/surface
+qec_analysis reproduction/color_code/analyze.py \
+  --dataset "$qec_color" --distance 3 --p 0.003 --seed 20261203 \
+  --pilot --counts-only --output-dir build/dataset-pilot-counts/color
+qec_analysis reproduction/bb_code/analyze.py \
+  --dataset "$qec_bb" --distance 12 --p 0.005 --seed 20261203 \
+  --pilot --counts-only --output-dir build/dataset-pilot-counts/bb144
 ```
 
-## Select production cases after cluster pilot verification
-
-Once the cluster pilots and resource checks pass, choose an individual
-reference-budget case. The three examples below use the exact high-p
-configurations also exercised at pilot scale. Resource parameters default
-to 96 CPUs including the coordinator, one node and a 24 hour request.
-A case can require continuation on the same durable output path. Use pilot
-throughput and actual resource accounting to choose queue and walltime
-within the site's policy. The reference budgets remain fixed.
-
-| Example | Physical shots | Decoder rows | Planning storage |
-| --- | ---: | ---: | ---: |
-| Surface d11 p=.005 | 5,000 | 15,000 | 138,057,728 bytes |
-| Color d3 p=.003 | 5,882 | 5,882 | 135,723,520 bytes |
-| BB144 d12 p=.005 | 5,000 | 10,000 | 136,777,728 bytes |
-
-The [case plan](../../../reproduction/plan.json) lists CPU and walltime
-requests, exact arm budgets, distinct outputs and estimated storage for
-every planned case. Its storage estimates allow 256 bytes per decoder row
-plus 128 MiB per run. Check quota and free space before submission and compare
-the estimate with pilot observations. The primary plan has 22 experimental
-points and 37 decoder arms, for 56,015,512 planned decoder rows in total.
-
-The [per-case resource table](RESOURCE_PLAN.csv) combines exact installed
-model preflights with local pilot decode task measurements. Its CPU-hour
-scenario applies each measured per-arm rate across that family's planned
-points. The ideal wall estimate divides by 95 workers and excludes model
-preparation, IPC, writer overhead and cluster scheduling. Different
-probabilities or model sizes can change throughput substantially. Treat
-these numbers as planning scenarios and use the actual cluster pilot to
-size each submission. The memory columns are model and scratch estimates,
-and the preflight reports the worker count chosen under the job allocation.
-
-Check a selected primary configuration against your approved row budget
-before requesting a production slot. This example checks the BB144
-high-p case against its 10,000 decoder row budget.
+Transfer the three small report directories to the same relative locations
+in a workstation checkout of the pinned executable revision. Install the
+wheel and rendering dependencies there. Define `qec_analysis` in that shell
+using the block above, then redraw from the exported tables. The rendering
+path uses TeX, `rsmf` and `pdftocairo`, and writes `reproduction.pdf` and
+`reproduction.png`. [Rendering environment](../ENVIRONMENT.md)
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  python -m reproduction.common.plan \
-  --inspect reproduction/bb_code/configs/d12_p0p005.yaml --max-decoder-rows 10000
+qec_analysis reproduction/surface_code/analyze.py \
+  --counts-dir build/dataset-pilot-counts/surface --output-dir build/dataset-pilot-figures/surface
+qec_analysis reproduction/color_code/analyze.py \
+  --counts-dir build/dataset-pilot-counts/color --output-dir build/dataset-pilot-figures/color
+qec_analysis reproduction/bb_code/analyze.py \
+  --counts-dir build/dataset-pilot-counts/bb144 --output-dir build/dataset-pilot-figures/bb144
 ```
 
-```bash
-# Run only the selected case after recording CLUSTER_PILOT_VERIFIED.
-qsub -o "$PWD/logs/surface-d11-p005.$qec_logs.o" -e "$PWD/logs/surface-d11-p005.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/surface_code/configs/d11_p0p005.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh
-
-qsub -o "$PWD/logs/color-d3-p003.$qec_logs.o" -e "$PWD/logs/color-d3-p003.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/color_code/configs/d3_p0p003.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh
-
-qsub -o "$PWD/logs/bb144-d12-p005.$qec_logs.o" -e "$PWD/logs/bb144-d12-p005.$qec_logs.e" \
-  -v "CONFIG_FILE=reproduction/bb_code/configs/d12_p0p005.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh
-```
-
-For an incomplete BB144 production case from that example, wait for the
-original job to exit. Resume with the same commit and configuration.
-
-```bash
-qec_logs="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-qsub -o "$PWD/logs/bb144-d12-p005-resume.$qec_logs.o" \
-  -e "$PWD/logs/bb144-d12-p005-resume.$qec_logs.e" \
-  -v "RESUME_CONFIG=reproduction/bb_code/configs/d12_p0p005.yaml,CONDA_BASE=$CONDA_BASE" \
-  scripts/cluster/cluster_run_simulation.sh
-```
-
-After this BB144 run completes, render its comparison on the analysis
-machine. The plan provides the exact run paths for the other cases.
-
-```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/bb_code/analyze.py \
-  --run-dir reproduction/bb_code/outputs/bb_code_production_d12_p0p005 \
-  --output-dir reproduction/bb_code/outputs/bb_code_production_d12_p0p005_report
-```
+Keep the reports labeled with their measured scope and record the cluster jobs,
+allocation, wheel and worker identities, checkpoint generations, and observed
+signals in the verification ledger. Cluster compatibility, a full sweep and
+user acceptance are distinct gates. [Dataset verification ledger](../dataset_adaptive/VERIFICATION_LOG.md)
