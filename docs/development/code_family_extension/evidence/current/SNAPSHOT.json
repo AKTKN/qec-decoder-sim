@@ -1,0 +1,205 @@
+{
+  "ref": "b0f320f88f2dba060e27310f99a74b4f08729544",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha": "41fbcebd026d8be90503c4e9d68606cfddc1b455"
+    },
+    {
+      "path": "README.md",
+      "sha": "c840ffc155deb0249da786696042aad0d13c392a"
+    },
+    {
+      "path": "examples/surface_memory_z/analyze.py",
+      "sha": "c8c580323bb9867d123d6bfe2c74b769fbf5981b"
+    },
+    {
+      "path": "examples/surface_memory_z/baseline_10k.yaml",
+      "sha": "6ca67370bd63f8d719a9f076e4522919093328c5"
+    },
+    {
+      "path": "examples/surface_memory_z/external_client.py",
+      "sha": "50b45687f03b717b8ddacbf89420f345d69c8fb8"
+    },
+    {
+      "path": "examples/surface_memory_z/run.sh",
+      "sha": "0661b6ed39dc1090708702128290b5bd59c0bc75"
+    },
+    {
+      "path": "examples/surface_memory_z/small.yaml",
+      "sha": "10b4b46c4fc5a40e604dcac3dcc93ea4ed7b8cf6"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha": "9c6ff7e2f2ccf84e47f986b543f3763c05244cac"
+    },
+    {
+      "path": "src/qec_decoder_sim/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/__init__.py",
+      "sha": "f948dfb6ee2dea96da292fd66234ea7fcc64f78e"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/__main__.py",
+      "sha": "87a4ab5d45961970fd06c1d74782c32e7a84e83c"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/adapters/__init__.py",
+      "sha": "e802a853445c8601dc6c36d37a4eb0a58d2df00c"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/adapters/pymatching.py",
+      "sha": "91ad63c6b8224822d9f8216254efc06e85dc68ec"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/adapters/relay.py",
+      "sha": "2630d0a7c34d2fcd084631b28ee7a76ff6e6d6f0"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/api.py",
+      "sha": "f02c9f1063f5ec390f33503ba073956d85359866"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/config.py",
+      "sha": "c42df373dee8dd69e56b54c871e9340fe6118ccf"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/dem.py",
+      "sha": "32dfcd6ab85ef99e58aa9724f377c872e513db8b"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/models.py",
+      "sha": "0b244a3155e902b13df776ebdde08b87d5a381a3"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/prepare.py",
+      "sha": "27a2da55489dd9cbfb4a11311702409039dfc4ec"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/providers/__init__.py",
+      "sha": "3f9a02f0c7c87b22dff8e41d648b827a8d48cb33"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/providers/stim_surface.py",
+      "sha": "86ce8b0356cc2aa458243d483a8cf905a8ab7b97"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/runtime/__init__.py",
+      "sha": "18a78fafc7cda6cd04743c9389e294ecc63ff997"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/runtime/resources.py",
+      "sha": "067ffdc9d2f641e94f23c8ad25930a3b285cf242"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/runtime/tuning.py",
+      "sha": "2778092cc2a9318e8e31c795f70ac28c9b25850b"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/runtime/workers.py",
+      "sha": "703e722a5566bf1872f53cccd0d4dca2ae6943cd"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/sampling.py",
+      "sha": "c72d2ac542bae306445e0a6eeed193fdb19f1e9b"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/serial.py",
+      "sha": "2bec0a2f68b0c23c2ecec0d979b628abbfde495e"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/statistics.py",
+      "sha": "685f63f80c908de1e06a574cd641a18bdbb56789"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/storage/__init__.py",
+      "sha": "efa7691f4edeb590d23e649d4ff59e6d7879f9dc"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/storage/codec.py",
+      "sha": "868de264b756dc2153065de2e1fa7132a3cf95f1"
+    },
+    {
+      "path": "src/qec_decoder_sim/benchmark/storage/coordinator.py",
+      "sha": "ff7f0d379537005af688b28efe859907e398c285"
+    },
+    {
+      "path": "tests/benchmark/test_adapters.py",
+      "sha": "61516fe5ea1a38b8619cfdfeb7bfc0cabf0f9a67"
+    },
+    {
+      "path": "tests/benchmark/test_api.py",
+      "sha": "34f707b1aa30c48859cf41bab114f9f7ca3487a8"
+    },
+    {
+      "path": "tests/benchmark/test_config.py",
+      "sha": "2205e95251519faed9fcb36ece9ec98fc5fcb3e0"
+    },
+    {
+      "path": "tests/benchmark/test_dem.py",
+      "sha": "8c91a8dd7a0ffb99ecac0c4fc52eb57a16d166fc"
+    },
+    {
+      "path": "tests/benchmark/test_figure.py",
+      "sha": "a40bccffb889cb66c61b9aadbf7cccc8f1a83778"
+    },
+    {
+      "path": "tests/benchmark/test_models.py",
+      "sha": "9cbbeeb1755bb01df0a8513338c688937cd280d0"
+    },
+    {
+      "path": "tests/benchmark/test_packaging.py",
+      "sha": "077e1ca0603819d6f4026b66b118b3a80cc5e10d"
+    },
+    {
+      "path": "tests/benchmark/test_pymatching_native.py",
+      "sha": "452ea9d98e4ee9a3a92814c26dcf7e1fe627b3c2"
+    },
+    {
+      "path": "tests/benchmark/test_relay_native.py",
+      "sha": "6a83ca849de661b398688a9b47ab407006df0b48"
+    },
+    {
+      "path": "tests/benchmark/test_resources.py",
+      "sha": "004b06918faad80c332dcefa8926fe212b032e84"
+    },
+    {
+      "path": "tests/benchmark/test_resume.py",
+      "sha": "359e9643b859caade6de19e8a262da901685ee45"
+    },
+    {
+      "path": "tests/benchmark/test_sampling.py",
+      "sha": "6ff08edf9e12da5364786b18804bffe8f7a2459f"
+    },
+    {
+      "path": "tests/benchmark/test_serial.py",
+      "sha": "9b83fe81ec7b2bf9b02e253dd294526f9e0a54fc"
+    },
+    {
+      "path": "tests/benchmark/test_statistics.py",
+      "sha": "24e3c393a436895434a881674e865404ad3538b6"
+    },
+    {
+      "path": "tests/benchmark/test_stim_surface.py",
+      "sha": "8a3ea0ff6045cc269143599f79b07a27793f810d"
+    },
+    {
+      "path": "tests/benchmark/test_storage.py",
+      "sha": "51e22894a6b376c318958dfe685b9b8a0e13714f"
+    },
+    {
+      "path": "tests/benchmark/test_storage_codec.py",
+      "sha": "8decfebf8138d96dfd6bb2a58d71af3713b8e51f"
+    },
+    {
+      "path": "tests/benchmark/test_tuning.py",
+      "sha": "4702ebea39606e9addab6741ffccfd86e5f16d96"
+    },
+    {
+      "path": "tests/benchmark/test_workers.py",
+      "sha": "ed9c659b8ca8b8288e001210eb47065747d5b695"
+    }
+  ]
+}

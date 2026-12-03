@@ -1,0 +1,853 @@
+{
+  "purpose": "32-shot compatibility probes; no logical-rate benchmark",
+  "versions": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "stim": "1.16.0",
+    "chromobius": "1.1.1",
+    "numpy": "2.3.5"
+  },
+  "import_paths": {
+    "gen": "/workspace/scratch/edeec637ed68/color-research/upstream-chromobius/src/gen/__init__.py",
+    "chromobius": "/workspace/scratch/edeec637ed68/chromobius-probe-site/chromobius.cpython-312-x86_64-linux-gnu.so"
+  },
+  "generator_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+  "shots_per_probe": 32,
+  "cases": [
+    {
+      "distance": 3,
+      "p": 0.0008,
+      "qubits_including_ancillas": 13,
+      "detectors": 18,
+      "x_detectors": 6,
+      "z_detectors": 12,
+      "observables": 1,
+      "full_dem_errors": 358,
+      "z_dem_errors": 70,
+      "circuit_sha256": "72108fd29c88c6ba3edcdf9deb22eed3844c76df2a085112b8221fb9ed684783",
+      "full_dem_sha256": "fd9f0c382c650e18759b7bbc1165f6806aa86c7c20a4d955ae6b2ee63b44646e",
+      "z_dem_sha256": "bf4ca4e097d2b180a99a84a4a27efa08e48778054f5e3658ff096946579ca2b4",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.03747718594103257,
+          "instruction": "error(0.0374772) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 33.40086364746094
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 11.610603332519531
+        }
+      ]
+    },
+    {
+      "distance": 3,
+      "p": 0.001,
+      "qubits_including_ancillas": 13,
+      "detectors": 18,
+      "x_detectors": 6,
+      "z_detectors": 12,
+      "observables": 1,
+      "full_dem_errors": 358,
+      "z_dem_errors": 70,
+      "circuit_sha256": "c91e1ff75c78f47fcaf880d5d117a4b69e46736257390ea70fa88441ce52abd3",
+      "full_dem_sha256": "c6c0666cc9cfd07939404056b171fbd250d87a71f7cf7aa17303471fb8891761",
+      "z_dem_sha256": "eeaad41f9663cfec3840652c2c73c18dfe685943d6a867b50fe40d72c294ffd7",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.046405520793626844,
+          "instruction": "error(0.0464055) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 30.3829288482666
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 10.298465728759766
+        }
+      ]
+    },
+    {
+      "distance": 3,
+      "p": 0.002,
+      "qubits_including_ancillas": 13,
+      "detectors": 18,
+      "x_detectors": 6,
+      "z_detectors": 12,
+      "observables": 1,
+      "full_dem_errors": 358,
+      "z_dem_errors": 70,
+      "circuit_sha256": "9df0c0379e2043178300792772c72479e280fd44a83feaf0771369016c68055e",
+      "full_dem_sha256": "0a2185b3f4a0a8e4308afecd25b5d36b8d8d793d2069d7bd9144fac704c61dee",
+      "z_dem_sha256": "03be408273177c99a7e86ac8e31b28b82bef359e5865f55644133dacbebf21eb",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.08856279632589606,
+          "instruction": "error(0.0885628) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 35.778594970703125
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 17.47157859802246
+        }
+      ]
+    },
+    {
+      "distance": 3,
+      "p": 0.003,
+      "qubits_including_ancillas": 13,
+      "detectors": 18,
+      "x_detectors": 6,
+      "z_detectors": 12,
+      "observables": 1,
+      "full_dem_errors": 358,
+      "z_dem_errors": 70,
+      "circuit_sha256": "8a2417a51e59f6e9aa7551bd75d6c07ebc9b237f646246eb40def69f05c5ba35",
+      "full_dem_sha256": "3d96a5f09aec005237012919b76886565908dfda71797a658a5b085dde995a46",
+      "z_dem_sha256": "84f486b35be53037e4b29a789c5700199b7959d1cef044b1b3dcdbe1ab01dcaf",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.12685535571375608,
+          "instruction": "error(0.126855) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 27.645761489868164
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 16.297170639038086
+        }
+      ]
+    },
+    {
+      "distance": 5,
+      "p": 0.0008,
+      "qubits_including_ancillas": 37,
+      "detectors": 90,
+      "x_detectors": 36,
+      "z_detectors": 54,
+      "observables": 1,
+      "full_dem_errors": 2959,
+      "z_dem_errors": 414,
+      "circuit_sha256": "1f1e2194c7df2c39664e65f502b04f24f557054571e5f6be879e511ac6293384",
+      "full_dem_sha256": "25022043523618b6aa3ba4fe12610a78b45f09073e1a25f5d55df313a641cbbe",
+      "z_dem_sha256": "d0416b486412d5a822cfde7aa8fc370abad6397e32037cb8e34281b2e9c6e091",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.08836039960206005,
+          "instruction": "error(0.0883604) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 67.70970153808594
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 38.798614501953125
+        }
+      ]
+    },
+    {
+      "distance": 5,
+      "p": 0.001,
+      "qubits_including_ancillas": 37,
+      "detectors": 90,
+      "x_detectors": 36,
+      "z_detectors": 54,
+      "observables": 1,
+      "full_dem_errors": 2959,
+      "z_dem_errors": 414,
+      "circuit_sha256": "2c1736d5572e3c3a0a4b852e8ab68666eef5dd8293cabbdd5e42ad2cea21a227",
+      "full_dem_sha256": "01bfbd5aa9b18e97f4cb64f394f78ba7b92c736b9a9b187320857adcbf88f613",
+      "z_dem_sha256": "1d662404cc4cabd5b62c3e4c683714f8c4421f52c7ff272b0fb7a90c75d6a7b4",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.10790748471387897,
+          "instruction": "error(0.107907) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 72.85388946533203
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 39.2259407043457
+        }
+      ]
+    },
+    {
+      "distance": 5,
+      "p": 0.002,
+      "qubits_including_ancillas": 37,
+      "detectors": 90,
+      "x_detectors": 36,
+      "z_detectors": 54,
+      "observables": 1,
+      "full_dem_errors": 2959,
+      "z_dem_errors": 414,
+      "circuit_sha256": "be82436107e86ff51f182abf4d9615cb0344260aa449ec28bfb8a7182ff9ceea",
+      "full_dem_sha256": "319f39bdf0775dbd879a7b7fa5cb1c9a7d23df81ca04957dbd8717320f7729df",
+      "z_dem_sha256": "25badd00f6a5335ab061a03ddafe2e09861b72e48e6ab6140fe253eb458a92e0",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.19263593339114252,
+          "instruction": "error(0.192636) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 89.98734283447266
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 57.302635192871094
+        }
+      ]
+    },
+    {
+      "distance": 5,
+      "p": 0.003,
+      "qubits_including_ancillas": 37,
+      "detectors": 90,
+      "x_detectors": 36,
+      "z_detectors": 54,
+      "observables": 1,
+      "full_dem_errors": 2959,
+      "z_dem_errors": 414,
+      "circuit_sha256": "6629798e8d4b200841457b6d25054d70c454c90b4143f9e7f4f535ad27af241f",
+      "full_dem_sha256": "81e8974f6bbcea1ffb7179aa9109065a00bc55fa785d585fe3f939bcfd14780f",
+      "z_dem_sha256": "f62b0d35aacac9018d2adf40817422c3eaa35f98b2119be1f2071b86e347a3a7",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.2591408463198128,
+          "instruction": "error(0.259141) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 16.647674560546875,
+          "weight_max": 108.28592681884766
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 7.258719444274902,
+          "weight_max": 78.43275451660156
+        }
+      ]
+    },
+    {
+      "distance": 7,
+      "p": 0.0008,
+      "qubits_including_ancillas": 73,
+      "detectors": 252,
+      "x_detectors": 108,
+      "z_detectors": 144,
+      "observables": 1,
+      "full_dem_errors": 9698,
+      "z_dem_errors": 1248,
+      "circuit_sha256": "ac169f1bfa47cdcbfbf1546ca69456fe584414c047eaf70ff7b5d758cfaf64b4",
+      "full_dem_sha256": "30859193501509275ceee82eaa48559c21826d43c48595a284330eea55dc7160",
+      "z_dem_sha256": "5bf2050b3b42f469a6f8007ad0b38dfd438d189553c875f63152fcfc6b71d086",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.1525352199097193,
+          "instruction": "error(0.152535) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 170.4450225830078
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 74.52477264404297
+        }
+      ]
+    },
+    {
+      "distance": 7,
+      "p": 0.001,
+      "qubits_including_ancillas": 73,
+      "detectors": 252,
+      "x_detectors": 108,
+      "z_detectors": 144,
+      "observables": 1,
+      "full_dem_errors": 9698,
+      "z_dem_errors": 1248,
+      "circuit_sha256": "ae68fed2b7dc83b1d7529f9b205bda015e16de4dcadc48bfeccf459dff8e9a3a",
+      "full_dem_sha256": "1aa6c8d01473c4e1e9c490b6d6a5ba405a3d40e5cd1e1f4f41cce8c0062056ea",
+      "z_dem_sha256": "a07bad2fb9087ec0891936c3306b5acc79cb6717fd14db10a237a5829595739e",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.18277510759105592,
+          "instruction": "error(0.182775) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 10.908414840698242,
+          "weight_max": 141.7877655029297
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 0.0,
+          "weight_max": 74.5233154296875
+        }
+      ]
+    },
+    {
+      "distance": 7,
+      "p": 0.002,
+      "qubits_including_ancillas": 73,
+      "detectors": 252,
+      "x_detectors": 108,
+      "z_detectors": 144,
+      "observables": 1,
+      "full_dem_errors": 9698,
+      "z_dem_errors": 1248,
+      "circuit_sha256": "b6eb45ef36293da7ff5a326a5c80bf13cb769ac0de1bcf1fc7e2196156f69d45",
+      "full_dem_sha256": "fd989c98fae81787361260f97ae7953d1c6eccfc9b54e496c14094677f6a5d4f",
+      "z_dem_sha256": "ae04d7475c3aadd5129ee6c02d36dee5fa065b51f6bc1fe4be16d4a588c62de0",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.2988699853337094,
+          "instruction": "error(0.29887) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 49.947052001953125,
+          "weight_max": 252.49603271484375
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 22.451824188232422,
+          "weight_max": 145.00759887695312
+        }
+      ]
+    },
+    {
+      "distance": 7,
+      "p": 0.003,
+      "qubits_including_ancillas": 73,
+      "detectors": 252,
+      "x_detectors": 108,
+      "z_detectors": 144,
+      "observables": 1,
+      "full_dem_errors": 9698,
+      "z_dem_errors": 1248,
+      "circuit_sha256": "b63985c80983bc82dcdceab058757a9251c716458e0abed829b754b2a107e1ea",
+      "full_dem_sha256": "1bc28c33481f46f8551bdd55356b7ec3e0a8fc775d28f2ac0559eb95c09ca87b",
+      "z_dem_sha256": "2a46926efcad8e8a88f5febee05fb6b1ceb3a1004bd62d2daade1f81aca30ee7",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.37256227724580504,
+          "instruction": "error(0.372562) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 59.63637161254883,
+          "weight_max": 243.25392150878906
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 24.895597457885742,
+          "weight_max": 122.35908508300781
+        }
+      ]
+    },
+    {
+      "distance": 9,
+      "p": 0.0008,
+      "qubits_including_ancillas": 121,
+      "detectors": 540,
+      "x_detectors": 240,
+      "z_detectors": 300,
+      "observables": 1,
+      "full_dem_errors": 22558,
+      "z_dem_errors": 2788,
+      "circuit_sha256": "aaaef6e1980e2fdaeeeb961f7717c6a3d19ae793a05cf61982064c3700e3615a",
+      "full_dem_sha256": "15396ee608c8d64ec67f7a6eb09d72073670b5678213b3bd8f7307084f170459",
+      "z_dem_sha256": "5959d02ec4f530e28563bbc32c8c0b9d7e7c959b4cad7123978c39da1278e0b8",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.22182756932817949,
+          "instruction": "error(0.221828) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 10.503658294677734,
+          "weight_max": 227.35218811035156
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 10.475017547607422,
+          "weight_max": 131.33421325683594
+        }
+      ]
+    },
+    {
+      "distance": 9,
+      "p": 0.001,
+      "qubits_including_ancillas": 121,
+      "detectors": 540,
+      "x_detectors": 240,
+      "z_detectors": 300,
+      "observables": 1,
+      "full_dem_errors": 22558,
+      "z_dem_errors": 2788,
+      "circuit_sha256": "663bf6852a30f30d335c13c028d54c532fbcb42992e72833d843008cedb5756e",
+      "full_dem_sha256": "bb1c60162ef09403418067c619ed48c8561e6d0a3fb7f7f20648b299cf4d50c3",
+      "z_dem_sha256": "f97cd8bb5be8fce0e6b39b3f34ab6897b53111d9b5e028b9c2d4357a39d839e4",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.2597829218917318,
+          "instruction": "error(0.259783) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 49.736724853515625,
+          "weight_max": 227.36366271972656
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 17.260908126831055,
+          "weight_max": 150.90206909179688
+        }
+      ]
+    },
+    {
+      "distance": 9,
+      "p": 0.002,
+      "qubits_including_ancillas": 121,
+      "detectors": 540,
+      "x_detectors": 240,
+      "z_detectors": 300,
+      "observables": 1,
+      "full_dem_errors": 22558,
+      "z_dem_errors": 2788,
+      "circuit_sha256": "c45a630afee537d471f3604f1addbb016cad301783d7acc61862fe69c6d65969",
+      "full_dem_sha256": "4f863da634131f65a9aef4f38e9622df36969496c600adc4d025ee2557899ed1",
+      "z_dem_sha256": "39e76dc60f3935735f86d385d7e9ffdefe5e271d964c934c9fdefc22ca001415",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.38471443432395397,
+          "instruction": "error(0.384714) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 124.44275665283203,
+          "weight_max": 352.1189880371094
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 56.99180603027344,
+          "weight_max": 197.59259033203125
+        }
+      ]
+    },
+    {
+      "distance": 9,
+      "p": 0.003,
+      "qubits_including_ancillas": 121,
+      "detectors": 540,
+      "x_detectors": 240,
+      "z_detectors": 300,
+      "observables": 1,
+      "full_dem_errors": 22558,
+      "z_dem_errors": 2788,
+      "circuit_sha256": "3f591d61f9d40e48af26a203b6973898f11700327ce2ee657d1eda1ebeebd2a2",
+      "full_dem_sha256": "1c581828b07e32b8b6f7061088a10d2bc9c3a71895d2b6144c336119dc65de4e",
+      "z_dem_sha256": "5909e8f9457d12531468a6e832a8ceb1b7269ef16c5339965bf191acf9588e5c",
+      "wrong_x_only_logical_terms": [
+        {
+          "probability": 0.44473098161352587,
+          "instruction": "error(0.444731) L0"
+        }
+      ],
+      "measurement_projection_verified": true,
+      "arms": [
+        {
+          "mode": "xyz",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 183.1734619140625,
+          "weight_max": 422.5216369628906
+        },
+        {
+          "mode": "z_only",
+          "prediction_shape": [
+            32,
+            1
+          ],
+          "weight_dtype": "float32",
+          "weighted_unweighted_predictions_equal": true,
+          "weight_min": 63.46464538574219,
+          "weight_max": 218.26171875
+        }
+      ]
+    }
+  ],
+  "analytic_weights": [
+    {
+      "name": "corner",
+      "p": 0.0008,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 14.261796951293945,
+      "original_double_prior_sum": 14.261797020592489,
+      "difference": -6.929854379222888e-08
+    },
+    {
+      "name": "two_same_color",
+      "p": 0.0008,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 14.260196685791016,
+      "original_double_prior_sum": 14.260197020251155,
+      "difference": -3.3446013958382537e-07
+    },
+    {
+      "name": "corner",
+      "p": 0.001,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 13.815509796142578,
+      "original_double_prior_sum": 13.815509557963773,
+      "difference": 2.3817880467902341e-07
+    },
+    {
+      "name": "two_same_color",
+      "p": 0.001,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 13.813509941101074,
+      "original_double_prior_sum": 13.813509557297108,
+      "difference": 3.8380396638615366e-07
+    },
+    {
+      "name": "corner",
+      "p": 0.002,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 12.42921257019043,
+      "original_double_prior_sum": 12.429212196836383,
+      "difference": 3.73354046345753e-07
+    },
+    {
+      "name": "two_same_color",
+      "p": 0.002,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 12.425211906433105,
+      "original_double_prior_sum": 12.425212191503038,
+      "difference": -2.8506993210442033e-07
+    },
+    {
+      "name": "corner",
+      "p": 0.003,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 11.618276596069336,
+      "original_double_prior_sum": 11.618276980587554,
+      "difference": -3.8451821815499443e-07
+    },
+    {
+      "name": "two_same_color",
+      "p": 0.003,
+      "prediction": [
+        [
+          1
+        ]
+      ],
+      "native_float32_weight": 11.612277030944824,
+      "original_double_prior_sum": 11.612276962587456,
+      "difference": 6.835736776622525e-08
+    }
+  ],
+  "noncontiguous_input_rejection": {
+    "strides": [
+      1,
+      32
+    ],
+    "exception_type": "ValueError",
+    "message": "Bit packed shot data must be contiguous in memory, but dets.stride[1] wasn't equal to 1.\nIt was 32."
+  },
+  "coverage": {
+    "physical_conditions": 16,
+    "decoder_view_cases": 32,
+    "distinct_dem_samples": 512,
+    "separate_measurement_records_for_projection": 512,
+    "weighted_predictions_compared_with_unweighted_predictions": 1024,
+    "analytic_weight_examples": 8,
+    "production_10000_shot_experiment_executed": false
+  }
+}

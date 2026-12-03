@@ -1,0 +1,17 @@
+{
+  "source_commit": "b0f320f88f2dba060e27310f99a74b4f08729544",
+  "scope": "Independent verification of published summary CSV, not raw shot replay",
+  "cases": 48,
+  "decoder_rows": 480000,
+  "physical_points": 12,
+  "zero_failure_cases": 19,
+  "relay_nonconverged": 14,
+  "checks": [
+    "unique expected cases",
+    "10000 shots per case",
+    "endpoint rates",
+    "two-sided95percentCP",
+    "parity transforms"
+  ],
+  "status": "PASS"
+}

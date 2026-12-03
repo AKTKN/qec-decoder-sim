@@ -1,0 +1,74 @@
+# Handoff verification and future implementation evidence
+
+## Handoff audit performed on 2026-12-03
+
+The following evidence was produced while preparing this handoff. It is separate from future E00–E07 implementation evidence.
+
+| Evidence | Actual result | Scope |
+| --- | --- | --- |
+| Current branch/source | `feat/benchmark-platform-v1` at `b0f320f88f2dba060e27310f99a74b4f08729544` | Retrieved branch/commit/status and 50 exact source/test/example files |
+| Existing surface report | Report records 120,000 physical shots, 480,000 rows, 48 cases; P08 accepted | Read remote counts, validation, provenance and inventory; raw local Parquet was not available here |
+| Published summary recalculation |48 unique cases; all endpoint rates,95% CP limits and parity-transformed values agree | Independent CSV-level check;19 zero-failure cases and14 Relay nonconverged results; no raw-shot replay claim |
+| Selected current-source tests |121 passed, 0 failed, 0 skipped; one external pytest-plugin deprecation warning; exit0 |10 selected benchmark test modules, including native PyMatching; not the entire reported169-test native suite |
+| Color generator/projection/native audit |16 physical points,32 view cases,32 shots per point;1,024 weighted/unweighted arm comparisons; eight analytic weight fixtures | Stim 1.16 + pinned generator + isolated Chromobius 1.1.1 wheel; no production fork or10,000-shot smoke |
+| Color legacy comparison |16/16 selected circuit and full raw-DEM hashes matched | Old vendored generator vs pinned source; inspect actual local drift before refactoring |
+| BB generator audit |16 raw-DEM cases and six same-measurement projection cases passed; exit0 | BB72/144, all p values, r=1,2,d; no native Relay execution in this audit |
+| BB current legacy source | Current builder byte-identical to the executed old builder | Confirms existing time-coordinate bug; current lazy HGP imports separately verified as fixed |
+| Independent design review |No blocking contradiction; four precision comments fixed | Observable-preserving normalization, exact fork base, FetchContent identity and physical-corner fixtures |
+
+The source/test review snapshot is pinned by `evidence/current/SNAPSHOT.json`. The remotely fetched YAML fixture was retrieved from the same commit. The first test attempt used an incomplete snapshot without that YAML and failed on fixture loading; after retrieving it, the identical selected test set passed. This was a review-materialization issue, not a source-code fix or an omitted failing test.
+
+## Actual selected-test command
+
+Working directory: `/workspace/scratch/edeec637ed68/runtime-extension-review`.
+
+```bash
+PYTHONPATH=/workspace/scratch/edeec637ed68/runtime-extension-review/src \
+  /workspace/scratch/edeec637ed68/qec-decoder-sim/.venv/bin/python -m pytest \
+  tests/benchmark/test_models.py \
+  tests/benchmark/test_config.py \
+  tests/benchmark/test_dem.py \
+  tests/benchmark/test_stim_surface.py \
+  tests/benchmark/test_sampling.py \
+  tests/benchmark/test_statistics.py \
+  tests/benchmark/test_adapters.py \
+  tests/benchmark/test_pymatching_native.py \
+  tests/benchmark/test_resources.py \
+  tests/benchmark/test_tuning.py -q --tb=short
+```
+
+Actual result: `121 passed, 1 warning in 4.26s`, process exit0. The output is retained in `evidence/current/current_core_tests.log`. The interpreter had Python3.12, Stim 1.16.0 and PyMatching 2.4.0. Its remaining dependency versions differ from the user's Conda runtime; the local controller must run the required integrated/native suite in that actual environment.
+
+The remote report's169-test claim is retained as reported historical evidence. This handoff does not claim to have rerun native Relay, Arrow/Parquet, actual figure rendering, or the full accepted surface simulation in the review environment.
+
+## Future phase record
+
+Append a record for each integrated gate with phase, source tree/commit identity, environment and native pins, command, timestamps, exit code, test counts/skips, evidence paths/checksums, independent review outcome, any post-test edits/reverification, commit SHA, and verified remote SHA. Record long-run process/run/checkpoint identities separately.
+
+Only actual local execution may populate completed implementation or smoke entries. Keep predicted counts in the specification, not in a completed-results record.
+
+## E00 local baseline · 2026-12-03 JST
+
+Local and remote accepted surface HEAD both resolved to
+`b0f320f88f2dba060e27310f99a74b4f08729544`. The new
+`feat/code-family-extension` branch starts there. Unrelated local changes
+were outside staging. Flat delegation ran three independent source tasks.
+
+- `python -m pytest tests/benchmark -q -rs --tb=short` in the named Conda
+  environment with `PYTHONPATH="$PWD/src"` exited 0 with 169 passes and no
+  skips. Source/command evidence is `build/verification/E00-baseline.json`.
+- The local rsmf 0.2.1, Matplotlib 3.11.2 and pdftocairo preflight exited 0.
+  The fresh PDF and PNG are under `build/extension/e00/`.
+- The existing Conda environment has Stim 1.16.0, PyMatching 2.4.0 and the
+  pinned Relay module. It did not contain Chromobius at E00. G++ and CMake
+  3.22.1 are available. The current upstream release is 1.1.1. GitHub API
+  confirmed push permission for the existing user fork `AKTKN/chromobius`.
+- Independent local color probe matched all 16 legacy circuits and strict
+  full DEMs to the pinned generator. Evidence
+  `build/extension/color/local_legacy_comparison.json` SHA-256
+  `47d3d35b15118a0a9e90cf50839c2256f88e88c1f5ab96bfff5ca2442659e684`.
+- Independent local Gong probe reproduced all 16 strict raw cases, six
+  shared-record projections, K=12, the required physical schedule and
+  the legacy time-coordinate defect. Evidence
+  `build/extension/bb/probe_results.json` SHA-256
+  `d5156cee07dce9ebb41e9530fd6faf28c3169925553d322b1929cf3dec41e91a`.

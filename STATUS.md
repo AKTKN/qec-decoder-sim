@@ -1,5 +1,8 @@
 # Development status
 
+The separate [code-family extension status](docs/development/code_family_extension/STATUS.md)
+tracks E00–E07. The surface benchmark acceptance is recorded below.
+
 ## Current state
 
 | Field | Value |

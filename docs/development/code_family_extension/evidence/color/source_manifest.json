@@ -1,0 +1,306 @@
+{
+  "repository": "https://github.com/quantumlib/chromobius",
+  "generator_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+  "decoder_probe_version": "1.1.1",
+  "decoder_release_commit": "efae0325e4a8fc13be981434d38e499aa06b989f",
+  "embedded_pymatching_commit": "08f4f03fc876bd3e13351b677241fc2e160b8b38",
+  "embedded_stim_commit": "1320ad7eac7de34d2e9c70daa44fbc6d84174450",
+  "files": [
+    {
+      "path": "src/clorco/__init__.py",
+      "git_blob_sha": "aaa2d352b5047b7e58f915bce647a1dde79c7fc0"
+    },
+    {
+      "path": "src/clorco/_make_circuit.py",
+      "git_blob_sha": "8165eabcf76da62f7ec514d8769350847eb6a9d5"
+    },
+    {
+      "path": "src/clorco/_make_circuit_params.py",
+      "git_blob_sha": "74c1a30054c6b4625f540deb513a27c0daebdcbc"
+    },
+    {
+      "path": "src/clorco/color2surface_code/__init__.py",
+      "git_blob_sha": "1dc90d184832c769ab1b1036c0896439f4c55ac3"
+    },
+    {
+      "path": "src/clorco/color2surface_code/_color2surface_layouts.py",
+      "git_blob_sha": "ff3b9d29f0141ec770efc6e42445350108b4204c"
+    },
+    {
+      "path": "src/clorco/color2surface_code/_draw_mobius_graph.py",
+      "git_blob_sha": "ab5f65031bc8da3b23faac6e39ac9065451d8d0b"
+    },
+    {
+      "path": "src/clorco/color2surface_code/_keyed_constructions.py",
+      "git_blob_sha": "756a91ad722e59f7d5ce0381e9fa70966cea029b"
+    },
+    {
+      "path": "src/clorco/color_code/__init__.py",
+      "git_blob_sha": "03a0e7fba5de16ddafcd16f4e396b7c47c239b26"
+    },
+    {
+      "path": "src/clorco/color_code/_color_code_layouts.py",
+      "git_blob_sha": "ddabf5d81ba5f50a1487027c79f49699c80b9282"
+    },
+    {
+      "path": "src/clorco/color_code/_keyed_constructions.py",
+      "git_blob_sha": "b212bd5ded7d472e94e330ae05066732ddb5b1b8"
+    },
+    {
+      "path": "src/clorco/color_code/_midout_planar_color_code_circuits.py",
+      "git_blob_sha": "9770ae239dbda98b7d91bbfd07d9994553e7971c"
+    },
+    {
+      "path": "src/clorco/color_code/_mxyz_color_codes.py",
+      "git_blob_sha": "78968bc72554d1ec0d8cf74305003c76854fad43"
+    },
+    {
+      "path": "src/clorco/color_code/_superdense_planar_color_code_circuits.py",
+      "git_blob_sha": "e64791f27e59799e5c1498a3f6d2fdfc83005664"
+    },
+    {
+      "path": "src/clorco/color_code/_toric_color_code_circuits.py",
+      "git_blob_sha": "4ee9a65179b2ce1f35b1c74c99e24633fcf3bc30"
+    },
+    {
+      "path": "src/clorco/pyramid_code/__init__.py",
+      "git_blob_sha": "aaa2d352b5047b7e58f915bce647a1dde79c7fc0"
+    },
+    {
+      "path": "src/clorco/pyramid_code/_keyed_constructions.py",
+      "git_blob_sha": "0cc885a13766461d7b130b4ca5ea1364efcc38ef"
+    },
+    {
+      "path": "src/clorco/pyramid_code/_pyramid_code_layouts.py",
+      "git_blob_sha": "ef7b4b9c6752811eb6ba8a11a17ce201daa4fb51"
+    },
+    {
+      "path": "src/clorco/rep_code/__init__.py",
+      "git_blob_sha": "a83514bd3736012f14b44a852417b561b17c221c"
+    },
+    {
+      "path": "src/clorco/rep_code/_keyed_constructions.py",
+      "git_blob_sha": "bb9830faf5452f40dc602af91dfabcfdb1480b41"
+    },
+    {
+      "path": "src/clorco/rep_code/_rep_code_circuits.py",
+      "git_blob_sha": "86cd42c1678d7395e9c21374c8592c7b9023d307"
+    },
+    {
+      "path": "src/clorco/rep_code/_rep_code_layouts.py",
+      "git_blob_sha": "bd209f1eb7e6135803b877ac3efc28c957ab4865"
+    },
+    {
+      "path": "src/clorco/surface_code/__init__.py",
+      "git_blob_sha": "68942d050faa492727edb5abd1e329818c8a5467"
+    },
+    {
+      "path": "src/clorco/surface_code/_keyed_constructions.py",
+      "git_blob_sha": "53790eb01ce0b0761097103d0260398b4ec5474a"
+    },
+    {
+      "path": "src/clorco/surface_code/_surface_code_chunks.py",
+      "git_blob_sha": "66cf04253deae9fcbb1634d9fe442b76c66f6c0b"
+    },
+    {
+      "path": "src/clorco/surface_code/_surface_code_layouts.py",
+      "git_blob_sha": "ae7add12ddd3cdd5a84e5e69fead837be05ab80e"
+    },
+    {
+      "path": "src/clorco/surface_code/_surface_code_patches.py",
+      "git_blob_sha": "45f70551a22a265c23604aef6af7b8755d056e91"
+    },
+    {
+      "path": "src/clorco/surface_code/_transversal_cnot.py",
+      "git_blob_sha": "2f2aa811564d841977eddfa008a6707ab6e43bd0"
+    },
+    {
+      "path": "src/clorco/surface_code/_xz_surface_code_memory_circuits.py",
+      "git_blob_sha": "2e4a2719f822b264011f9c054a53bcaf9f86eeed"
+    },
+    {
+      "path": "src/gen/__init__.py",
+      "git_blob_sha": "983e6924e134addc7a1eb04607ecc3f1b6d13a73"
+    },
+    {
+      "path": "src/gen/_circuit_util.py",
+      "git_blob_sha": "c9b0370949717367de7c5e976ff0a2f9f4c98431"
+    },
+    {
+      "path": "src/gen/_core/__init__.py",
+      "git_blob_sha": "26a41949901d65cfeb2184ebe7b522c8486b497b"
+    },
+    {
+      "path": "src/gen/_core/_builder.py",
+      "git_blob_sha": "e0f38db21cf7d44059408818062d3226df829e24"
+    },
+    {
+      "path": "src/gen/_core/_keyed_pauli_string.py",
+      "git_blob_sha": "9537359149419830dde05a8f04c60a160dc968f9"
+    },
+    {
+      "path": "src/gen/_core/_measurement_tracker.py",
+      "git_blob_sha": "26c859d564e45dd98bb87545b2e669d989104c3a"
+    },
+    {
+      "path": "src/gen/_core/_noise.py",
+      "git_blob_sha": "bf7f962b72d169cc04e1b62895fbdb3b87159feb"
+    },
+    {
+      "path": "src/gen/_core/_patch.py",
+      "git_blob_sha": "53c09a0c6e8a7d03cfa3afd96a8e159f3edc6b7c"
+    },
+    {
+      "path": "src/gen/_core/_pauli_string.py",
+      "git_blob_sha": "1d24333bf54c0dba4e30f8f0a6e5123899c58f91"
+    },
+    {
+      "path": "src/gen/_core/_stabilizer_code.py",
+      "git_blob_sha": "d411b7e81e9131bf464d0d4d6d568c941726afd0"
+    },
+    {
+      "path": "src/gen/_core/_tile.py",
+      "git_blob_sha": "bb0ae9543f02255db3c92adc82faead37af9ffe0"
+    },
+    {
+      "path": "src/gen/_core/_util.py",
+      "git_blob_sha": "f62e4f3fd731d3fe22b144f7bb3b0430aa0c91fc"
+    },
+    {
+      "path": "src/gen/_flows/__init__.py",
+      "git_blob_sha": "ffdd6cb08a598e46f22151adcd100ec989cae7d9"
+    },
+    {
+      "path": "src/gen/_flows/_chunk.py",
+      "git_blob_sha": "a7acd4e44bd874b5fdc96667a0d024d9e9e0d2ec"
+    },
+    {
+      "path": "src/gen/_flows/_chunk_interface.py",
+      "git_blob_sha": "55179aeb90917e74ee1c09afad19494d51ec1893"
+    },
+    {
+      "path": "src/gen/_flows/_chunk_loop.py",
+      "git_blob_sha": "d1f811bdd2c0c2709f8d07484cfcc73c0cc8a183"
+    },
+    {
+      "path": "src/gen/_flows/_chunk_reflow.py",
+      "git_blob_sha": "3f87bf9e40cc5aab3e87984065acf7bcba18dc5d"
+    },
+    {
+      "path": "src/gen/_flows/_circuit_util.py",
+      "git_blob_sha": "e77545afb07c3e0e79b4c75e552376b5805d4369"
+    },
+    {
+      "path": "src/gen/_flows/_flow.py",
+      "git_blob_sha": "48bd90f9ada1b814cc1d55ed02079f703f7c5403"
+    },
+    {
+      "path": "src/gen/_flows/_flow_util.py",
+      "git_blob_sha": "9a4815736701c8661f6ea56aad0b16466c0bd5a7"
+    },
+    {
+      "path": "src/gen/_flows/_test_util.py",
+      "git_blob_sha": "8c8f6cc2bc976e9d457a4a14fb9cce888019ce3c"
+    },
+    {
+      "path": "src/gen/_layers/__init__.py",
+      "git_blob_sha": "e05733ce067af05f3dd26531c99274544deac7d7"
+    },
+    {
+      "path": "src/gen/_layers/_data.py",
+      "git_blob_sha": "c70b1fb46298e4002ce2689039c4ebe79bfdf6c9"
+    },
+    {
+      "path": "src/gen/_layers/_det_obs_annotation_layer.py",
+      "git_blob_sha": "1dced1c42bb48907a474b4a7c814c85277668094"
+    },
+    {
+      "path": "src/gen/_layers/_empty_layer.py",
+      "git_blob_sha": "462fd892388473a6ec3cf589ae4886557bf255a4"
+    },
+    {
+      "path": "src/gen/_layers/_feedback_layer.py",
+      "git_blob_sha": "6bdccc74dd39eb22c96fb50c55f352b1d0bd414e"
+    },
+    {
+      "path": "src/gen/_layers/_interact_layer.py",
+      "git_blob_sha": "22350f906e3e2c1a7901a595e343e2926da85c44"
+    },
+    {
+      "path": "src/gen/_layers/_interact_swap_layer.py",
+      "git_blob_sha": "63d2fb3771477b5752930052c3187dbeae902ee3"
+    },
+    {
+      "path": "src/gen/_layers/_iswap_layer.py",
+      "git_blob_sha": "e98f0394463d2f860af249a474bf9ba9be57c3af"
+    },
+    {
+      "path": "src/gen/_layers/_layer.py",
+      "git_blob_sha": "7898fd87bf60f1564816fc275350682b9eb1f1e9"
+    },
+    {
+      "path": "src/gen/_layers/_layer_circuit.py",
+      "git_blob_sha": "341c58eeba879945d843acf984a9a2c373492e15"
+    },
+    {
+      "path": "src/gen/_layers/_loop_layer.py",
+      "git_blob_sha": "b632b1903fb059610478d985227c3304db10b826"
+    },
+    {
+      "path": "src/gen/_layers/_measure_layer.py",
+      "git_blob_sha": "352fd72e969df3774bf4f5b6658d4d891eabd6aa"
+    },
+    {
+      "path": "src/gen/_layers/_mpp_layer.py",
+      "git_blob_sha": "c97cce92617150308852faf12d92e0bb27f74032"
+    },
+    {
+      "path": "src/gen/_layers/_noise_layer.py",
+      "git_blob_sha": "3ff2798880a990424eeebdce201c9fb582d34d55"
+    },
+    {
+      "path": "src/gen/_layers/_qubit_coord_annotation_layer.py",
+      "git_blob_sha": "0c2ff710758bdd91755c000263e13afc63b4d6ff"
+    },
+    {
+      "path": "src/gen/_layers/_reset_layer.py",
+      "git_blob_sha": "83a3442f63c7192a594fa5ba9a0074ee83e1c6b2"
+    },
+    {
+      "path": "src/gen/_layers/_rotation_layer.py",
+      "git_blob_sha": "42e094c52b28a442a84febac7df70235f7c4b349"
+    },
+    {
+      "path": "src/gen/_layers/_shift_coord_annotation_layer.py",
+      "git_blob_sha": "f7b6504c67b33f1df260c1827673faf812e0f0ee"
+    },
+    {
+      "path": "src/gen/_layers/_sqrt_pp_layer.py",
+      "git_blob_sha": "fbb28859d927601fa32ff109151a61a61154e221"
+    },
+    {
+      "path": "src/gen/_layers/_swap_layer.py",
+      "git_blob_sha": "74a5d6a19c4cdfdebf7a88596a0ce774edebe0c8"
+    },
+    {
+      "path": "src/gen/_layers/_transpile.py",
+      "git_blob_sha": "1b9fe1cffbae9b063c1c377620fd7a9fc7da230d"
+    },
+    {
+      "path": "src/gen/_util.py",
+      "git_blob_sha": "be9a23adac7fdae169a342a52722c45ccb050267"
+    },
+    {
+      "path": "src/gen/_viz_circuit_html.py",
+      "git_blob_sha": "4efecf28bff09d71dcc1d168d464af414cdb4f57"
+    },
+    {
+      "path": "src/gen/_viz_gltf_3d.py",
+      "git_blob_sha": "58117f4f72816f80939bb2697f0555371aba82a5"
+    },
+    {
+      "path": "src/gen/_viz_patch_svg.py",
+      "git_blob_sha": "d85e4bfffb7cae82cad0218a1c95dc6f1a291f96"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Preserve audited input bytes, including upstream line endings.
+remote_surface_inventory.json -text whitespace=-blank-at-eof
+remote_surface_validation.json -text whitespace=-blank-at-eof
+surface_summary.csv -text whitespace=cr-at-eol,-blank-at-eof

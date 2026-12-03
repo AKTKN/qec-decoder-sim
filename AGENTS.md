@@ -2,6 +2,15 @@
 
 ## Objective and authoritative documents
 
+The accepted surface benchmark remains the P00–P08 baseline. The current
+E00–E07 objective extends it with superdense color and Gong BB Z memory.
+Follow the [extension controller](docs/development/code_family_extension/CONTROLLER.md),
+[phase gates](docs/development/code_family_extension/PHASES.md), and
+[extension addendum](docs/development/code_family_extension/AGENTS_ADDENDUM.md).
+Keep extension status in
+`docs/development/code_family_extension/STATUS.md` and preserve P08 acceptance.
+Use the extension decisions ledger for changes to this scope.
+
 Build the metadata-aware decoder benchmark platform described in
 `docs/architecture/benchmark_platform_v1_design.md`. The current task includes
 implementation, meaningful tests for each new module, phase-by-phase Git
@@ -59,10 +68,13 @@ external-client test must run outside the source tree without `PYTHONPATH`.
 Keep legacy entry points usable while the new benchmark namespace develops.
 Audit eager optional imports and packaging; do not solve import failures by
 installing every legacy dependency. The separate decoder/circuit catalog,
-multi-node execution, GPU execution, and unrelated code-family expansion are
-outside v1.
+multi-node execution, GPU execution, and code families beyond surface,
+superdense color, and Gong BB are outside the current scope.
 
 ## Scientific invariants
+
+The following invariants describe the accepted surface benchmark. For color
+and BB, apply the source-specific rules in the extension addendum and audits.
 
 - Stim `surface_code:rotated_memory_z`, distances 5/7/9, rounds = distance,
   p = 0.0008/0.001/0.002/0.003, and all four specified Stim noise knobs = p.
@@ -109,3 +121,4 @@ unobserved tests, a remote push, or an unrendered plot succeeded.
 After P08, provide the PDF, rendered PNG, caption, counts, provenance, revision,
 and rerun commands. Set `AWAITING_USER_REVIEW`. Only an explicit subsequent user
 approval may set `ACCEPTED`; visual inspection by an agent is not user approval.
+Apply the same acceptance rule separately to the E07 figures and reports.

@@ -1,0 +1,94 @@
+{
+  "files": [
+    {
+      "path": "upstream/src/build_circuit.py",
+      "git_blob_sha": "25ce719a27c3f31caa74789bcafb7271d78ec9f6",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "src/build_circuit.py",
+      "sha256": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+      "bytes": 12559
+    },
+    {
+      "path": "upstream/src/codes_q.py",
+      "git_blob_sha": "ed3d1666079df135bc8e7758e50510a85caacb99",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "src/codes_q.py",
+      "sha256": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166",
+      "bytes": 19628
+    },
+    {
+      "path": "upstream/src/utils.py",
+      "git_blob_sha": "aba1c5e0da2e052861fb988cfa3a8627ed6314ca",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "src/utils.py",
+      "sha256": "cd5b68e39868a8d0e3758f2fc8a8c4f4c2fe88848da54d796ce631995b2a6d87",
+      "bytes": 19622
+    },
+    {
+      "path": "upstream/LICENSE",
+      "git_blob_sha": "9a30184b1dfe74afda58c78f6bb8dac7c145f892",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "LICENSE",
+      "sha256": "52e3675de20c322d3944f7b5a331feb764986ce61e80c8c0142da26c90862131",
+      "bytes": 1066
+    },
+    {
+      "path": "upstream/README.md",
+      "git_blob_sha": "f86cb7c432b0df9367d9c771e1f486cfcbd7e06e",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "README.md",
+      "sha256": "f7006bbb90e659aa6a67b1673bd141d287cce08e8fb55740f7e463aecc1f91ff",
+      "bytes": 2691
+    },
+    {
+      "path": "upstream/IBM.ipynb",
+      "git_blob_sha": "97580c60f5521d8670425146eb5b2e3b0081fd0e",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "IBM.ipynb",
+      "sha256": "7c5b8ab71a51088e24aba2cf545c0cb868f50f1542b8edabe3c56e9d7bba27b3",
+      "bytes": 10984
+    },
+    {
+      "path": "upstream/guessing.py",
+      "git_blob_sha": "b3f544fc69edb1348c1a693ddb78db6753c19717",
+      "repository": "gongaa/SlidingWindowDecoder",
+      "ref": "05d6b1f478f2b044effdc7477278647dfb99db07",
+      "source_path": "guessing.py",
+      "sha256": "436a689bd17de55976af16797bcee8a69850326dca4b812324e13a5bc7c08f9b",
+      "bytes": 9417
+    },
+    {
+      "path": "current_legacy/_bbcode_circuit_builder.py",
+      "git_blob_sha": "5f951a67070d7161dee909db63c44ab2c1675846",
+      "repository": "AKTKN/qec-decoder-sim",
+      "ref": "b0f320f88f2dba060e27310f99a74b4f08729544",
+      "source_path": "src/qec_decoder_sim/circuits/_bbcode_circuit_builder.py",
+      "sha256": "ca1462c8296769427075d9dd2a29144361a69680c1abb4de412a542a4333b882",
+      "bytes": 27382
+    },
+    {
+      "path": "current_legacy/circuits_init.py",
+      "git_blob_sha": "dee225bb38d154ae342f107836fd6441effd4d7e",
+      "repository": "AKTKN/qec-decoder-sim",
+      "ref": "b0f320f88f2dba060e27310f99a74b4f08729544",
+      "source_path": "src/qec_decoder_sim/circuits/__init__.py",
+      "sha256": "3959bc1112a91fe2065ed0e07c3a40fcb061c37244181ace9ff0f26b7c1356b0",
+      "bytes": 285
+    },
+    {
+      "path": "current_legacy/hgpcode.py",
+      "git_blob_sha": "84dd2c5689fa614151dce89bfe8e1c5eb344436a",
+      "repository": "AKTKN/qec-decoder-sim",
+      "ref": "b0f320f88f2dba060e27310f99a74b4f08729544",
+      "source_path": "src/qec_decoder_sim/circuits/hgpcode.py",
+      "sha256": "dadfb6b63e9cd1a93c1cbda3cdb3275be6c1d67b8b5e99aab76b2f345c7fb704",
+      "bytes": 7813
+    }
+  ]
+}
