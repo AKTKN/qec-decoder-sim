@@ -8,7 +8,6 @@ from dataclasses import dataclass
 import stim
 
 from qec_decoder_sim.circuits import BivariateBicycleCode
-from qec_decoder_sim.circuits._topological_memory_circuits import make_topological_memory_circuit
 from qec_decoder_sim.circuits.hgpcode import (
     build_hgp_phenomenological_circuit,
     build_hgp_stim_circuit,
@@ -119,6 +118,8 @@ def _build_bb_circuit(
 
 
 def _build_topological_circuit(*, job: CircuitJob) -> stim.Circuit:
+    from qec_decoder_sim.circuits._topological_memory_circuits import make_topological_memory_circuit
+
     rounds = _parse_rounds(job.rounds_spec, distance=job.distance)
     return make_topological_memory_circuit(
         style=job.code,

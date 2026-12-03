@@ -4,29 +4,28 @@
 
 | Field | Value |
 | --- | --- |
-| State | READY_FOR_IMPLEMENTATION |
-| Current phase | P00 |
+| State | IN_PROGRESS |
+| Current phase | P01 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P00 content manifests in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last verified source identity | P01 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
 | Last published phase SHA | P00 `9ab9af927bdd94604ead5c9e263753bd6171557e` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Begin P01 in a new Codex chat with the [implementation prompt](docs/development/prompts/01_implement.md).
-Use the verified feature branch and `qec-decoder-sim` environment.
+Publish the verified P01 gate, then integrate the Stim provider and native adapters.
 
 ## Phase ledger
 
 | Phase | Implementation / gate | Review | Commit | Remote verification |
 | --- | --- | --- | --- | --- |
 | P00 | PUBLISHED | Independent review completed | `9ab9af927bdd94604ead5c9e263753bd6171557e` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P01 | NOT_STARTED | — | — | — |
+| P01 | VERIFIED | Independent review completed | Pending publication | — |
 | P02 | NOT_STARTED | — | — | — |
 | P03 | NOT_STARTED | — | — | — |
 | P04 | NOT_STARTED | — | — | — |
@@ -39,6 +38,9 @@ Use the verified feature branch and `qec-decoder-sim` environment.
 
 | Task ID | Agent / parent | Writable paths | Dependency | State / evidence |
 | --- | --- | --- | --- | --- |
+| P01-C | Config implementer / root | benchmark/config.py and test_config.py | Design and YAML template | 35 tests passed; writer closed |
+| P01-M | Contracts implementer / root | benchmark/models.py and test_models.py | Design | 16 tests passed; writer closed |
+| P03-RS | Native researcher / root | Read-only | P00 pins | Pinned native API probes passed |
 | P00 | Root | Bootstrap paths, Git, Conda, shared evidence | None | Gate and publication complete |
 | P00-A | Repository audit / root | Read-only | Installer report and Git checkout | Audited handoff, user changes and IDE runtime |
 | P00-B | Native API research / root | Read-only | Dependency pins and upstream source | Checked Relay source identity, toolchain and native probe |

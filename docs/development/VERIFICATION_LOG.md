@@ -120,3 +120,36 @@ For P08 also record coverage of all 48 cases, each `shot_id=0..9999`, the
 120,000 unique physical input identities, 480,000 result rows, paired truth
 checks, raw errors/nonconvergence counts, interval/transform validation,
 figure-to-data comparison, rendered visual review, and `AWAITING_USER_REVIEW`.
+
+## P01 contracts, configuration and packaging · 2026-12-03 JST
+
+P01 started at `02ca496cf1ecec2068239702fefd762b52a887bc` on the
+feature branch. All checks ran from the repository root in
+`qec-decoder-sim`, under CPython 3.12.16. Source tests used
+`PYTHONPATH="$PWD/src"` and the packaging subprocesses asserted the import
+origin. The independent reviewer and two implementers used local tools and
+the pinned environment.
+
+| Command in the named environment | Exit | Result |
+| --- | ---: | --- |
+| `python -m pytest tests/benchmark/test_models.py tests/benchmark/test_config.py tests/benchmark/test_packaging.py -q -rs --tb=short` | 0 | 55 passed, 0 failed, 0 skipped |
+| `ruff check src/qec_decoder_sim/benchmark tests/benchmark` | 0 | All checks passed |
+| `python -m build --no-isolation --wheel --outdir "$PWD/build/P01-wheel" build/P01-wheel-src` | 0 | Built from a copy of the checked source to isolate setuptools-generated legacy metadata. ZIP inspection confirmed all benchmark modules among the wheel's 145 files. |
+| `python -m pytest tests/test_extended_memory_experiment.py tests/test_noise_gate_decomposition.py -q -rs` | 1 | 52 passed, 5 failed, 0 skipped. The remaining failures exercise the optional `ldpc` BPLSD decoder. |
+| `python -m pip check` and `python scripts/dev/check_native.py` | 0, 0 | No broken requirements. Pinned Stim, PyMatching and Relay probes passed. |
+
+The test gate started at 19:33:46 JST and took 1.37 seconds. The SHA-256
+of the compact tested-file manifest in `P01-verified.json` is
+`1cff2ba6565e5752eebb4ce77f784126d8fb0247c5ae480eec14462adaefae77`.
+The legacy run started at 19:30:18 JST and took 6.90 seconds. Its manifest
+digest is `461fa82108558c1cd80fc60da95355ba86b90fffc70e5658d627e2cc05197cf3`.
+Both manifests remained unchanged with no missing files. The wheel SHA-256 is
+`8e815a1a392d22f943085c25d2a1371a0494869731ac7f683f33b4a7e2036eb8`.
+
+Independent review reproduced Relay's overflowing gamma distribution range and
+zero-initial-iteration convergence corner case. The parser rejects those
+settings. The model contracts also validate descriptive metadata and fixed
+sampling block ranges. Legacy HGP and vendored topological dependencies load
+at the relevant operation. Core import and unrelated legacy command imports
+passed with optional dependencies explicitly blocked. The installed-wheel
+external client is part of P07.

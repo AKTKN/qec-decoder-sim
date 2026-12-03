@@ -11,7 +11,6 @@ from dataclasses import replace
 import stim
 
 from qec_decoder_sim.circuits import BivariateBicycleCode
-from qec_decoder_sim.circuits._topological_memory_circuits import make_topological_memory_circuit
 from qec_decoder_sim.circuits.hgpcode import (
     build_hgp_phenomenological_circuit,
     build_hgp_stim_circuit,
@@ -172,6 +171,8 @@ def _build_topological_circuit(
     distance: int,
     num_rounds: int,
 ) -> stim.Circuit:
+    from qec_decoder_sim.circuits._topological_memory_circuits import make_topological_memory_circuit
+
     if cfg.noise_mode == "realistic":
         raise ValueError(
             "noise_mode='realistic' is not supported for topological circuit types. "

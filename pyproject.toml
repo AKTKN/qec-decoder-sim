@@ -23,6 +23,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+benchmark = [
+  "pymatching==2.4.0",
+  "pyarrow",
+  "psutil",
+  "threadpoolctl",
+]
+
 full = [
   "pandas",
   "pyarrow",

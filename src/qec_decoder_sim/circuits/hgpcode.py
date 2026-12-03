@@ -7,9 +7,6 @@ from typing import Union
 import numpy as np
 import stim
 
-from quits import CircuitBuildOptions, ErrorModel, HgpCode
-from quits.gf2_util import compute_code_distance
-
 _MR_NAMES = {"MR", "MRZ", "MRX", "MRY"}
 _MEAS_NAMES = {"M", "MZ", "MX", "MY", "MR", "MRZ", "MRX", "MRY"}
 
@@ -38,6 +35,8 @@ def compute_hgp_distance(
         TimeoutError: if the computation exceeds *timeout* seconds.
         ValueError: if ker(h) is trivial (distance infinite).
     """
+    from quits.gf2_util import compute_code_distance
+
     def _compute() -> int | float:
         return compute_code_distance(h)
 
@@ -82,6 +81,8 @@ def build_hgp_stim_circuit(
     Returns:
         A noisy ``stim.Circuit``.
     """
+    from quits import CircuitBuildOptions, ErrorModel, HgpCode
+
     code = HgpCode(h, h)
     error_model = ErrorModel(
         idle_error=p,
@@ -124,6 +125,8 @@ def build_hgp_phenomenological_circuit(
     - Measurement error is kept (X_ERROR before MR, from spam_error=p in quits).
     - Reset error (X_ERROR after MR) is removed.
     """
+    from quits import CircuitBuildOptions, ErrorModel, HgpCode
+
     code = HgpCode(h, h)
     error_model = ErrorModel(
         idle_error=0,
