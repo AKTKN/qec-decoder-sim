@@ -176,3 +176,32 @@ preserves Stim's normal DEM loops.
 The independent reviewer reran the 46 tests successfully and checked the
 strict raw model, projection and sampling contract. Integration derives the
 sampler identity and DEM text from one prepared physical point.
+
+## P03 native decoder adapters · 2026-12-03 JST
+
+From the repository root in `qec-decoder-sim` with `PYTHONPATH="$PWD/src"`,
+`python -m pytest tests/benchmark/test_adapters.py
+tests/benchmark/test_pymatching_native.py tests/benchmark/test_relay_native.py
+-q -rs --tb=short` exited 0. The run started at 19:37:43 JST and took
+1.04 seconds. All 17 tests passed with zero skips. The unchanged
+`P03-verified.json` manifest SHA-256 is
+`0b168d5cd6153ab960c6f1ea1fb6daaa75ae0bb277f6e6b941f52e60f7b2ec14`.
+Ruff exited 0 after correcting the invalid-factory exception type.
+
+PyMatching 2.4.0 native tests distinguished original merged-edge prior LLR
+from the reweighted objective and verified a case whose selected correction
+changes with correlation. Both PyMatching cases use strict decomposed view
+DEMs. An additional native sweep via
+`python build/verification/P03-pymatching-sweep.py` exited 0 with 24
+constructions and 768 prediction comparisons at the 12 physical points.
+Relay F64 used the Conda extension at upstream
+`5eb5b8fc61b2169066962ef90e4a6826024b5565`. Tests checked observable parity,
+prior LLR, native success, total iterations, the surviving unconverged
+correction, and exact replay under split batches and inverted shot order.
+Both descriptors point to persisted weight model representations.
+
+An independent reviewer instantiated all 48 native cases and checked four
+shared raw-DEM shots per physical point, including separate direct
+PyMatching predictions. Review found no blocking defect. The initial
+research probe confirmed all Relay result fields with exact raw DEMs and
+observed about 111 MiB peak process RSS. The original native pins suffice.
