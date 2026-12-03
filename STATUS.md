@@ -5,20 +5,20 @@
 | Field | Value |
 | --- | --- |
 | State | IN_PROGRESS |
-| Current phase | P05 |
+| Current phase | P06 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P05 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P04 `2b73f3924cc5c1e701deb975d27bf00437cbc8e4` |
+| Last verified source identity | P06 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last published phase SHA | P05 `235d16f60836b5e26b56ed21c0de24a192e01570` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish P05, then integrate the Parquet codec and durable checkpoint coordinator.
+Publish P06, then verify Python, shell, installed-wheel and figure integration.
 
 ## Phase ledger
 
@@ -29,8 +29,8 @@ Publish P05, then integrate the Parquet codec and durable checkpoint coordinator
 | P02 | PUBLISHED | Independent review completed | `e6c8d5a6a6128e85d11858989b13d10aa5cc1992` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P03 | PUBLISHED | Independent review completed | `b45118a8f59277df53ad878a548b4a51abf9a93d` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P04 | PUBLISHED | Independent review completed | `2b73f3924cc5c1e701deb975d27bf00437cbc8e4` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P05 | VERIFIED | Independent review completed | Pending publication | — |
-| P06 | NOT_STARTED | — | — | — |
+| P05 | PUBLISHED | Independent review completed | `235d16f60836b5e26b56ed21c0de24a192e01570` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
+| P06 | VERIFIED | Independent review completed | Pending publication | — |
 | P07 | NOT_STARTED | — | — | — |
 | P08 | NOT_STARTED | — | — | — |
 
@@ -41,7 +41,7 @@ Publish P05, then integrate the Parquet codec and durable checkpoint coordinator
 | P04 | PUBLISHED | Independent review completed | `2b73f3924cc5c1e701deb975d27bf00437cbc8e4` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P05-W | Worker implementer / root | runtime/workers.py and worker tests | P04 | Verified; writer closed |
 | P05-RC | Resource implementer / root | runtime/resources.py, tuning.py and tests | P04 | Verified; writer closed |
-| P06-C | Codec implementer / root | storage/codec.py and codec tests | P05 | Isolated draft |
+| P06-C | Codec implementer / root | storage/codec.py and codec tests | P05 | Seven codec tests passed; writer closed |
 | P02-P | Provider implementer / root | prepare.py, providers/, dem.py and provider tests | P01 | 42 tests passed; writer closed |
 | P02-S | Root | sampling.py and sampling tests | P01 | 46-test combined gate passed |
 | P03-PM | PyMatching implementer / root | adapters/pymatching.py and native tests | P01 | 7 native tests passed; writer closed |

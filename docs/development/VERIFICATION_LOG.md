@@ -250,3 +250,28 @@ during concurrent spawn. The initializer ignores terminal SIGINT in the
 workers so the coordinator can stop admission and drain. Scientific worker
 results are validated against the assigned sample/case/range before transfer
 to the sink.
+
+## P06 transactional Parquet storage · 2026-12-03 JST
+
+From the repository root in `qec-decoder-sim` with `PYTHONPATH="$PWD/src"`,
+`python -m pytest tests/benchmark/test_storage_codec.py
+tests/benchmark/test_storage.py tests/benchmark/test_resume.py -q -rs
+--tb=short` started at 19:47:53 JST and exited 0 in 3.06 seconds.
+There were 17 passes and no failures or skips. Targeted Ruff passed. The
+unchanged `P06-verified.json` manifest SHA-256 is
+`38dd5cd03bd16f4e336ea542f52b29e9d1068b964af6a2000a52fa375339ac22`.
+
+Real Arrow and Parquet round trips exercised scalar and shaped numeric and
+boolean metadata. Coalescing wrote two schema-based segments across 20
+out-of-order deliveries, with multiple row groups per segment. Tests verified
+partial and conflicting retry payloads, row-group write interruption, segment
+rename interruption, interruption on either side of the durable manifest
+switch, checksum checks, writer exclusion and compaction recovery. A spawned
+native resume filled missing case-specific ranges in a new task layout and
+matched all 1,072 serial reference rows exactly.
+
+Independent review reproduced a manifest whose declared coverage differed
+from the stored IDs despite valid file checksums. Reopening now streams the
+committed IDs and checks them against the corresponding segment coverage and
+schema. The gate covers the reproducer. The reader also caps decode chunks by
+the persisted row-group sizing.
