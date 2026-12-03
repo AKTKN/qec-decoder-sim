@@ -95,8 +95,10 @@ fixed-run figures, counts, provenance and reproducible commands.
 
 The [paper reproduction workflows](reproduction/README.md) use opt-in
 published recipes for Relay surface and BB144 and Chromobius superdense
-color. The [workstream status](docs/development/cluster_reproduction/STATUS.md)
-records verification and cluster readiness.
+color. The [PBS deployment handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
+gives the install, pilot, resume and analysis commands. The
+[workstream status](docs/development/cluster_reproduction/STATUS.md) records
+the verified release and cluster readiness.
 
 ## Development
 

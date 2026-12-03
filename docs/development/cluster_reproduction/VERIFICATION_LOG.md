@@ -224,3 +224,28 @@ intervals, metric coordinates and pixel-exact PDF rasterizations.
 | --- | --- |
 | `build/reproduction/pilot-audit/full-audit.json` | `b7a409d931c60fcba1bfe7161a16a640ac69edace84d0ff45fa24173d7736f2c` |
 | `build/reproduction/pilot-audit/full-report-audit.json` | `4f871eaf554ec3392d3aee7be9f2145ac132ec1419326761e682791430af9299` |
+
+Remote readback matched R05 `08f751dfb6856ccce952c85d816fba6267ab295f`.
+
+## R06 release and cluster handoff · 2026-12-03 JST
+
+Independent handoff review checked published config paths, analyzer CLI
+flags and the old-clone guard against a mocked dirty checkout. Root ran
+the exact checkout block against the real remote using an existing test
+checkout, first at R04 and then at the R05 documentation tip. The verified
+execution inputs matched. The checkout block preserved the original test
+clone state and both detached checkouts passed `bootstrap.sh --verify-only`
+with exit 0 and a clean `pip check`. Logs are `R06-worktree-check.log` and
+`R06-docs-tip-worktree-check.log`. All 11 current Bash fences in the
+handoff passed `bash -n`.
+
+The [resource table](RESOURCE_PLAN.csv) joins the 22 exact native model
+preflights with the independently computed per-arm pilot timing scenarios.
+It matches all 56,015,512 planned decoder rows and 22 distinct executable
+paths. Its SHA-256 is
+`7019c7136412ae9fa5c8bb13d3b0c3d22b25503806fc7c7bbbed8a0acdb7ce3d`.
+The BB144 p=.005 continuation's local task observations imply about
+35 decode worker-hours for the 5,000-shot case at the same measured rate.
+The table labels ideal wall projections and the assumptions. A compute-node
+pilot must verify the actual scheduler resources, imports and checkpoint path.
+No PBS submission or publication-budget run was performed.

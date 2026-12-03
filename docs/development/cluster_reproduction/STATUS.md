@@ -4,13 +4,14 @@
 | --- | --- |
 | State | `IN_PROGRESS` |
 | Workstream | R00–R06 |
-| Current phase | R05 verified |
+| Current phase | R06 verified |
 | Accepted base | `81672c938bb7dc2c7fd3cfa9223eb44c83d3a3ae` |
 | Publication branch | `origin/feat/pbs-paper-reproduction` |
 | Conda environment | `qec-decoder-sim`, CPython 3.12.16 |
 | Running work | All local runs and independent audits completed. No simulation process is running. Logs are in `build/reproduction/evidence/`. |
 | PBS jobs | None |
-| Last remote-verified SHA | R04 `e07599674f8458418d9e87c494633ddc29fcf223` |
+| Frozen execution SHA | R04 `e07599674f8458418d9e87c494633ddc29fcf223` |
+| Last remote-verified SHA | R05 `08f751dfb6856ccce952c85d816fba6267ab295f` |
 
 | Phase | Gate and publication |
 | --- | --- |
@@ -19,8 +20,8 @@
 | R02 | Published. 308 tests passed, no skips, and 20 exact upstream Relay view comparisons. |
 | R03 | Published. 51 tests, isolated native wheel client, and local fake-PBS installed run passed. |
 | R04 | Published. 37 compiled primary arms, 27 tests, real reference reports and portable counts. |
-| R05 | Verified. 377 required tests, four installed pilots, exact BB144 resume and all three independent figure audits. |
-| R06 | Cluster handoff |
+| R05 | Published. 377 required tests, four installed pilots, exact BB144 resume and all three independent figure audits. |
+| R06 | Verified. Exact cluster command blocks, safe checkout and wheel readback, plus all 22 case budgets. |
 
 | Ownership | Scope |
 | --- | --- |
@@ -34,4 +35,4 @@ a deletion of `simulation_method.md`, a generated BB circuit and two untracked
 handoff kits. Tracked workstream documents live here. Test evidence is in
 `build/reproduction/evidence/` and summarized in [the verification ledger](VERIFICATION_LOG.md).
 
-Publish R05 and verify the final cluster handoff and resource plan.
+Publish the [cluster handoff](CLUSTER_HANDOFF.md), then verify its remote SHA.
