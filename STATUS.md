@@ -71,3 +71,9 @@ durable-output, and resume evidence is pending. Full publication-budget
 reproductions follow that pilot. See the
 [cluster handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
 for deployment and pilot commands.
+
+## Dataset and adaptive sampling
+
+Workstream D is active on a dedicated feature branch. The baseline regression
+and design review passed. Follow the [dataset workstream status](docs/development/dataset_adaptive/STATUS.md)
+for implementation gates and evidence.
