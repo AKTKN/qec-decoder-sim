@@ -15,8 +15,8 @@
 | D00 | Passed and published at `3b790febbd4152b2aa8f16f16159642ef8160363` |
 | D01 | Passed and published at `2a8cb1b78045f65366c97aa4f078aebdd0cc33f6` |
 | D02 | Passed and published at `77deabf1a94aa9c2f56ca14250b203b0bbc991a0` |
-| D03 | Adaptive execution, continuation and independent review passed |
-| D04 | Reader, CLI and installed PBS wrapper next |
-| D05 | Pending |
+| D03 | Passed and published at `4ddc518d3e7eb9f520198b6494e38613070f20ae` |
+| D04 | Reader, CLI, independent review and installed fake-PBS gate passed |
+| D05 | Canonical sweeps and reference comparison next |
 | D06 | Pending |
 | D07 | Pending |

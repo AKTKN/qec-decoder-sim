@@ -137,3 +137,36 @@ and footers before reporting completion. The reviewer exercised both
 fixes and passed a 12-test independent rerun. A final format check and
 test rerun followed. Runtime observations record the data generation
 before the separate compact telemetry publication.
+
+D03 was pushed and read back at `4ddc518d3e7eb9f520198b6494e38613070f20ae`.
+
+## D04 · 2026-12-04 JST
+
+```bash
+python -m pytest tests/benchmark/test_{dataset_reader,dataset_cli,pbs_deployment,dataset_config,packaging,api}.py -q --tb=short
+```
+
+Exit 0, 121 passed with unchanged audited source (`D04-final.json`).
+Independent review reran the 15 reader tests and the 51 CLI/PBS tests.
+Reader tests cover typed schema and list round trip, filtering unrelated
+busy stores, a real local spawn lock, manifest and segment corruption,
+and explicit recount. Two initial reader failures concerned the synthetic
+record's canonical list form and Arrow's nested column name on a Parquet
+round trip. Both fixes passed. Review also found a signal arriving during
+a successful final drain and a dash-prefixed relative YAML path. The final
+tests verify exit 130 with independently reported completion and literal
+config argument handling. Shell syntax and Ruff passed.
+
+Built and installed the committed executable inputs at
+`d9fb0c9df129294432c3e79b08836c50d6f3e1c1` with
+`bash scripts/cluster/bootstrap.sh --offline`, followed by `--verify-only`
+and `pip check`. Wheel SHA-256
+`785253f0e6db2887091abf7a0e4b9509a7b635a693f9e1773b04410a0b9c33ae`.
+The installed preflight ran from an external directory with `PYTHONPATH`
+unset, selected d=3 and two probabilities, and created no output.
+The actual launcher executed against a local fake scheduler allocation
+with `QEC_P=.001:.002`, a 16-shot fixed cap, and two CPUs. Exit 0 with
+32 committed native Chromobius rows in two point stores. The installed
+CLI recounted all 32 rows, and both points recorded spawned imports from
+the installed package with compact default logging. Evidence files are
+`D04-bootstrap*.log` and `D04-installed-*`. This test used a local fixture.
