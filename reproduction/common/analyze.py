@@ -625,6 +625,8 @@ def make_figure(family: str, published: list[dict], simulated: list[dict], kind:
     ticks = sorted({float(row["p"]) for row in published})
     # Dense optional extended sweeps retain x-values but show fewer labeled ticks.
     major_ticks = ticks if len(ticks) <= 5 else ticks[:: len(ticks) // 5]
+    if len(arms) == 3 and len(ticks) == 5 and kind in {"dataset", "dataset_pilot"}:
+        major_ticks = [*ticks[:3], ticks[-1]]
     for arm, ax in zip(arms, axes, strict=True):
         ax.set_title(ARM_LABEL[arm], pad=4)
         ax.set_xscale("log")

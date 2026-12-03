@@ -405,7 +405,7 @@ def _emit(family, scope, method, published, simulated, evidence, output, counts_
     ):
         common._write_csv(output / name, fields, rows)
     interval_label = "Wilson" if method == "wilson" else "Clopper–Pearson"
-    scope_text = "Bounded local pilot." if scope == "dataset_pilot" else "Dataset comparison."
+    scope_text = "Bounded dataset pilot." if scope == "dataset_pilot" else "Dataset comparison."
     qualification = (
         " The historical d=3 Chromobius collection used a decomposed DEM. "
         "This reconstruction uses the strict raw DEM."
