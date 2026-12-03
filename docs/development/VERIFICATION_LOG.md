@@ -275,3 +275,35 @@ from the stored IDs despite valid file checksums. Reopening now streams the
 committed IDs and checks them against the corresponding segment coverage and
 schema. The gate covers the reproducer. The reader also caps decode chunks by
 the persisted row-group sizing.
+
+## P07 public integration and freeze · 2026-12-03 JST
+
+The root ran the following checks from the repository root in
+`qec-decoder-sim`. Source tests used `PYTHONPATH="$PWD/src"`.
+The benchmark gate began at 19:50:40 JST.
+
+| Actual command (abbreviated only for the Conda prefix) | Exit | Result |
+| --- | ---: | --- |
+| `python -m pytest tests/benchmark -q -rs --tb=short` | 0 | 169 passed, 0 failed, 0 skipped in 21.90 seconds. Native, process, storage, API, and actual rsmf/PDF/PNG preflight passed. |
+| `ruff check src/qec_decoder_sim/benchmark tests/benchmark examples/surface_memory_z scripts/dev/check_benchmark_wheel.py` | 0 | All checks passed. |
+| `python -m build --no-isolation --outdir "$PWD/build/P07-rc" build/P07-wheel-src` | 0 | Built sdist and wheel from a copy to isolate generated legacy metadata. All 22 wheel benchmark modules matched the verified checkout byte for byte. |
+| `python scripts/dev/check_benchmark_wheel.py --wheel build/P07-rc/qec_decoder_sim-0.1.0-py3-none-any.whl` | 0 | Installed the project and external fixture wheels into a temp directory outside the checkout. Both coordinator and distinct spawn worker imported from the installed target in `-I -S` mode with `PYTHONPATH` absent. Read all 64 external rows with typed metadata. |
+| `bash examples/surface_memory_z/run.sh examples/surface_memory_z/small.yaml` | 0 | All four native arms finished with 128 committed rows from 32 physical shots. |
+| `python -m pytest tests/development tests/test_extended_memory_experiment.py tests/test_noise_gate_decomposition.py -q -rs --tb=short` | 1 | 60 passed, 5 failed, 0 skipped. The five tests exercise optional `ldpc` BPLSD. P00 reported 38 failures in this first-party baseline. |
+
+Unchanged tested-file manifest SHA-256 values are
+`e9d4c630b182964df4e9995a1623129c941bed84137ac6ac33620422230fe65c`
+for `P07-benchmark.json`,
+`ec4fa438264fe281c4ec3b67a934c3e2a52255158fa544c44fcd26f43f548157`
+for `P07-legacy.json`, and
+`e3b7ea1c7e3967fa132b438ba9b6656be67ac97d5d89fec59df2965d3df09ac1`
+for `P07-small-run.json`. The verified wheel SHA-256 is
+`21f05286c06b9a10839723db991a91d37986f2f581cdb50370309808c49e1060`.
+
+An independent review confirmed installed-wheel isolation, the manifest and
+reader identity checks, and the source API. Its actual CLI SIGTERM probe
+(`python -u build/verification/P07-R-stop/probe.py`, exit 0) observed an
+orderly exit 130 after 96 durable rows and a successful resume at a different
+CPU budget to 1,536 unique rows. The science identity and every preexisting
+payload were preserved. The final baseline YAML freezes 10,000 shots per
+point, seed 20261203, and the agreed native settings. Its CPU budget is eight.

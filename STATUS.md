@@ -5,20 +5,20 @@
 | Field | Value |
 | --- | --- |
 | State | IN_PROGRESS |
-| Current phase | P06 |
+| Current phase | P07 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P06 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P05 `235d16f60836b5e26b56ed21c0de24a192e01570` |
+| Last verified source identity | P07 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last published phase SHA | P06 `5600462f8421183989a4c1d807039c5a1bc8fe2c` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish P06, then verify Python, shell, installed-wheel and figure integration.
+Publish the verified release candidate. Then execute the fixed 10,000-shot baseline and audit its result and figure.
 
 ## Phase ledger
 
@@ -30,8 +30,8 @@ Publish P06, then verify Python, shell, installed-wheel and figure integration.
 | P03 | PUBLISHED | Independent review completed | `b45118a8f59277df53ad878a548b4a51abf9a93d` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P04 | PUBLISHED | Independent review completed | `2b73f3924cc5c1e701deb975d27bf00437cbc8e4` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P05 | PUBLISHED | Independent review completed | `235d16f60836b5e26b56ed21c0de24a192e01570` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P06 | VERIFIED | Independent review completed | Pending publication | — |
-| P07 | NOT_STARTED | — | — | — |
+| P06 | PUBLISHED | Independent review completed | `5600462f8421183989a4c1d807039c5a1bc8fe2c` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
+| P07 | VERIFIED | Independent review completed | Pending publication | — |
 | P08 | NOT_STARTED | — | — | — |
 
 ## Active delegation and ownership

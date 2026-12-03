@@ -22,6 +22,9 @@ dependencies = [
   "pygltflib",
 ]
 
+[project.scripts]
+qec-benchmark = "qec_decoder_sim.benchmark.__main__:main"
+
 [project.optional-dependencies]
 benchmark = [
   "pymatching==2.4.0",

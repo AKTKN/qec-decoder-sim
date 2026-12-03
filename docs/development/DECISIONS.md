@@ -27,3 +27,16 @@ choice, alternatives relevant to that issue, compatibility effect, required
 revalidation, and author. Implementation details can be chosen autonomously
 within these contracts. Do not silently reduce the scientific experiment or
 replace required metadata/plotting to make a gate pass.
+
+## P07 integration decisions · 2026-12-03 JST
+
+- **D017.** The release schema supports reproducible detector replay from the
+  saved raw DEM and sampling identity. It rejects `save_detectors: true` with
+  a configuration error. The v1 fixed budget and full truth and decoder rows
+  are retained. Cross-environment detector trace storage remains a separate
+  storage feature. The fixed run audits every stored truth bit against native
+  Stim replay in the pinned environment.
+- **D018.** Both PyMatching arms use the strict decomposed Stim DEM. The Z-view
+  raw DEM is also graphlike, but the P02 probe showed that decomposing it can
+  change merged edge probabilities. Each arm persists the exact DEM and edge
+  graph used to score its correction.
