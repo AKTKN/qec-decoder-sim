@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from ..config import ExecutionSpec
+from ..config import PAPER_RELAY, ExecutionSpec
 
 if TYPE_CHECKING:
     from ..models import DecoderDescriptor
@@ -207,7 +207,7 @@ def case_resources(
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
         model = 6 * (len(view.raw_dem.encode()) + len((view.decomposed_dem or "").encode()))
-        if case.adapter == "relay_bp":
+        if case.adapter in ("relay_bp", PAPER_RELAY):
             mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
             # Detailed native results retain float64 posterior arrays until the
             # entire microbatch is extracted. Allow for working arrays and copies.

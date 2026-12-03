@@ -1,0 +1,27 @@
+{
+  "license": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "sources": [
+    {
+      "file": "beliefmatching_checks.py",
+      "repository": "oscarhiggott/BeliefMatching",
+      "release": "0.2.0",
+      "commit": "4458c278bbec273c8c1a26411dadccc49222f8ef",
+      "upstream_path": "src/beliefmatching/belief_matching.py",
+      "upstream_sha256": "03229b09559f7059aa6bd7bd6ce80ee1190b41e702f49625ef511074ff42238f",
+      "upstream_git_blob": "74e9c7f49334da57736ef5d665eec7bfb3e6382d",
+      "wheel_sha256": "601e5511e34acd00daad6f421a229aa60f3ff58a1c8800f416b2ffa236c7a22a",
+      "changes": "Extract the DEM conversion helpers with modern annotation syntax. Reject observable aliases or repeated intra-component targets instead of overwriting an incompatible frame or collapsing parity. Distinguish undecomposed hyperedge detection for the original automatic fallback."
+    },
+    {
+      "file": "relay_priors.py",
+      "repository": "trmue/relay",
+      "release": "0.3.0",
+      "commit": "5eb5b8fc61b2169066962ef90e4a6826024b5565",
+      "upstream_path": "src/relay_bp/stim/sinter/check_matrices.py",
+      "upstream_sha256": "4f3d763b1772531b7c93a9c12fda43ee7f24fc17b67671df61f828435aa55b79",
+      "upstream_git_blob": "0465c927970fb229997a317745d385267010dc36",
+      "changes": "Extract the prior-combination and clamping helpers without changing their operation order. The adapter implements the original defaults for graph selection, fixed-event bias, and decision pruning."
+    }
+  ]
+}

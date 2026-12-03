@@ -9,9 +9,21 @@ from typing import Any, Protocol
 
 import stim
 
-from ..config import BB_PROVIDER, COLOR_PROVIDER, CircuitSpec, PhysicalPoint, _freeze, _plain
+from ..config import (
+    BB_PROVIDER,
+    COLOR_PROVIDER,
+    PAPER_PROVIDER,
+    CircuitSpec,
+    PhysicalPoint,
+    _freeze,
+    _plain,
+)
 
-_PROVIDERS = {COLOR_PROVIDER: ".superdense_color", BB_PROVIDER: ".gong_bb"}
+_PROVIDERS = {
+    COLOR_PROVIDER: ".superdense_color",
+    BB_PROVIDER: ".gong_bb",
+    PAPER_PROVIDER: ".relay_paper",
+}
 
 
 @dataclass(frozen=True, slots=True)

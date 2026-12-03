@@ -11,7 +11,7 @@ from types import MappingProxyType
 import stim
 
 from .adapters import DecoderRequirements, decoder_requirements
-from .config import MODES, CircuitSpec, DecoderCase, PhysicalPoint
+from .config import MODES, PAPER_PROVIDER, CircuitSpec, DecoderCase, PhysicalPoint
 from .dem import STRICT_DEM_OPTIONS, strict_dem
 from .models import PreparedView
 from .providers import CircuitArtifact, build_circuit
@@ -22,6 +22,7 @@ _RAW_MODEL_RECIPE = {
     "variables": "ordered_flattened_raw_error_instructions.v1",
 }
 _PROJECTION_POLICY = "annotation_projection_preserve_repeats.v1"
+_PAPER_PROJECTION_POLICY = "relay_filter_flatten_before_detector_projection.v1"
 
 
 def _sha256(text: str) -> str:
@@ -83,7 +84,9 @@ class PreparedPoint:
                     **self.artifact.metadata(),
                     "preparation": {
                         "canonical_raw_sampling": _RAW_MODEL_RECIPE,
-                        "view_projection": _PROJECTION_POLICY,
+                        "view_projection": _PAPER_PROJECTION_POLICY
+                        if self.point.provider == PAPER_PROVIDER
+                        else _PROJECTION_POLICY,
                         "decomposed_views": sorted(
                             mode
                             for mode, view in self.views.items()
@@ -237,7 +240,10 @@ def prepare_circuit(
                 view_circuit, detector_map = z_only_view(circuit, bases)
             else:
                 keep = tuple(basis == "Z" for basis in bases)
-                view_circuit = project_annotations(circuit, keep)
+                projection_source = (
+                    circuit.flattened() if artifact.spec.provider == PAPER_PROVIDER else circuit
+                )
+                view_circuit = project_annotations(projection_source, keep)
                 detector_map = tuple(index for index, retained in enumerate(keep) if retained)
             view_raw = str(strict_dem(view_circuit, decompose_errors=False))
             z_circuit = str(view_circuit)

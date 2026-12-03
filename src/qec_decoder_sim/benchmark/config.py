@@ -7,7 +7,7 @@ import json
 import math
 import re
 from collections.abc import Iterator, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -17,10 +17,14 @@ import yaml
 GENERATOR = "stim.surface_code.rotated_memory_z"
 COLOR_PROVIDER = "builtin.superdense_color_memory"
 BB_PROVIDER = "builtin.gong_bb_memory"
+PAPER_PROVIDER = "builtin.relay_paper_memory"
+PAPER_RELAY = "paper_relay_check_matrices"
 COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
 BB_PROFILE = "gong.ibm_circuit_noise.v1"
+PAPER_PROFILE = "relay.uniform_circuit.v1"
 _BB_CODES = {"bb72": (72, 6), "bb144": (144, 12)}
-_PROFILES = {COLOR_PROVIDER: COLOR_PROFILE, BB_PROVIDER: BB_PROFILE}
+_PAPER_FAMILIES = {"surface": (121, 1, 11), "bb144": (144, 12, 12)}
+_PROFILES = {COLOR_PROVIDER: COLOR_PROFILE, BB_PROVIDER: BB_PROFILE, PAPER_PROVIDER: PAPER_PROFILE}
 NOISE_KNOBS = (
     "after_clifford_depolarization",
     "before_round_data_depolarization",
@@ -135,6 +139,7 @@ class CircuitSpec:
     provider: str
     parameters: Mapping[str, Any]
     provider_version: int = 1
+    artifact_path: Path | None = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if (
@@ -145,6 +150,49 @@ class CircuitSpec:
             raise ValueError(
                 f"Unsupported provider/version {self.provider!r}/{self.provider_version}"
             )
+        if self.provider == PAPER_PROVIDER:
+            values = _mapping(
+                self.parameters,
+                "circuit.parameters",
+                required=("family", "p", "sha256"),
+                optional=("rounds", "memory_basis", "noise_profile"),
+            )
+            family = _string(values["family"], "circuit.parameters.family")
+            if family not in _PAPER_FAMILIES:
+                raise ValueError(f"Unknown Relay paper circuit family {family!r}")
+            rounds = _PAPER_FAMILIES[family][2]
+            if "rounds" in values and _int(values["rounds"], "circuit.parameters.rounds") != rounds:
+                raise ValueError(f"The pinned {family} circuit uses {rounds} rounds")
+            if (
+                values.get("memory_basis", "Z") != "Z"
+                or values.get("noise_profile", PAPER_PROFILE) != PAPER_PROFILE
+            ):
+                raise ValueError(
+                    "Relay paper circuits require Z memory and the pinned noise profile"
+                )
+            sha256 = _string(values["sha256"], "circuit.parameters.sha256")
+            if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+                raise ValueError("Relay paper circuit sha256 must be 64 lowercase hex digits")
+            if not isinstance(self.artifact_path, Path) or not self.artifact_path.is_absolute():
+                raise ValueError("Relay paper circuit requires a resolved artifact path")
+            object.__setattr__(
+                self,
+                "parameters",
+                _freeze(
+                    {
+                        "family": family,
+                        "p": _probability(values["p"], "circuit.parameters.p"),
+                        "sha256": sha256,
+                        "rounds": rounds,
+                        "memory_basis": "Z",
+                        "noise_profile": PAPER_PROFILE,
+                    },
+                    "parameters",
+                ),
+            )
+            return
+        if self.artifact_path is not None:
+            raise ValueError("Only the Relay paper provider accepts an artifact path")
         family_key = "distance" if self.provider == COLOR_PROVIDER else "code"
         flag = "convert_to_cz" if self.provider == COLOR_PROVIDER else "hzh"
         values = _mapping(
@@ -194,22 +242,30 @@ class CircuitSpec:
     def distance(self) -> int:
         if self.provider == COLOR_PROVIDER:
             return self.parameters["distance"]
+        if self.provider == PAPER_PROVIDER:
+            return _PAPER_FAMILIES[self.parameters["family"]][2]
         return _BB_CODES[self.parameters["code"]][1]
 
     @property
     def n(self) -> int:
         if self.provider == COLOR_PROVIDER:
             return (3 * self.distance**2 + 1) // 4
+        if self.provider == PAPER_PROVIDER:
+            return _PAPER_FAMILIES[self.parameters["family"]][0]
         return _BB_CODES[self.parameters["code"]][0]
 
     @property
     def k(self) -> int:
+        if self.provider == PAPER_PROVIDER:
+            return _PAPER_FAMILIES[self.parameters["family"]][1]
         return 1 if self.provider == COLOR_PROVIDER else 12
 
     @property
     def construction(self) -> str:
         if self.provider == COLOR_PROVIDER:
             return f"superdense_d{self.distance}_z"
+        if self.provider == PAPER_PROVIDER:
+            return f"relay_paper_{self.parameters['family']}_z"
         return self.parameters["code"]
 
     @property
@@ -313,6 +369,7 @@ class AnalysisSpec:
         if not isinstance(self.metric, str) or self.metric not in {
             "logical_bit_parity_per_round",
             "logical_block_survival_per_round",
+            "sinter_piece_error_per_round",
         }:
             raise ValueError(f"Unsupported analysis metric {self.metric!r}")
         level = _number(self.confidence_level, "analysis.confidence_level")
@@ -549,6 +606,21 @@ def _experiment_v2(data: Mapping[str, Any], base_dir: Path) -> ExperimentSpec:
     provider = _string(circuit["provider"], "experiment.circuit.provider")
     if provider not in _PROFILES:
         raise ValueError(f"Unsupported circuit provider {provider!r}")
+    if provider == PAPER_PROVIDER:
+        params = _mapping(
+            circuit["parameters"],
+            "experiment.circuit.parameters",
+            required=("family", "p", "path", "sha256"),
+            optional=("rounds", "memory_basis", "noise_profile"),
+        )
+        path = _string(params["path"], "experiment.circuit.parameters.path")
+        point = CircuitSpec(
+            provider,
+            {key: val for key, val in params.items() if key != "path"},
+            circuit["provider_version"],
+            (base_dir / path).resolve(),
+        )
+        return _finish_v2(root, experiment, provider, (point,), base_dir)
     color = provider == COLOR_PROVIDER
     sweep_key, point_key = ("distances", "distance") if color else ("codes", "code")
     flag = "convert_to_cz" if color else "hzh"
@@ -590,6 +662,10 @@ def _experiment_v2(data: Mapping[str, Any], base_dir: Path) -> ExperimentSpec:
                 circuit["provider_version"],
             )
         )
+    return _finish_v2(root, experiment, provider, tuple(points), base_dir)
+
+
+def _finish_v2(root, experiment, provider, points, base_dir) -> ExperimentSpec:
     analysis_values = _mapping(
         root.get("analysis", {}),
         "analysis",
@@ -597,18 +673,20 @@ def _experiment_v2(data: Mapping[str, Any], base_dir: Path) -> ExperimentSpec:
     )
     analysis = AnalysisSpec(
         **{
-            "metric": "logical_bit_parity_per_round"
-            if color
-            else "logical_block_survival_per_round",
+            "metric": {
+                COLOR_PROVIDER: "logical_bit_parity_per_round",
+                BB_PROVIDER: "logical_block_survival_per_round",
+                PAPER_PROVIDER: "sinter_piece_error_per_round",
+            }[provider],
             **analysis_values,
         }
     )
-    if not color and analysis.metric == "logical_bit_parity_per_round":
+    if provider == BB_PROVIDER and analysis.metric == "logical_bit_parity_per_round":
         raise ValueError("Gong BB block analysis requires logical_block_survival_per_round")
     return ExperimentSpec(
         _string(experiment["name"], "experiment.name"),
         provider,
-        tuple(points),
+        points,
         _cases(root["decoders"], None),
         _sampling(root["sampling"]),
         _execution(root.get("execution", {})),
@@ -637,7 +715,7 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
         ids.add(ident)
         adapter = _string(decoder["adapter"], f"{field}.adapter")
         builtin = adapter in ("pymatching", "relay_bp") or (
-            adapter == "chromobius" and modes is None
+            adapter in ("chromobius", PAPER_RELAY) and modes is None
         )
         if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
@@ -650,7 +728,7 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             _unique(requested, f"{field}.views")
             if set(requested) - set(MODES):
                 raise ValueError(f"{field}.views must use {', '.join(MODES)}")
-        default_metadata = RELAY_METADATA if adapter == "relay_bp" else ()
+        default_metadata = RELAY_METADATA if adapter in ("relay_bp", PAPER_RELAY) else ()
         metadata = tuple(
             _string(name, f"{field}.metadata")
             for name in _sequence(
@@ -662,11 +740,12 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             raise ValueError(f"{field}.metadata entries must be namespaced")
         if builtin and set(metadata) != set(default_metadata):
             raise ValueError(f"{field}.metadata must be {list(default_metadata)!r} for {adapter}")
-        if adapter == "relay_bp":
+        if adapter in ("relay_bp", PAPER_RELAY):
             metadata = RELAY_METADATA
         allowed = {
             "pymatching": ("enable_correlations",),
             "relay_bp": tuple(RELAY_DEFAULTS),
+            PAPER_RELAY: (*RELAY_DEFAULTS, "input_dem"),
             "chromobius": (),
         }.get(adapter)
         common = _mapping(decoder.get("parameters", {}), f"{field}.parameters", optional=allowed)
@@ -687,6 +766,8 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
                 parameters = {"enable_correlations": enable}
             elif adapter == "relay_bp":
                 parameters = _relay(parameters, f"{field} ({mode})")
+            elif adapter == PAPER_RELAY:
+                parameters = _paper_relay(parameters, f"{field} ({mode})")
             cases.append(DecoderCase(f"{ident}:{mode}", ident, adapter, mode, parameters, metadata))
     return tuple(cases)
 
@@ -730,6 +811,15 @@ def _relay(parameters: Mapping[str, Any], field: str) -> dict[str, Any]:
         raise ValueError(f"{field}.gamma_dist_interval must be increasing with finite width")
     resolved["gamma_dist_interval"] = (low, high)
     return resolved
+
+
+def _paper_relay(parameters: Mapping[str, Any], field: str) -> dict[str, Any]:
+    checked = _mapping(parameters, field, required=("input_dem",), optional=tuple(RELAY_DEFAULTS))
+    input_dem = checked["input_dem"]
+    if input_dem not in ("raw", "decomposed"):
+        raise ValueError(f"{field}.input_dem must be 'raw' or 'decomposed'")
+    native = _relay({key: value for key, value in checked.items() if key != "input_dem"}, field)
+    return {"input_dem": input_dem, **native}
 
 
 def _sampling(value: Any) -> SamplingSpec:

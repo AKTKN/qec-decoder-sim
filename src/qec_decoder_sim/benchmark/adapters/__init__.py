@@ -6,13 +6,14 @@ import importlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from ..config import RELAY_METADATA, DecoderCase, _freeze
+from ..config import PAPER_RELAY, RELAY_METADATA, DecoderCase, _freeze, _paper_relay
 from ..models import Decoder, DecoderDescriptor, DecoderFactory, PreparedView
 
 _BUILTINS = {
     "pymatching": "qec_decoder_sim.benchmark.adapters.pymatching:create_pymatching",
     "relay_bp": "qec_decoder_sim.benchmark.adapters.relay:create_relay",
     "chromobius": "qec_decoder_sim.benchmark.adapters.chromobius:create_chromobius",
+    PAPER_RELAY: "qec_decoder_sim.benchmark.adapters.paper_relay:create_paper_relay",
 }
 
 
@@ -62,6 +63,9 @@ def resolve_factory(adapter: str) -> DecoderFactory:
 
 def decoder_requirements(spec: DecoderSpec | DecoderCase) -> DecoderRequirements:
     """Describe required model derivatives before compiling a decoder."""
+    if spec.adapter == PAPER_RELAY:
+        params = _paper_relay(spec.parameters, PAPER_RELAY)
+        return DecoderRequirements(decomposed=params["input_dem"] == "decomposed")
     if spec.adapter in _REQUIREMENTS:
         return _REQUIREMENTS[spec.adapter]
     # Existing external factories received both artifacts. Explicit requirements opt into raw-only.
@@ -88,7 +92,7 @@ def compile_decoder(spec: DecoderSpec, view: PreparedView) -> Decoder:
         raise TypeError(f"Decoder {spec.adapter} must supply a DecoderDescriptor and decode_batch")
     requested = spec.metadata
     if requested is None and spec.adapter in _BUILTINS:
-        requested = RELAY_METADATA if spec.adapter == "relay_bp" else ()
+        requested = RELAY_METADATA if spec.adapter in ("relay_bp", PAPER_RELAY) else ()
     if requested is not None and set(descriptor.metadata_schema.names) != set(requested):
         raise ValueError(
             f"Decoder {spec.adapter} requested metadata {requested}, "

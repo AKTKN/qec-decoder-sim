@@ -19,7 +19,7 @@ import yaml
 from threadpoolctl import threadpool_limits
 
 from .adapters import resolve_factory
-from .config import ExperimentSpec
+from .config import PAPER_RELAY, ExperimentSpec
 from .models import DecoderDescriptor, EvaluatedBatch
 from .prepare import prepare_point
 from .runtime import execute_point
@@ -167,8 +167,11 @@ def open_run(path: str | Path) -> RunResult:
 
 def _environment(cases) -> dict:
     names = ["stim", "numpy", "scipy", "pyarrow", "psutil", "threadpoolctl"]
+    adapters = {case.adapter for case in cases}
+    if PAPER_RELAY in adapters:
+        adapters.add("relay_bp")
     for package in ("pymatching", "relay-bp", "chromobius"):
-        if package.replace("-", "_") in {case.adapter for case in cases}:
+        if package.replace("-", "_") in adapters:
             names.append(package)
     packages = {name: metadata.version(name) for name in names}
     for optional in ("matplotlib", "rsmf", "PyYAML"):

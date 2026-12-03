@@ -51,3 +51,36 @@ distance-three task IDs can be recovered by the historical decomposition-first
 recipe, which produces a different native Möbius graph. The selected current
 and historical flattened raw parity events agree. The local workstream
 uses the current pinned generator and strict raw DEM as specified.
+
+Remote readback matched R01 `8ca52e67f95573be85bf46d28c6160aec72e95f5`.
+
+## R02 science-compatible preparation · 2026-12-03 JST
+
+The named Conda checkout gate ran `python -m pytest tests/benchmark -q -rs
+--tb=short --ignore tests/benchmark/test_cluster_packaging.py --ignore
+tests/benchmark/test_pbs_deployment.py`. Those two new R03 modules have
+their own following gate. Exit 0, 308 passed, zero skips. The selected
+unchanged source digest in `build/reproduction/evidence/R02-gate.json` is
+`eec10d77ea9b4af68c3b666b63d2515914bae49ef8710237571999da6b67a173`.
+Targeted Ruff and staged diff checks passed. The current reader opened all
+three accepted P08/E07 runs and read committed batches with their original
+execution revisions and row counts.
+
+The artifact provider rechecks the ten exact approved bytes, logical order,
+dimensions and source filter. Tests replayed the same measurements through
+both views of each circuit. Independent review compared 20 paper Relay
+views to original pinned CheckMatrices and BeliefMatching code. Ordered
+matrices, priors and biases agreed. It also checked native F64 predictions,
+iteration counts, convergence and original prior costs on the same selected
+corrections. The production inputs contained no ambiguous aliases or
+logical-only mechanisms. A synthetic test retained unambiguous logical-only
+events and separate tests rejected lossy aliases. The independent native
+evidence SHA-256 is
+`89c4ce324a5ccc230f110dcfb8b95e125518440a3d6539d7912db0dd42561bc5`.
+
+The 12 primary color recipes matched the pinned 4d generator and official
+stock Chromobius predictions on 384 shared samples. A separate historical
+check found one differing prediction out of 256 at d=3, p=.002 between the
+prescribed strict raw DEM and the original decomposition-first d=3 task.
+Their Möbius models differ. The historical native executable identity
+remains unknown.
