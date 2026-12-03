@@ -1,27 +1,26 @@
-# Paper reproduction experiments
+# Paper reproduction datasets
 
-The primary tracks reconstruct the Relay authors' rotated surface Z memory
-and BB144 Z memory, and the Chromobius authors' superdense color Z memory.
-The [published case plan](plan.json) links 37 primary reference records
-to 22 fixed-budget configurations with 56,015,512 total decoder rows.
-Arms with the same circuit and budget share the full physical sample.
-The three local pilots each use 256 physical shots at one selected point.
+Each schema-v3 configuration defines one scientific sweep and one dataset.
+Separate local or PBS jobs can fill disjoint selections. Your simulation
+budget and stopping criteria apply to the selected cases. The published
+counts are observations used in the comparison.
 
-| Track | Reference inputs | Configurations |
-| --- | --- | --- |
-| [Surface] | [Relay CSV and Sparse Blossom timing](surface_code/reference/README.md) | [Surface YAMLs](surface_code/configs/) |
-| [Superdense color] | [Chromobius collection CSV](color_code/reference/README.md) | [Color YAMLs](color_code/configs/) |
-| [BB144] | [Relay CSV and Gong/BP-LSD references](bb_code/reference/README.md) | [BB YAMLs](bb_code/configs/) |
+| Track | Canonical config | Dataset under the family’s `outputs/` | Reference arms |
+| --- | --- | --- | ---: |
+| [Surface](surface_code/README.md) | [relay_surface.yaml](surface_code/configs/relay_surface.yaml) | `relay_surface_z_uniform` | 15 |
+| [Superdense color](color_code/README.md) | [chromobius.yaml](color_code/configs/chromobius.yaml) | `chromobius_superdense_z_uniform` | 117 |
+| [BB144](bb_code/README.md) | [relay_bb144.yaml](bb_code/configs/relay_bb144.yaml) | `relay_bb_z_uniform` | 10 |
 
-[Surface]: surface_code/README.md
-[Superdense color]: color_code/README.md
-[BB144]: bb_code/README.md
+The default policy stops each case at 100,000,000 accepted shots, 1,600
+logical mismatches, or a 5% relative half-width of the 95% Wilson interval,
+whichever condition is first met at a decision boundary. These defaults
+are planning parameters. The color sweep covers all nine distances and
+13 probabilities. Use explicit selectors for bounded jobs.
 
-## Prepare and verify inputs
+## Verify the release and reference inputs
 
-Run from the repository root with the existing `qec-decoder-sim`
-environment. On a login or build node, install and verify the wheel
-before using the installed launchers.
+From the verified worktree in `qec-decoder-sim`, install and verify the
+wheel on the login or build node. Fetch the ten pinned Relay circuits once.
 
 ```bash
 bash scripts/cluster/bootstrap.sh
@@ -30,45 +29,50 @@ conda run --no-capture-output -n qec-decoder-sim \
   python -m reproduction.common.references fetch --role circuit
 conda run --no-capture-output -n qec-decoder-sim \
   python -m reproduction.common.references verify --role counts --role circuit
+conda run --no-capture-output -n qec-decoder-sim python -m reproduction.common.plan
 ```
 
-The fetch command verifies the SHA-256 and Git blob of all ten circuits.
-The package loads a checksum-pinned local copy before spawning workers.
-The generator can reproduce the checked-in primary YAMLs and case plan
-with `python -m reproduction.common.plan`. Use `--extended` to materialize
-the optional 105 further color configurations under `color_code/configs/extended/`
-and their ignored `extended_color_plan.json` inventory. The configured
-outputs and logs are ignored by Git. Preserve each durable output for resume.
+`qec-benchmark preflight` reports selected cases, resource allocation, and
+an upper bound on remaining rows. Select several distances or probabilities
+with repeated flags. Reissuing the same selection resumes or verifies it.
+Raise the shot cap and adjust optional stopping criteria to continue a case.
+The [dataset usage guide](../docs/development/dataset_adaptive/USAGE.md) and
+[PBS handoff](../docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
+provide commands and deployment checks.
 
-Inspect one planned production configuration against an explicit row budget.
+## Export counts and render
+
+For example, compare the available color cases against the pinned source.
+The analyzer checks the circuit and selected decoder model, reports missing
+reference conditions, and rejects ambiguous seed or decoder variants
+unless a filter resolves the match. Use `--seed`, `--case-id`, `--distance`,
+or `--p` to narrow the comparison.
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  python -m reproduction.common.plan \
-  --inspect reproduction/surface_code/configs/d11_p0p005.yaml --max-decoder-rows 15000
+python reproduction/color_code/analyze.py \
+  --dataset reproduction/color_code/outputs/chromobius_superdense_z_uniform \
+  --counts-only --output-dir reproduction/color_code/outputs/comparison_counts
+python reproduction/color_code/analyze.py \
+  --counts-dir reproduction/color_code/outputs/comparison_counts \
+  --output-dir reproduction/color_code/outputs/comparison_report
 ```
 
-## Run and compare
+The count export includes reference, simulation, and joined comparison
+CSV tables, a caption and provenance. Transfer this directory for TeX
+rendering on an analysis workstation. `--interval clopper_pearson` selects
+a display interval. The default is nominal 95% Wilson, transformed using
+the stated Sinter convention. Relay nonconvergence and its union with
+mismatches are included as separate counts. Use `--pilot` for bounded
+pilot results and `--allow-incomplete` to compare explicitly selected
+incomplete committed prefixes. `--audit` streams and recounts the
+committed data before reporting.
 
-Pass an explicit YAML to each family runner or use its default local pilot.
-The PBS launcher requires an explicit `CONFIG_FILE` or `RESUME_CONFIG`.
-Consult the deployment handoff before submitting production jobs.
-[Workstream status](../docs/development/cluster_reproduction/STATUS.md)
+The published native executables remain unverified. The current reconstruction
+uses the audited native pins. At color d=3 the historical collection used
+a decomposed DEM and the current reconstruction uses the strict raw DEM.
+The [scientific audit](../docs/development/cluster_reproduction/REPRODUCTION_SPEC.md)
+records the exact reference contracts and qualifications.
 
-The family analyzers bind committed run identities to the case plan and
-source records. They export endpoint counts, nonconvergence and the union
-separately, exact Clopper–Pearson intervals, and the stated Sinter transform.
-The figures distinguish published points from local or PBS observations.
-Comparisons are descriptive. The source's achieved counts can reflect
-batched error-target stopping.
-
-On a host without TeX, add `--counts-only` to the analysis command. The
-analyzer verifies the committed rows and exports five small files. Copy
-that report directory to an analysis machine and render with the same
-published source using `--counts-dir DIR --output-dir FIGURE_DIR`.
-
-The historical decoder executables are unverified. The configuration uses
-the current pinned implementations with explicitly selected paper routes.
-Distance-three historical color tasks used a decomposed DEM. The selected
-color reconstruction uses the strict raw DEM and the current native fork.
-[Scientific contracts](../docs/development/cluster_reproduction/REPRODUCTION_SPEC.md)
+The [historical plan](plan.json), fixed configurations, and `--run-dir`
+analysis preserve archived workflows and reports. Completed legacy runs
+can be compared using their own committed fixed counts.

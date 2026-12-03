@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze the fixed-budget superdense color memory reproduction."""
+"""Compare the Chromobius superdense color memory dataset to its pinned paper counts."""
 
 import sys
 from pathlib import Path

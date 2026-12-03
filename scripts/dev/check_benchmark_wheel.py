@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
 import shutil
 import subprocess
@@ -164,8 +163,7 @@ def _probe(repo: Path, fixture: str) -> None:
     assert truth["xyz"] == truth["z_only"]
     assert has_nontrivial_result
 
-    events = [json.loads(line) for line in (path / "runtime_events.jsonl").read_text().splitlines()]
-    worker_pids = {event["worker_pid"] for event in events if event["event"] == "completed"}
+    worker_pids = set(result.summary["runtime"]["observations"]["worker_pids"])
     assert worker_pids and os.getpid() not in worker_pids, worker_pids
     print(f"External fixture {external.__file__}")
     if relay_color:

@@ -19,6 +19,9 @@ Use English for implementation, tests, verification records, and handoffs.
 Record resolved design changes in the relevant decisions ledger. Scope
 changes to the active request and keep legacy entry points usable.
 
+The [dataset and adaptive sampling addendum](docs/development/dataset_adaptive/AGENTS_ADDENDUM.md)
+applies to workstream D. See its [status and evidence](docs/development/dataset_adaptive/STATUS.md).
+
 ## Repository and environment
 
 Inspect the checkout, remote, and dirty files before editing. Preserve user

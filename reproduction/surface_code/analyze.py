@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze the fixed-budget Relay surface memory reproduction."""
+"""Compare the Relay surface memory dataset to its pinned paper counts."""
 
 import sys
 from pathlib import Path

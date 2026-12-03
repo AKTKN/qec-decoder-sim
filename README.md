@@ -116,18 +116,24 @@ the scientific and installed dependency identities and commits bounded,
 coalesced segments. Node-local scratch can stage writes. After an
 interruption, read committed batches or resume to refresh the summary.
 
-## PBS and paper reproduction
+## Datasets and PBS reproduction
 
-The [paper reproduction guide](reproduction/README.md) covers published
-reference counts, fetching and verifying pinned circuit artifacts, pilot
-and production YAMLs, and analysis. The workflows reconstruct Relay surface
-and BB144 experiments and Chromobius superdense color experiments.
+Schema-v3 sweeps store independent physical point and seed combinations
+under one named dataset. Select conditions with repeated `--distance`
+and `--p` flags. Each case can stop by a shot cap, a mismatch threshold,
+or nominal 95% Wilson precision. The [dataset guide](docs/development/dataset_adaptive/USAGE.md)
+covers subsets, policy changes, compact runtime logging, and the typed
+`open_dataset` summary and batch methods.
 
-Use the [PBS deployment handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
-for installation, scheduler allocation, pilot submission, resume, and
-analysis commands. The launcher, installed wheel, and bounded pilots were
-verified locally. The [cluster status](docs/development/cluster_reproduction/STATUS.md)
-records the remaining compute-node pilot gate before production jobs.
+The [paper reproduction guide](reproduction/README.md) contains the
+canonical Relay surface and BB144 and Chromobius superdense color
+configurations. Comparisons use the simulation's actual committed
+counts and the pinned reference's own counts.
+
+Follow the [PBS deployment handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
+for installation, job allocation and continuation. The
+[dataset status](docs/development/dataset_adaptive/STATUS.md) records
+local validation and the remaining compute-node pilot.
 
 ## Accepted benchmarks and development
 

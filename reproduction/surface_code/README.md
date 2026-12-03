@@ -1,20 +1,21 @@
 # Relay paper surface Z memory
 
-The pinned CX artifacts use d = r = 11. Ordinary PyMatching uses the
+The pinned CX artifact uses d = r = 11. Ordinary PyMatching uses the
 decomposed Z-only model. Paper Relay F64 uses the decomposed Z-only model
-and the undecomposed full model, with the authors' settings. The source
-count is a logical mismatch in the one Z observable.
+and the raw full model, with the authors’ parameters. The source count
+is a logical mismatch in the one Z observable.
 [Reference and provenance](reference/README.md)
 
+The [canonical sweep](configs/relay_surface.yaml) covers five
+probabilities and 15 reference arms. For a selected condition, use
+
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  bash reproduction/surface_code/run.sh reproduction/surface_code/configs/pilot.yaml
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/surface_code/analyze.py \
-  --run-dir reproduction/surface_code/outputs/surface_code_pilot \
-  --output-dir reproduction/surface_code/outputs/pilot_report
+qec-benchmark preflight reproduction/surface_code/configs/relay_surface.yaml --p .005
+qec-benchmark run reproduction/surface_code/configs/relay_surface.yaml --p .005
+python reproduction/surface_code/analyze.py \
+  --dataset reproduction/surface_code/outputs/relay_surface_z_uniform \
+  --output-dir reproduction/surface_code/outputs/comparison
 ```
 
-The pilot uses p=0.005 and 256 shared physical shots. Its three arms
-produce 768 decoder rows. The production YAMLs use the source's exact
-achieved shot budgets at each p. The Sparse Blossom reference is timing data.
+The comparison uses each arm’s committed counts. The Sparse Blossom
+reference supplies timing data.

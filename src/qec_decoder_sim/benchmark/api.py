@@ -12,7 +12,6 @@ from datetime import datetime, timezone
 from importlib import import_module, metadata, util
 from inspect import getsourcefile
 from pathlib import Path
-from time import monotonic
 
 import psutil
 import yaml
@@ -20,10 +19,12 @@ from threadpoolctl import threadpool_limits
 
 from .adapters import resolve_factory
 from .config import PAPER_RELAY, ExperimentSpec
+from .dataset.policy import LoggingSpec
+from .legacy_sources import compatible_source_hashes
 from .models import DecoderDescriptor, EvaluatedBatch
 from .prepare import prepare_point
 from .runtime import execute_point
-from .runtime.observations import RunObservations
+from .runtime.observations import RuntimeRecorder
 from .runtime.resources import RuntimePlan, case_resources, discover_resources, plan_resources
 from .serial import PointExecutor, PointPlan
 from .statistics import aggregate
@@ -427,7 +428,16 @@ def _save_manifest(path: Path, prepared: _PreparedRun) -> dict:
     if target.exists():
         existing = _validate_manifest(_read_json(target))
         if existing["run_id"] != prepared.manifest["run_id"]:
-            raise ValueError("Run science, dependency or artifact identity changed")
+            proposed = prepared.manifest
+            same_science = all(
+                _json(existing[key]) == _json(proposed[key])
+                for key in _SCIENCE_KEYS
+                if key != "source_hashes"
+            )
+            if not same_science or not compatible_source_hashes(
+                existing["source_hashes"], proposed["source_hashes"]
+            ):
+                raise ValueError("Run science, dependency or artifact identity changed")
         for point in prepared.manifest["points"]:
             for name, checksum in point["artifacts"].items():
                 artifact = path / "artifacts" / point["point_id"] / name
@@ -447,7 +457,7 @@ def _save_manifest(path: Path, prepared: _PreparedRun) -> dict:
     return prepared.manifest
 
 
-def _write_summary(path: Path, store: ParquetStore, manifest: dict) -> None:
+def _write_summary(path: Path, store: ParquetStore, manifest: dict, runtime: dict) -> None:
     counts = aggregate(store.iter_committed())
     points = {item["sample_set_id"]: item for item in manifest["points"]}
     rows = []
@@ -497,6 +507,7 @@ def _write_summary(path: Path, store: ParquetStore, manifest: dict) -> None:
         "decoder_rows": sum(row["n"] for row in rows),
         "cases": rows,
         "progress_generation": store.progress["generation"],
+        "runtime": runtime,
     }
     atomic_write(path / "summary.json", _json(summary) + b"\n")
 
@@ -506,20 +517,27 @@ def run(
     *,
     revision: str | None = None,
     on_progress: Callable[[dict], None] | None = None,
+    on_summary: Callable[[dict], None] | None = None,
     stop_requested: Callable[[], bool] | None = None,
 ) -> RunResult:
     """Execute or resume a validated experiment, returning a lazy result reader."""
     path = spec.storage.path
+    if (path / "dataset.json").exists():
+        raise ValueError(f"A dataset directory cannot be used for a legacy run: {path}")
     _durable_mkdir(path)
     if _filesystem(path) in {"tmpfs", "ramfs"}:
         raise ValueError("The durable run directory must use persistent storage")
     stop = stop_requested or (lambda: False)
     with run_lock(path, exclusive=True), threadpool_limits(limits=1):
-        observations = RunObservations()
+        if (path / "dataset.json").exists():
+            raise ValueError(f"A dataset directory cannot be used for a legacy run: {path}")
         prepared = _prepare(spec, revision)
         manifest = _save_manifest(path, prepared)
-        if on_progress is not None:
-            on_progress({"event": "preflight", **_preflight_record(spec, prepared)})
+        recorder = RuntimeRecorder(
+            path, spec.logging or LoggingSpec(), on_progress, summary_notify=on_summary
+        )
+        if on_progress is not None or on_summary is not None:
+            recorder({"event": "preflight", **_preflight_record(spec, prepared)})
         writer_bytes = min(policy.writer_bytes for policy in prepared.policies.values())
         tuning = spec.storage.tuning
         segment_bytes = tuning.segment_bytes or 128 * _MIB
@@ -535,15 +553,55 @@ def run(
             checkpoint_seconds=checkpoint,
             scratch_directory=spec.storage.scratch_directory,
         )
-        _execute_plans(prepared, store, revision, stop, on_progress, observations)
+        _execute_plans(prepared, store, revision, stop, recorder)
         if spec.storage.compaction is not False and not stop():
             store.compact(min_segments=2 if spec.storage.compaction else 4)
-        _write_summary(path, store, manifest)
-        atomic_write(
-            path / "runtime_observations.json",
-            _json(observations.summary(store.progress)) + b"\n",
+        observations = _legacy_observations(path, manifest["run_id"], recorder, store.progress)
+        _write_summary(
+            path,
+            store,
+            manifest,
+            {
+                "plan": _runtime_plan(prepared, store, revision),
+                "observations": observations,
+                "writer_peak_buffered_bytes": store.peak_buffered_bytes,
+            },
         )
     return RunResult(path)
+
+
+def _legacy_observations(
+    path: Path, run_id: str, recorder: RuntimeRecorder, progress: dict
+) -> dict:
+    # Observations are derived evidence. A damaged legacy summary must not
+    # prevent rebuilding counts from the verified checkpoint.
+    try:
+        summary = _read_json(path / "summary.json")
+        if summary["run_id"] == run_id:
+            prior = summary.get("runtime", {}).get("observations")
+            if prior is not None:
+                _json(prior)
+                return recorder.summary(progress, prior)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        pass
+    return recorder.summary(progress)
+
+
+def _runtime_plan(prepared: _PreparedRun, store: ParquetStore, revision: str | None) -> dict:
+    path = store.path
+    return {
+        "revision": revision,
+        "point_policies": {key: asdict(value) for key, value in prepared.policies.items()},
+        "storage": {
+            "writer_bytes": store.writer_bytes,
+            "row_group_bytes": store.row_group_bytes,
+            "segment_bytes": store.segment_bytes,
+            "checkpoint_seconds": store.checkpoint_seconds,
+            "filesystem": _filesystem(path),
+            "scratch_filesystem": _filesystem(store.scratch_directory or path),
+            "scratch_available_bytes": psutil.disk_usage(str(store.scratch_directory or path)).free,
+        },
+    }
 
 
 def _execute_plans(
@@ -551,123 +609,79 @@ def _execute_plans(
     store: ParquetStore,
     revision: str | None,
     stop: Callable[[], bool],
-    notify: Callable[[dict], None] | None,
-    observations: RunObservations,
+    recorder: RuntimeRecorder,
 ) -> None:
-    path = store.path
-    atomic_write(
-        path / "runtime_plan.json",
-        _json(
-            {
-                "revision": revision,
-                "point_policies": {key: asdict(value) for key, value in prepared.policies.items()},
-                "storage": {
-                    "writer_bytes": store.writer_bytes,
-                    "row_group_bytes": store.row_group_bytes,
-                    "segment_bytes": store.segment_bytes,
-                    "checkpoint_seconds": store.checkpoint_seconds,
-                    "filesystem": _filesystem(path),
-                    "scratch_filesystem": _filesystem(store.scratch_directory or path),
-                    "scratch_available_bytes": psutil.disk_usage(
-                        str(store.scratch_directory or path)
-                    ).free,
-                },
-            }
-        )
-        + b"\n",
+    recorder(
+        {
+            "event": "run_start",
+            "revision": revision,
+            "prior_generation": store.progress["generation"],
+            "coordinator_pid": psutil.Process().pid,
+        }
     )
-    started = monotonic()
-    with (path / "runtime_events.jsonl").open("a", encoding="utf-8", buffering=1) as events:
 
-        def event(data: dict) -> None:
-            record = {**data, "elapsed_seconds": monotonic() - started}
-            events.write(_json(record).decode() + "\n")
-            sample = observations.sample(force=data["event"] in {"point_end", "pool_drained"})
-            if sample is not None:
-                events.write(
-                    _json(
-                        {
-                            "event": "resource_sample",
-                            **sample,
-                            "elapsed_seconds": record["elapsed_seconds"],
-                        }
-                    ).decode()
-                    + "\n"
-                )
-            if notify is not None:
-                notify(record)
-
-        event(
+    def record_commit() -> None:
+        recorder(
             {
-                "event": "run_start",
-                "revision": revision,
-                "prior_generation": store.progress["generation"],
-                "coordinator_pid": psutil.Process().pid,
+                "event": "commit",
+                "generation": store.progress["generation"],
+                "decoder_rows": sum(item["rows"] for item in store.progress["segments"]),
+                "segment_bytes": sum(item["size"] for item in store.progress["segments"]),
             }
         )
 
-        def consume(result) -> None:
-            before = store.progress["generation"]
-            store.put(result.batches)
-            if store.progress["generation"] != before:
-                record_commit()
+    def consume(result) -> None:
+        before = store.progress["generation"]
+        store.put(result.batches)
+        if store.progress["generation"] != before:
+            record_commit()
 
-        def record_commit():
-            event(
+    try:
+        for plan in prepared.plans:
+            if stop():
+                break
+            identity = plan.sample_set_id
+            point = plan.prepared.point
+            ranges = list(
+                pending_ranges(
+                    store.committed_coverage,
+                    identity,
+                    tuple(case.id for case in plan.cases),
+                    plan.sampling.shots_per_point,
+                )
+            )
+            if not ranges:
+                continue
+            recorder({"event": "point_start", "distance": point.distance, "p": point.p})
+            execute_point(
+                plan,
+                prepared.policies[identity],
+                ranges,
+                consume,
+                expected_descriptors=prepared.descriptors[identity],
+                on_event=recorder,
+                stop_requested=stop,
+            )
+            recorder(
                 {
-                    "event": "commit",
+                    "event": "point_end",
+                    "distance": point.distance,
+                    "p": point.p,
+                    "stopped": stop(),
                     "generation": store.progress["generation"],
-                    "decoder_rows": sum(item["rows"] for item in store.progress["segments"]),
-                    "segment_bytes": sum(item["size"] for item in store.progress["segments"]),
+                    "writer_peak_buffered_bytes": store.peak_buffered_bytes,
                 }
             )
-
-        try:
-            for plan in prepared.plans:
-                if stop():
-                    break
-                identity = plan.sample_set_id
-                point = plan.prepared.point
-                ranges = list(
-                    pending_ranges(
-                        store.committed_coverage,
-                        identity,
-                        tuple(case.id for case in plan.cases),
-                        plan.sampling.shots_per_point,
-                    )
-                )
-                if not ranges:
-                    continue
-                event({"event": "point_start", "distance": point.distance, "p": point.p})
-                execute_point(
-                    plan,
-                    prepared.policies[identity],
-                    ranges,
-                    consume,
-                    expected_descriptors=prepared.descriptors[identity],
-                    on_event=event,
-                    stop_requested=stop,
-                )
-                event(
-                    {
-                        "event": "point_end",
-                        "distance": point.distance,
-                        "p": point.p,
-                        "stopped": stop(),
-                        "generation": store.progress["generation"],
-                        "writer_peak_buffered_bytes": store.peak_buffered_bytes,
-                    }
-                )
-        finally:
-            if not store.tainted:
-                before = store.progress["generation"]
-                store.flush()
-                if store.progress["generation"] != before:
-                    record_commit()
-        event(
-            {
-                "event": "run_checkpointed",
-                "generation": store.progress["generation"],
-                "writer_peak_buffered_bytes": store.peak_buffered_bytes,
-            }
-        )
+    finally:
+        if not store.tainted:
+            before = store.progress["generation"]
+            store.flush()
+            if store.progress["generation"] != before:
+                record_commit()
+    recorder(
+        {
+            "event": "run_checkpointed",
+            "generation": store.progress["generation"],
+            "writer_peak_buffered_bytes": store.peak_buffered_bytes,
+        }
+    )

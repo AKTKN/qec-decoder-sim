@@ -10,7 +10,7 @@ from collections import deque
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 
 import psutil
@@ -24,6 +24,7 @@ from .tuning import MicrobatchCalibrator, TaskSizer
 ShotRange = tuple[int, int, tuple[str, ...]]
 _EventSink = Callable[[dict[str, object]], None]
 _ResultSink = Callable[[TaskResult], None]
+_ActiveCase = Callable[[str], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +48,7 @@ class _Report:
     pid: int
     peak_rss_bytes: int
     cache_bytes: int
+    package_origin: str
 
 
 def _peak_rss_bytes() -> int:
@@ -66,18 +68,26 @@ class _Worker:
         parent_sample_set: str,
         cache_bytes: int,
         expected_descriptors: dict[str, DecoderDescriptor] | None,
+        expected_sampler: dict | None,
     ) -> None:
         if plan.sample_set_id != parent_sample_set:
             raise RuntimeError("worker sampling identity differs from the coordinator")
         self._plan = plan
         self._cache_bytes = cache_bytes
         self._expected_descriptors = expected_descriptors
+        self._expected_sampler = expected_sampler
+        self._package_origin = os.path.realpath(sys.modules["qec_decoder_sim"].__file__)
         self._executor: PointExecutor | None = None
 
     def evaluate(self, work: _Work) -> _Report:
         setup_seconds = 0.0
         if self._executor is None:
             before_setup = perf_counter()
+            if self._expected_sampler is not None:
+                from ..dataset.identity import sampler_fingerprint
+
+                if sampler_fingerprint() != self._expected_sampler:
+                    raise RuntimeError("worker native sampler fingerprint differs from preflight")
             self._executor = PointExecutor(
                 self._plan,
                 cache_bytes=self._cache_bytes,
@@ -95,6 +105,7 @@ class _Worker:
             os.getpid(),
             _peak_rss_bytes(),
             self._executor.sampler.cached_bytes,
+            self._package_origin,
         )
 
 
@@ -107,11 +118,12 @@ def _initialize_worker(
     parent_sample_set: str,
     cache_bytes: int,
     expected_descriptors: dict[str, DecoderDescriptor] | None,
+    expected_sampler: dict | None,
 ) -> None:
     global _WORKER, _THREAD_LIMIT
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     _THREAD_LIMIT = threadpool_limits(limits=1)
-    _WORKER = _Worker(plan, parent_sample_set, cache_bytes, expected_descriptors)
+    _WORKER = _Worker(plan, parent_sample_set, cache_bytes, expected_descriptors, expected_sampler)
 
 
 def _evaluate_in_worker(work: _Work) -> _Report:
@@ -129,6 +141,9 @@ class _Schedule:
         consume: _ResultSink,
         on_event: _EventSink | None,
         stop_requested: Callable[[], bool] | None,
+        *,
+        ordered: bool,
+        active_case: _ActiveCase | None,
     ) -> None:
         self.policy = policy
         self.sample_set_id = plan.sample_set_id
@@ -148,6 +163,9 @@ class _Schedule:
         self._on_event = on_event
         self._stop_requested = stop_requested
         self._stopped = False
+        self._ordered = ordered
+        self._active_case = active_case
+        self._issued_ends: dict[str, int] = {}
 
     def stopping(self) -> bool:
         if self._stop_requested is not None and self._stop_requested():
@@ -158,21 +176,75 @@ class _Schedule:
         if self._on_event is not None:
             self._on_event({"event": kind, "sample_set_id": self.sample_set_id, **fields})
 
+    def _live_cases(self, case_ids: tuple[str, ...]) -> tuple[str, ...]:
+        if self._active_case is None:
+            return case_ids
+        return tuple(case for case in case_ids if self._active_case(case))
+
+    def _live_work(self, work: _Work) -> _Work | None:
+        cases = self._live_cases(work.case_ids)
+        if not cases:
+            return None
+        if cases == work.case_ids:
+            return work
+        return replace(
+            work,
+            case_ids=cases,
+            microbatch={case: work.microbatch[case] for case in cases},
+            reserved_bytes=self.policy.reserved_result_bytes(work.count, cases),
+        )
+
+    def _next_range(self) -> ShotRange | None:
+        while True:
+            if self._active is None:
+                self._active = next(self._ranges, None)
+                if self._active is None:
+                    return None
+                start, stop, cases = self._active
+                if (
+                    type(start) is not int
+                    or type(stop) is not int
+                    or not 0 <= start < stop <= self._shots
+                ):
+                    raise ValueError(
+                        "runtime shot range must be nonempty and within the shot budget"
+                    )
+                if (
+                    not cases
+                    or len(set(cases)) != len(cases)
+                    or not set(cases) <= self._calibrators.keys()
+                ):
+                    raise ValueError("runtime shot range requires unique, known decoder cases")
+                if self._ordered:
+                    if any(start < self._issued_ends.get(case, 0) for case in cases):
+                        raise ValueError("ordered runtime requires increasing shot ranges per case")
+                    self._issued_ends.update(dict.fromkeys(cases, stop))
+            start, stop, cases = self._active
+            if cases := self._live_cases(cases):
+                return start, stop, cases
+            self._active = None
+
     def take(self, reserved: int, in_flight: int) -> _Work | None:
         if self.stopping():
             return None
-        free = self.policy.result_bytes - reserved
-        if self.retries:
-            retry = self.retries[0]
-            return self.retries.popleft() if retry.reserved_bytes <= free else None
-
-        if self._active is None:
-            self._active = next(self._ranges, None)
-        if self._active is None:
+        if self._active_case is not None and not self._live_cases(tuple(self._calibrators)):
+            self.retries.clear()
             return None
-        start, stop, cases = self._active
-        if type(start) is not int or type(stop) is not int or not 0 <= start < stop <= self._shots:
-            raise ValueError("runtime shot range must be nonempty and within the shot budget")
+        free = self.policy.result_bytes - reserved
+        while self.retries:
+            retry = self._live_work(self.retries[0])
+            if retry is not None and retry.reserved_bytes > free:
+                if in_flight == 0:
+                    raise ValueError("result byte budget cannot fit the pending retry")
+                return None
+            self.retries.popleft()
+            if retry is not None:
+                return retry
+
+        active = self._next_range()
+        if active is None:
+            return None
+        start, stop, cases = active
 
         capacity = self.policy.result_capacity_shots(cases, free)
         if not capacity:
@@ -229,7 +301,9 @@ class _Schedule:
         first = min(stop - start, self._block_size - start % self._block_size)
         return first, min(self._block_size, stop - start - first)
 
-    def deliver(self, work: _Work, report: _Report, reserved: int, in_flight: int) -> None:
+    def deliver(
+        self, work: _Work, report: _Report, reserved: int, in_flight: int, *, discard: bool = False
+    ) -> None:
         result = report.result
         if tuple(batch.decoder_case_id for batch in result.batches) != work.case_ids or any(
             batch.sample_set_id != self.sample_set_id
@@ -242,9 +316,44 @@ class _Schedule:
         if payload > work.reserved_bytes or report.cache_bytes > self.policy.cache_bytes:
             raise RuntimeError("worker exceeded the declared array reservation")
 
-        before_write = perf_counter()
-        self._consume(result)
-        write_seconds = perf_counter() - before_write
+        live = () if discard else self._live_cases(work.case_ids)
+        write_seconds = 0.0
+        if live:
+            before_write = perf_counter()
+            if live == work.case_ids:
+                self._consume(result)
+            else:
+                self._consume(
+                    replace(
+                        result,
+                        batches=tuple(b for b in result.batches if b.decoder_case_id in live),
+                        decoder_seconds={case: result.decoder_seconds[case] for case in live},
+                    )
+                )
+            write_seconds = perf_counter() - before_write
+            self._observe_task(work, result)
+        self.event(
+            "completed",
+            start=work.start,
+            stop=work.stop,
+            case_ids=work.case_ids,
+            microbatch=work.microbatch,
+            reserved_bytes=reserved,
+            in_flight=in_flight,
+            result_bytes=payload,
+            elapsed_seconds=report.elapsed_seconds,
+            worker_pid=report.pid,
+            worker_package_origin=report.package_origin,
+            peak_rss_bytes=report.peak_rss_bytes,
+            cache_bytes=report.cache_bytes,
+            setup_seconds=report.setup_seconds,
+            sampling_seconds=result.sampling_seconds,
+            decoder_seconds=result.decoder_seconds,
+            writer_seconds=write_seconds,
+            discarded_rows=(len(work.case_ids) - len(live)) * work.count,
+        )
+
+    def _observe_task(self, work: _Work, result: TaskResult) -> None:
         self._sizer.observe(
             work.count, result.decoder_seconds, sampling_seconds=result.sampling_seconds
         )
@@ -264,24 +373,6 @@ class _Schedule:
                     shots=work.count,
                     elapsed_seconds=elapsed,
                 )
-        self.event(
-            "completed",
-            start=work.start,
-            stop=work.stop,
-            case_ids=work.case_ids,
-            microbatch=work.microbatch,
-            reserved_bytes=reserved,
-            in_flight=in_flight,
-            result_bytes=payload,
-            elapsed_seconds=report.elapsed_seconds,
-            worker_pid=report.pid,
-            peak_rss_bytes=report.peak_rss_bytes,
-            cache_bytes=report.cache_bytes,
-            setup_seconds=report.setup_seconds,
-            sampling_seconds=result.sampling_seconds,
-            decoder_seconds=result.decoder_seconds,
-            writer_seconds=write_seconds,
-        )
 
     def submitted(self, work: _Work, reserved: int, in_flight: int) -> None:
         self.event(
@@ -334,6 +425,67 @@ def _run_pool(executor: ProcessPoolExecutor, schedule: _Schedule) -> BrokenProce
             reserved -= work.reserved_bytes
 
 
+def _run_ordered_pool(
+    executor: ProcessPoolExecutor, schedule: _Schedule
+) -> BrokenProcessPool | None:
+    # Finished successors stay charged in their futures while the oldest task
+    # is delayed. Delivery can never fill a decision prefix across a failed gap.
+    active: deque[tuple[Future[_Report], _Work]] = deque()
+    reserved = 0
+    broken: BrokenProcessPool | None = None
+    failed_submit = None
+    while True:
+        while broken is None and len(active) < schedule.policy.max_in_flight_tasks:
+            work = schedule.take(reserved, len(active))
+            if work is None:
+                break
+            try:
+                future = executor.submit(_evaluate_in_worker, work)
+            except BrokenProcessPool as error:
+                failed_submit = work
+                broken = error
+                break
+            active.append((future, work))
+            del future
+            reserved += work.reserved_bytes
+            schedule.submitted(work, reserved, len(active))
+        if not active:
+            if failed_submit is not None:
+                schedule.retries.appendleft(failed_submit)
+            return broken
+
+        future, work = active.popleft()
+        try:
+            report = future.result()
+        except BrokenProcessPool as error:
+            # Successful reports past the failed task cannot be admitted. Replay
+            # all unadmitted ranges in their original order in the fresh pool.
+            replay = [work, *(item for _, item in active)]
+            if failed_submit is not None:
+                replay.append(failed_submit)
+            schedule.retries.extendleft(reversed(replay))
+            _discard_after_gap(schedule, active, reserved - work.reserved_bytes)
+            return error
+        schedule.deliver(work, report, reserved, len(active) + 1)
+        del report, future
+        reserved -= work.reserved_bytes
+
+
+def _discard_after_gap(
+    schedule: _Schedule, active: deque[tuple[Future[_Report], _Work]], reserved: int
+) -> None:
+    while active:
+        future, work = active.popleft()
+        # Count only results actually received from the broken pool. Work
+        # without results remains unresolved and will be replayed.
+        if not future.cancel() and future.exception() is None:
+            report = future.result()
+            schedule.deliver(work, report, reserved, len(active) + 1, discard=True)
+            del report
+        del future
+        reserved -= work.reserved_bytes
+
+
 def execute_point(
     plan: PointPlan,
     policy: RuntimePlan,
@@ -343,16 +495,32 @@ def execute_point(
     expected_descriptors: Mapping[str, DecoderDescriptor] | None = None,
     on_event: _EventSink | None = None,
     stop_requested: Callable[[], bool] | None = None,
+    ordered: bool = False,
+    active_case: _ActiveCase | None = None,
+    expected_sampler: Mapping[str, object] | None = None,
 ) -> None:
     """Execute disjoint shot/case ranges, passing completed tasks to a synchronous sink.
 
     The sink can retain arrays using the separate ``policy.writer_bytes`` budget.
     Worker and IPC reservations remain charged until the sink finishes its call.
     A stop request prevents new submissions and lets already submitted work drain.
+    Ordered callers supply increasing shot ranges for each case and receive
+    results in submission order. Cases can become inactive as the sink admits
+    results. Their unsubmitted work and speculative results are discarded.
     """
-    schedule = _Schedule(plan, policy, ranges, consume, on_event, stop_requested)
+    schedule = _Schedule(
+        plan,
+        policy,
+        ranges,
+        consume,
+        on_event,
+        stop_requested,
+        ordered=ordered,
+        active_case=active_case,
+    )
     descriptors = None if expected_descriptors is None else dict(expected_descriptors)
-    initargs = (plan, schedule.sample_set_id, policy.cache_bytes, descriptors)
+    sampler = None if expected_sampler is None else dict(expected_sampler)
+    initargs = (plan, schedule.sample_set_id, policy.cache_bytes, descriptors, sampler)
     if policy.workers == 0:
         with threadpool_limits(limits=1):
             worker = _Worker(*initargs)
@@ -368,7 +536,8 @@ def execute_point(
             initializer=_initialize_worker,
             initargs=initargs,
         ) as executor:
-            failed = _run_pool(executor, schedule)
+            run_pool = _run_ordered_pool if ordered else _run_pool
+            failed = run_pool(executor, schedule)
             if failed is None:
                 schedule.event("pool_drained")
         if failed is None or schedule.stopping():

@@ -10,9 +10,12 @@ from collections.abc import Iterator, Mapping
 from dataclasses import asdict, dataclass, field
 from itertools import product
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import yaml
+
+if TYPE_CHECKING:
+    from .dataset.policy import LoggingSpec
 
 GENERATOR = "stim.surface_code.rotated_memory_z"
 COLOR_PROVIDER = "builtin.superdense_color_memory"
@@ -395,6 +398,7 @@ class ExperimentSpec:
     storage: StorageSpec
     schema_version: int = 1
     analysis: AnalysisSpec | None = None
+    logging: LoggingSpec | None = None
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> ExperimentSpec:
@@ -436,14 +440,16 @@ class ExperimentSpec:
         _unique(modes, "experiment.modes")
         if set(modes) - set(MODES):
             raise ValueError(f"experiment.modes must use {', '.join(MODES)}")
+        execution, logging = _legacy_execution(root.get("execution", {}))
         return cls(
             name,
             GENERATOR,
             _points(experiment),
             _cases(root["decoders"], modes),
             _sampling(root["sampling"]),
-            _execution(root.get("execution", {})),
+            execution,
             _storage(root["storage"], Path(base_dir).resolve()),
+            logging=logging,
         )
 
     @property
@@ -476,6 +482,8 @@ class ExperimentSpec:
             "execution": asdict(self.execution),
             "storage": _plain(asdict(self.storage)),
         }
+        if self.logging is not None:
+            result["execution"]["logging"] = asdict(self.logging)
         if self.analysis is not None:
             result["analysis"] = {**asdict(self.analysis), "id": self.analysis.id}
         return result
@@ -683,16 +691,18 @@ def _finish_v2(root, experiment, provider, points, base_dir) -> ExperimentSpec:
     )
     if provider == BB_PROVIDER and analysis.metric == "logical_bit_parity_per_round":
         raise ValueError("Gong BB block analysis requires logical_block_survival_per_round")
+    execution, logging = _legacy_execution(root.get("execution", {}))
     return ExperimentSpec(
         _string(experiment["name"], "experiment.name"),
         provider,
         points,
         _cases(root["decoders"], None),
         _sampling(root["sampling"]),
-        _execution(root.get("execution", {})),
+        execution,
         _storage(root["storage"], base_dir),
         schema_version=2,
         analysis=analysis,
+        logging=logging,
     )
 
 
@@ -876,6 +886,16 @@ def _execution(value: Any) -> ExecutionSpec:
             **{key: _auto(tuning, key, "execution.tuning", _int) for key in fields}
         ),
     )
+
+
+def _legacy_execution(value: Any) -> tuple[ExecutionSpec, LoggingSpec | None]:
+    settings = dict(_mapping(value, "execution", optional=None))
+    logging = None
+    if "logging" in settings:
+        from .dataset.policy import parse_logging
+
+        logging = parse_logging(settings.pop("logging"))
+    return _execution(settings), logging
 
 
 def _storage(value: Any, base_dir: Path) -> StorageSpec:

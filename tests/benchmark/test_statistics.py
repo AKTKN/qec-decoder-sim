@@ -15,7 +15,9 @@ def test_multiple_observables_count_at_most_one_mismatch_per_shot():
         },
     )
     batch = EvaluatedBatch("samples", "relay:xyz", 0, output, actual)
-    assert count_batch(batch) == CaseCounts(n=3, k=1, nonconverged_count=2, per_observable=(1, 1))
+    assert count_batch(batch) == CaseCounts(
+        n=3, k=1, nonconverged_count=2, per_observable=(1, 1), failure_count=2
+    )
     assert count_batch(batch).memory_error_rate == 1 / 3
 
 
