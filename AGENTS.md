@@ -2,6 +2,12 @@
 
 ## Objective and authoritative documents
 
+The current workstream is PBS deployment and paper reproduction (R00–R06).
+Follow the [workstream addendum](docs/development/cluster_reproduction/AGENTS_ADDENDUM.md)
+and [phase gates](docs/development/cluster_reproduction/PHASES.md). Track its
+state in [cluster reproduction status](docs/development/cluster_reproduction/STATUS.md)
+and preserve the accepted P08 and E07 results.
+
 The accepted surface benchmark remains the P00–P08 baseline. The current
 E00–E07 objective extends it with superdense color and Gong BB Z memory.
 Follow the [extension controller](docs/development/code_family_extension/CONTROLLER.md),

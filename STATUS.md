@@ -1,5 +1,8 @@
 # Development status
 
+The [PBS and paper reproduction status](docs/development/cluster_reproduction/STATUS.md)
+tracks R00–R06.
+
 The separate [code-family extension status](docs/development/code_family_extension/STATUS.md)
 tracks E00–E07. The surface benchmark acceptance is recorded below.
 
