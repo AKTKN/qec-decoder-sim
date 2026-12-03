@@ -225,3 +225,28 @@ shape broadcast when an external decoder changed its descriptor during
 decoding. The executor now snapshots its schema when it constructs the
 decoder and validates each output against that snapshot. A regression test
 requires rejection before copy or aggregation.
+
+## P05 adaptive spawn runtime · 2026-12-03 JST
+
+`PYTHONPATH="$PWD/src"` and the `qec-decoder-sim` environment selected this
+checkout. From the repository root `python -m pytest
+tests/benchmark/test_workers.py tests/benchmark/test_tuning.py
+tests/benchmark/test_resources.py -s -q -rs --tb=short` started at 19:45:34
+JST, exited 0 in 7.79 seconds, and reported 19 passed, 0 failed and 0 skipped.
+Ruff exited 0. The unchanged test manifest in `P05-verified.json` has
+SHA-256 `b2fd10b17a04003df205240236d8a57ccb2689b8972a87a5543dd5fa174806f8`.
+
+Serial and one- and two-worker spawn runs reproduced native scientific
+outputs using different work ranges and microbatches. Tests exercised byte
+reservations with a slow consumer and wider metadata, process death and
+replay, and draining submitted work on stop. The distance-9, (p=0.003)
+native worker probe measured 114,806,784 bytes peak worker RSS. Discovery
+observed 20 affinity CPUs and no hard job memory limit. Its fallback resolved
+an eight-CPU request to seven workers plus the coordinator, with bounded
+cache, IPC and writer reserves. The array budget is an admission estimate.
+
+Independent review and probes confirmed ordinary crash recovery and draining
+during concurrent spawn. The initializer ignores terminal SIGINT in the
+workers so the coordinator can stop admission and drain. Scientific worker
+results are validated against the assigned sample/case/range before transfer
+to the sink.

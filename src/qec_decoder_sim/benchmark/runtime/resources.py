@@ -1,0 +1,423 @@
+"""Discover allocation limits and budget one physical point before spawning workers."""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
+
+import psutil
+
+from ..config import ExecutionSpec
+
+if TYPE_CHECKING:
+    from ..models import DecoderDescriptor
+    from ..serial import PointPlan
+
+_MIB = 1024**2
+_MEMORY_FALLBACK = 2 * 1024 * _MIB
+_RESIDENT_PROCESS = 128 * _MIB
+_CACHE_PER_WORKER = 256 * 1024
+_MAX_AUTO_MICROBATCH = 64
+# Decoded arrays, pickle buffers and reconstructed ownership can coexist
+# on both sides of an in-flight message.
+_RESULT_COPIES = 6
+_RESULT_FIXED_BYTES = 4096
+_CANDIDATES = (1, 4, 16, 32, 64)
+
+
+@dataclass(frozen=True, slots=True)
+class ResourceSnapshot:
+    cpu_limit: int
+    memory_limit: int
+    cpu_sources: tuple[tuple[str, int], ...] = ()
+    memory_sources: tuple[tuple[str, int], ...] = ()
+    memory_is_fallback: bool = False
+
+
+def _read(path: Path) -> str:
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def _number(text: str) -> int | None:
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+def _unescape(field: str) -> str:
+    return re.sub(r"\\([0-7]{3})", lambda match: chr(int(match[1], 8)), field)
+
+
+def _ancestors(proc: Path) -> Iterator[tuple[str, Path]]:
+    """Yield the visible cgroup directories from each membership up to its mount."""
+    memberships = {}
+    for line in _read(proc / "self/cgroup").splitlines():
+        parts = line.split(":", 2)
+        if len(parts) == 3:
+            _, controllers, path = parts
+            for controller in controllers.split(","):
+                memberships[controller] = PurePosixPath(path)
+
+    for line in _read(proc / "self/mountinfo").splitlines():
+        before, _, after = line.partition(" - ")
+        mount = before.split()
+        fs = after.split()
+        if len(mount) < 5 or len(fs) < 3 or fs[0] not in ("cgroup", "cgroup2"):
+            continue
+        root = PurePosixPath(_unescape(mount[3]))
+        mountpoint = Path(_unescape(mount[4]))
+        controllers = (
+            ("",)
+            if fs[0] == "cgroup2"
+            else tuple(
+                controller for controller in fs[2].split(",") if controller in ("cpu", "memory")
+            )
+        )
+        for controller in controllers:
+            membership = memberships.get(controller)
+            if membership is None or not membership.is_absolute() or ".." in membership.parts:
+                continue
+            if membership.is_relative_to(root):
+                parent = mountpoint / membership.relative_to(root)
+            elif membership == PurePosixPath("/"):
+                # In a cgroup namespace, '/' may name the root of a mounted subtree.
+                parent = mountpoint
+            else:
+                continue
+            while True:
+                yield controller, parent
+                if parent == mountpoint:
+                    break
+                parent = parent.parent
+
+
+def _cgroup_limits(proc: Path) -> tuple[list[tuple[str, int]], list[tuple[str, int]]]:
+    cpus = []
+    memory = []
+    for controller, path in _ancestors(proc):
+        if controller == "":
+            fields = _read(path / "cpu.max").split()
+            quota, period = map(_number, fields) if len(fields) == 2 else (None, None)
+            limit = _number(_read(path / "memory.max"))
+            usage = _number(_read(path / "memory.current"))
+        else:
+            quota = _number(_read(path / "cpu.cfs_quota_us")) if controller == "cpu" else None
+            period = _number(_read(path / "cpu.cfs_period_us")) if controller == "cpu" else None
+            limit = (
+                _number(_read(path / "memory.limit_in_bytes")) if controller == "memory" else None
+            )
+            usage = (
+                _number(_read(path / "memory.usage_in_bytes")) if controller == "memory" else None
+            )
+        if quota is not None and period is not None and quota > 0 and period > 0:
+            cpus.append((f"cgroup:{path}", max(1, quota // period)))
+        if limit is not None and 0 <= limit < 2**60:
+            remaining = limit if usage is None else max(0, limit - usage)
+            memory.append((f"cgroup:{path}", remaining))
+    return cpus, memory
+
+
+def discover_resources(
+    *, proc: Path = Path("/proc"), environ: Mapping[str, str] | None = None
+) -> ResourceSnapshot:
+    """Inspect process affinity, cgroup ancestry, scheduler limits and available RAM."""
+    if environ is None:
+        environ = os.environ
+    cpus, memory = _cgroup_limits(proc)
+    try:
+        affinity = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError, NotImplementedError):
+        affinity = 0
+    if affinity:
+        cpus.append(("process_affinity", affinity))
+    else:
+        cpus.append(("os.cpu_count", os.cpu_count() or 1))
+    for name in ("SLURM_CPUS_PER_TASK", "NSLOTS", "PBS_NP", "LSB_DJOB_NUMPROC"):
+        value = _number(environ.get(name, ""))
+        if value is not None and value > 0:
+            cpus.append((name, value))
+    cpu_limit = min(value for _, value in cpus)
+    for name, units in (("SLURM_MEM_PER_NODE", _MIB), ("SLURM_MEM_PER_CPU", cpu_limit * _MIB)):
+        value = _number(environ.get(name, ""))
+        if value is not None and value > 0:
+            memory.append((name, value * units))
+    memory_is_fallback = not memory
+    try:
+        memory.append(("host_available", int(psutil.virtual_memory().available)))
+    except (OSError, NotImplementedError):
+        pass
+    if memory_is_fallback:
+        memory.append(("unknown_allocation_fallback", _MEMORY_FALLBACK))
+    return ResourceSnapshot(
+        cpu_limit,
+        min(value for _, value in memory),
+        tuple(cpus),
+        tuple(memory),
+        memory_is_fallback,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CaseResources:
+    """Resolved per-case input, native scratch and result widths for capacity planning."""
+
+    case_id: str
+    adapter: str
+    num_detectors: int
+    num_observables: int
+    metadata_bytes_per_shot: int
+    model_bytes: int
+    scratch_bytes_per_shot: int
+    batch_invariant: bool
+    num_metadata_fields: int = 0
+    writer_row_bytes: int = 0
+
+    @property
+    def result_bytes_per_shot(self) -> int:
+        return 8 + 2 * self.num_observables + self.metadata_bytes_per_shot
+
+    @property
+    def result_fixed_bytes(self) -> int:
+        return _RESULT_FIXED_BYTES + 512 * self.num_metadata_fields
+
+    @property
+    def supports_microbatch(self) -> bool:
+        return self.batch_invariant and self.adapter != "pymatching"
+
+
+def case_resources(
+    point: PointPlan, descriptors: Mapping[str, DecoderDescriptor]
+) -> tuple[CaseResources, ...]:
+    """Conservative startup estimates based on the prepared DEMs and typed columns."""
+    import stim
+
+    profiles = []
+    full_detectors = point.prepared.views["xyz"].num_detectors
+    for case in point.cases:
+        view = point.prepared.views[case.mode]
+        descriptor = descriptors[case.id]
+        metadata_bytes = descriptor.metadata_schema.bytes_per_shot
+        scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
+        model = 6 * (len(view.raw_dem.encode()) + len(view.decomposed_dem.encode()))
+        if case.adapter == "relay_bp":
+            mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
+            # Detailed native results retain float64 posterior arrays until the
+            # entire microbatch is extracted. Allow for working arrays and copies.
+            scratch += 32 * mechanisms
+            model += 256 * mechanisms
+        elif case.adapter != "pymatching":
+            # A third-party factory may have native allocations the schema
+            # cannot describe. RSS observations complement this placeholder.
+            model += 16 * _MIB
+            scratch += _MIB
+        profiles.append(
+            CaseResources(
+                case.id,
+                case.adapter,
+                view.num_detectors,
+                view.num_observables,
+                metadata_bytes,
+                model,
+                max(1, scratch),
+                descriptor.batch_invariant,
+                len(descriptor.metadata_schema.fields),
+            )
+        )
+    return tuple(profiles)
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimePlan:
+    resources: ResourceSnapshot
+    cpus: int
+    workers: int
+    memory_limit: int
+    task_shots: int | None
+    microbatch_shots: dict[str, tuple[int, ...]]
+    max_in_flight_tasks: int
+    result_bytes: int
+    cache_bytes: int
+    writer_bytes: int
+    parent_bytes: int
+    worker_model_bytes: int
+    scratch_bytes_per_worker: int
+    task_profiles: tuple[CaseResources, ...]
+    reasons: tuple[str, ...]
+
+    def reserved_result_bytes(self, count: int, case_ids: tuple[str, ...]) -> int:
+        if type(count) is not int or count < 1:
+            raise ValueError("result reservation requires a positive shot count")
+        cases = self._case_profiles(case_ids)
+        return sum(
+            case.result_fixed_bytes + _RESULT_COPIES * case.result_bytes_per_shot * count
+            for case in cases
+        )
+
+    def result_capacity_shots(
+        self, case_ids: tuple[str, ...], free_bytes: int | None = None
+    ) -> int:
+        cases = self._case_profiles(case_ids)
+        fixed = sum(case.result_fixed_bytes for case in cases)
+        per_shot = _RESULT_COPIES * sum(case.result_bytes_per_shot for case in cases)
+        result_limit = (
+            self.result_bytes if free_bytes is None else min(self.result_bytes, free_bytes)
+        )
+        writer_limit = self.writer_bytes - len(cases) * 1024
+        writer_per_shot = sum(
+            case.result_bytes_per_shot + 2 * case.writer_row_bytes for case in cases
+        )
+        return max(0, min((result_limit - fixed) // per_shot, writer_limit // writer_per_shot))
+
+    def _case_profiles(self, case_ids: tuple[str, ...]) -> tuple[CaseResources, ...]:
+        requested = set(case_ids)
+        selected = tuple(case for case in self.task_profiles if case.case_id in requested)
+        if not case_ids or len(selected) != len(case_ids):
+            raise ValueError("result reservation requires unique, known decoder cases")
+        return selected
+
+
+def _memory_limit(execution: ExecutionSpec, snapshot: ResourceSnapshot) -> int:
+    if execution.memory_limit is None:
+        return snapshot.memory_limit
+    known = [
+        value
+        for source, value in snapshot.memory_sources
+        if source != "unknown_allocation_fallback"
+    ]
+    ceiling = snapshot.memory_limit if not snapshot.memory_is_fallback else min(known, default=None)
+    if ceiling is not None and execution.memory_limit > ceiling:
+        raise ValueError(
+            f"execution.memory_limit requests {execution.memory_limit} bytes, "
+            f"but discovery found only {ceiling} bytes available"
+        )
+    return execution.memory_limit
+
+
+def plan_resources(
+    execution: ExecutionSpec,
+    *,
+    task_profiles: tuple[CaseResources, ...],
+    snapshot: ResourceSnapshot | None = None,
+    parent_bytes: int | None = None,
+    writer_bytes: int | None = None,
+) -> RuntimePlan:
+    """Resolve worker, scratch, queue and writer budgets without changing decoder settings."""
+    if not task_profiles or len({case.case_id for case in task_profiles}) != len(task_profiles):
+        raise ValueError("runtime plan requires unique decoder case profiles")
+    if snapshot is None:
+        snapshot = discover_resources()
+    cpus = snapshot.cpu_limit if execution.cpus is None else execution.cpus
+    if type(cpus) is not int or not 1 <= cpus <= snapshot.cpu_limit:
+        raise ValueError(
+            f"execution.cpus requests {cpus}, available allocation is {snapshot.cpu_limit}"
+        )
+    memory = _memory_limit(execution, snapshot)
+    if parent_bytes is None:
+        parent_bytes = max(_RESIDENT_PROCESS, int(psutil.Process().memory_info().rss))
+    if writer_bytes is None:
+        writer_bytes = max(1, min(64 * _MIB, memory // 16))
+    if parent_bytes < 0 or writer_bytes <= 0:
+        raise ValueError("parent and writer buffer sizes must fit the memory policy")
+
+    minimum_queue = sum(
+        case.result_fixed_bytes + _RESULT_COPIES * case.result_bytes_per_shot
+        for case in task_profiles
+    )
+    result_bytes = min(64 * _MIB, memory // 8)
+    if result_bytes < minimum_queue:
+        raise ValueError("memory limit cannot fit one result from every decoder case")
+    # Reserve the coordinator, retained writer buffers, writer encoding scratch
+    # and the entire admission pool before allocating worker address space.
+    available = memory * 9 // 10 - parent_bytes - 2 * writer_bytes - result_bytes
+    model_bytes = sum(case.model_bytes for case in task_profiles)
+    worker_model_bytes = _RESIDENT_PROCESS + _CACHE_PER_WORKER + model_bytes
+
+    fixed_microbatch = execution.tuning.decoder_microbatch_shots
+    if fixed_microbatch is not None:
+        if type(fixed_microbatch) is not int or not 1 <= fixed_microbatch <= 256:
+            raise ValueError("decoder_microbatch_shots must be within one 256-shot sampling block")
+        if fixed_microbatch > 1 and (
+            any(not case.batch_invariant for case in task_profiles)
+            or not any(case.supports_microbatch for case in task_profiles)
+        ):
+            raise ValueError("requested decoder_microbatch_shots requires batch-capable decoders")
+    minimum_scratch = max(
+        case.scratch_bytes_per_shot * (fixed_microbatch or 1)
+        if case.supports_microbatch
+        else case.scratch_bytes_per_shot
+        for case in task_profiles
+    )
+    workers = max(0, min(cpus - 1, available // (worker_model_bytes + minimum_scratch)))
+    if workers:
+        scratch_limit = available // workers - worker_model_bytes
+    else:
+        scratch_limit = available - model_bytes - _CACHE_PER_WORKER
+    if scratch_limit < minimum_scratch:
+        raise ValueError(
+            "memory limit cannot fit the decoder models and requested native microbatch"
+        )
+
+    max_in_flight = execution.tuning.max_in_flight_tasks
+    if max_in_flight is None:
+        max_in_flight = max(1, 2 * workers)
+    if type(max_in_flight) is not int or max_in_flight < 1:
+        raise ValueError("max_in_flight_tasks must be a positive integer")
+    fixed_task = execution.tuning.task_shots
+    if fixed_task is not None and (type(fixed_task) is not int or fixed_task < 1):
+        raise ValueError("task_shots must be a positive integer")
+    if fixed_task is not None and fixed_microbatch is not None and fixed_task < fixed_microbatch:
+        raise ValueError("decoder_microbatch_shots exceeds fixed task_shots")
+    candidates = {}
+    max_candidate = min(fixed_task or _MAX_AUTO_MICROBATCH, _MAX_AUTO_MICROBATCH)
+    for case in task_profiles:
+        if not case.supports_microbatch:
+            candidates[case.case_id] = (1,)
+        elif fixed_microbatch is not None:
+            candidates[case.case_id] = (fixed_microbatch,)
+        else:
+            candidates[case.case_id] = tuple(
+                size
+                for size in _CANDIDATES
+                if size <= max_candidate and size * case.scratch_bytes_per_shot <= scratch_limit
+            )
+
+    reasons = [
+        "CPU budget includes one coordinator" if workers else "Decoder runs in the coordinator",
+        "Worker count limited by available memory"
+        if workers < cpus - 1
+        else "Worker count fits the CPU allocation",
+        "Memory reserves include a ten percent headroom and writer encoding",
+    ]
+    if snapshot.memory_is_fallback and execution.memory_limit is None:
+        reasons.append("No job or cgroup memory allocation found, using conservative fallback")
+    plan = RuntimePlan(
+        snapshot,
+        cpus,
+        workers,
+        memory,
+        fixed_task,
+        candidates,
+        max_in_flight,
+        result_bytes,
+        _CACHE_PER_WORKER,
+        writer_bytes,
+        parent_bytes,
+        worker_model_bytes,
+        scratch_limit,
+        task_profiles,
+        tuple(reasons),
+    )
+    capacity = plan.result_capacity_shots(tuple(case.case_id for case in task_profiles))
+    if capacity < 1:
+        raise ValueError("writer buffer cannot fit one shot from every decoder case")
+    if fixed_task is not None and fixed_task > capacity:
+        raise ValueError("task_shots exceeds the bounded IPC or writer budget")
+    return plan
