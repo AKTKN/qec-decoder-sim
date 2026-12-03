@@ -23,6 +23,7 @@ from .config import PAPER_RELAY, ExperimentSpec
 from .models import DecoderDescriptor, EvaluatedBatch
 from .prepare import prepare_point
 from .runtime import execute_point
+from .runtime.observations import RunObservations
 from .runtime.resources import RuntimePlan, case_resources, discover_resources, plan_resources
 from .serial import PointExecutor, PointPlan
 from .statistics import aggregate
@@ -275,6 +276,43 @@ def _filesystem(path: Path) -> str | None:
     return max(mounts, key=lambda item: len(item.mountpoint)).fstype if mounts else None
 
 
+def _existing_parent(path: Path) -> Path:
+    while not path.exists():
+        path = path.parent
+    return path
+
+
+def _preflight_record(spec: ExperimentSpec, prepared: _PreparedRun) -> dict:
+    directory = _existing_parent(spec.storage.path)
+    expected_rows = sum(layout.shots for layout in prepared.layouts.values())
+    estimated_bytes = sum(
+        profile.writer_row_bytes * plan.sampling.shots_per_point
+        for plan in prepared.plans
+        for profile in prepared.policies[plan.sample_set_id].task_profiles
+    )
+    return {
+        "run_id": prepared.manifest["run_id"],
+        "revision": prepared.manifest["revision"],
+        "output_path": str(spec.storage.path),
+        "durable_filesystem": _filesystem(directory),
+        "available_output_bytes": psutil.disk_usage(str(directory)).free,
+        "expected_decoder_rows": expected_rows,
+        "estimated_uncompressed_writer_row_bytes": estimated_bytes,
+        "staging_path": str(spec.storage.scratch_directory or spec.storage.path),
+        "package_origin": str(Path(__file__).resolve()),
+        "environment": prepared.manifest["environment"],
+        "point_policies": {key: asdict(policy) for key, policy in prepared.policies.items()},
+    }
+
+
+def preflight(spec: ExperimentSpec, *, revision: str | None = None) -> dict:
+    """Prepare native models and report allocation without creating a durable run."""
+    if _filesystem(_existing_parent(spec.storage.path)) in {"tmpfs", "ramfs"}:
+        raise ValueError("The durable run directory must use persistent storage")
+    with threadpool_limits(limits=1):
+        return _preflight_record(spec, _prepare(spec, revision))
+
+
 def _prepare(spec: ExperimentSpec, revision: str | None) -> _PreparedRun:
     plans = []
     descriptors = {}
@@ -477,8 +515,11 @@ def run(
         raise ValueError("The durable run directory must use persistent storage")
     stop = stop_requested or (lambda: False)
     with run_lock(path, exclusive=True), threadpool_limits(limits=1):
+        observations = RunObservations()
         prepared = _prepare(spec, revision)
         manifest = _save_manifest(path, prepared)
+        if on_progress is not None:
+            on_progress({"event": "preflight", **_preflight_record(spec, prepared)})
         writer_bytes = min(policy.writer_bytes for policy in prepared.policies.values())
         tuning = spec.storage.tuning
         segment_bytes = tuning.segment_bytes or 128 * _MIB
@@ -494,10 +535,14 @@ def run(
             checkpoint_seconds=checkpoint,
             scratch_directory=spec.storage.scratch_directory,
         )
-        _execute_plans(prepared, store, revision, stop, on_progress)
+        _execute_plans(prepared, store, revision, stop, on_progress, observations)
         if spec.storage.compaction is not False and not stop():
             store.compact(min_segments=2 if spec.storage.compaction else 4)
         _write_summary(path, store, manifest)
+        atomic_write(
+            path / "runtime_observations.json",
+            _json(observations.summary(store.progress)) + b"\n",
+        )
     return RunResult(path)
 
 
@@ -507,6 +552,7 @@ def _execute_plans(
     revision: str | None,
     stop: Callable[[], bool],
     notify: Callable[[dict], None] | None,
+    observations: RunObservations,
 ) -> None:
     path = store.path
     atomic_write(
@@ -536,6 +582,18 @@ def _execute_plans(
         def event(data: dict) -> None:
             record = {**data, "elapsed_seconds": monotonic() - started}
             events.write(_json(record).decode() + "\n")
+            sample = observations.sample(force=data["event"] in {"point_end", "pool_drained"})
+            if sample is not None:
+                events.write(
+                    _json(
+                        {
+                            "event": "resource_sample",
+                            **sample,
+                            "elapsed_seconds": record["elapsed_seconds"],
+                        }
+                    ).decode()
+                    + "\n"
+                )
             if notify is not None:
                 notify(record)
 

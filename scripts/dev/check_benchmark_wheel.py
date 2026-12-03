@@ -21,6 +21,7 @@ _PROBE = "--_isolated-probe"
 _FIXTURES = {
     "surface": ("surface_memory_z", "small.yaml"),
     "relay-color": ("relay_color", "bounded.yaml"),
+    "cluster-native": ("surface_memory_z", "small.yaml"),
 }
 _CLIENT_PROJECT = f"""
 [build-system]
@@ -103,6 +104,13 @@ def _probe(repo: Path, fixture: str) -> None:
     _, config_name = _FIXTURES[fixture]
     config = workspace / config_name
     output = workspace / "result"
+    if fixture == "cluster-native":
+        external.run_cluster(config, output)
+        _assert_color_resources()
+        gong_license = resources.files("qec_decoder_sim.benchmark.providers") / "GONG_LICENSE.txt"
+        assert gong_license.is_file(), gong_license
+        print(f"Gong provider resource {gong_license}")
+        return
     relay_color = fixture == "relay-color"
     if relay_color:
         path, count = external.run_external(config, output, wheel_probe=True)
@@ -186,6 +194,9 @@ def main() -> None:
         parser.error(f"Expected a built wheel, found {wheel}")
     example_name, config_name = _FIXTURES[args.fixture]
     example_dir = args.example_dir or repo / "examples" / example_name
+    client_source = example_dir / "external_client.py"
+    if args.fixture == "cluster-native":
+        client_source = Path(__file__).with_name("cluster_native_client.py")
     clean_env = os.environ.copy()
     clean_env.pop("PYTHONPATH", None)
     print(f"Wheel {wheel}, SHA256 {hashlib.sha256(wheel.read_bytes()).hexdigest()}", flush=True)
@@ -199,7 +210,7 @@ def main() -> None:
         wheel_site = workspace / "wheel-site"
         client = workspace / "client-source"
         client.mkdir()
-        shutil.copyfile(example_dir / "external_client.py", client / "external_client.py")
+        shutil.copyfile(client_source, client / "external_client.py")
         shutil.copyfile(example_dir / config_name, workspace / config_name)
         (client / "pyproject.toml").write_text(_CLIENT_PROJECT, encoding="utf-8")
         client_dist = workspace / "client-dist"

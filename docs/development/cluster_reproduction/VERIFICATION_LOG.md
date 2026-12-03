@@ -84,3 +84,41 @@ check found one differing prediction out of 256 at d=3, p=.002 between the
 prescribed strict raw DEM and the original decomposition-first d=3 task.
 Their Möbius models differ. The historical native executable identity
 remains unknown.
+
+Remote readback matched R02 `ccabfb94ba7aa61857cf36375edec8ed3304d143`.
+
+## R03 package and PBS integration · 2026-12-03 JST
+
+The source gate ran `pytest` on `test_pbs_deployment.py`,
+`test_pbs_runtime.py`, `test_cluster_packaging.py`, `test_api.py`,
+`test_resources.py`, `test_resume.py` and `test_workers.py` in the named
+Conda environment. Exit 0, 51 passed, zero skips. The unchanged code
+manifest digest in `build/reproduction/evidence/R03-final-pool.json` is
+`fb4d5df406267d70fac427f55d2e45c6c3de2f7882f705c999b691fe473032c7`.
+The independent test reviewer exercised mocked allocations, launcher quoting,
+explicit config/resume, inherited environment, and signal and exit forwarding.
+A new launcher identity argument required updating two test expectations.
+Short native tasks also required a final live-pool observation so that
+sampled aggregate RSS included workers before teardown. Both paths were
+reverified on the final code. Ruff, shell syntax and staged diff checks passed.
+
+The clean staged candidate `e3e801e8c174b01fc752d6de022298fcc1ed2944`
+ran `bash scripts/cluster/bootstrap.sh --offline` and `--verify-only`,
+which both exited 0 including `pip check`. The wheel archive SHA-256 is
+`add0f494f5e2bd468a9193dce3c5bed9b41d7d6f9e73cdf0d93af2c1a6670c9a`.
+`scripts/dev/check_benchmark_wheel.py --fixture cluster-native` installed
+that wheel and a separate client outside the checkout with `PYTHONPATH`
+unset. Exit 0, native PyMatching, Relay and Chromobius committed 160 rows.
+The external coordinator and spawned workers imported their installed wheels.
+Bootstrap verified the provider and converter source notices and all 202
+installed project records against checkout bytes. It reused the previously
+verified pinned native builds. Independent verification additionally fetched
+and checked the four immutable Chromobius build source archives.
+
+The actual batch launcher executed locally with fake PBS job metadata and
+the real installed package. Exit 0, 128 durable rows. The local harness
+observed one qstat query, selected three configured CPUs despite a one-slot
+nodefile, measured a 243,302,400-byte sampled process-tree RSS peak, and
+removed its private staging directory. The simulated allocation and these
+logs provide no compute-node evidence. The bootstrap, external-client and
+fake-PBS logs are `R03-final-*.log` under `build/reproduction/evidence/`.

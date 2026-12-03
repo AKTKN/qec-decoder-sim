@@ -369,6 +369,8 @@ def execute_point(
             initargs=initargs,
         ) as executor:
             failed = _run_pool(executor, schedule)
+            if failed is None:
+                schedule.event("pool_drained")
         if failed is None or schedule.stopping():
             return
         if attempt:

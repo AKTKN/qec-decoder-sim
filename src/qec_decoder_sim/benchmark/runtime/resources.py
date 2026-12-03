@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import psutil
 
 from ..config import PAPER_RELAY, ExecutionSpec
+from .pbs import pbs_limits
 
 if TYPE_CHECKING:
     from ..models import DecoderDescriptor
@@ -132,6 +133,9 @@ def discover_resources(
     if environ is None:
         environ = os.environ
     cpus, memory = _cgroup_limits(proc)
+    pbs_cpus, pbs_memory = pbs_limits(environ)
+    cpus.extend(pbs_cpus)
+    memory.extend(pbs_memory)
     try:
         affinity = len(os.sched_getaffinity(0))
     except (AttributeError, OSError, NotImplementedError):
@@ -141,6 +145,8 @@ def discover_resources(
     else:
         cpus.append(("os.cpu_count", os.cpu_count() or 1))
     for name in ("SLURM_CPUS_PER_TASK", "NSLOTS", "PBS_NP", "LSB_DJOB_NUMPROC"):
+        if name == "PBS_NP" and environ.get("PBS_JOBID"):
+            continue  # PBS-specific discovery already resolved CPU versus MPI slots.
         value = _number(environ.get(name, ""))
         if value is not None and value > 0:
             cpus.append((name, value))

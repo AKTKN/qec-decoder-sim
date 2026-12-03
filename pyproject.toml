@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 authors = [{ name = "contributors" }]
 license = { text = "Proprietary (set an OSS license before public release)" }
 
-# Keep this list conservative; full cluster env is in requirements.txt.
+# Source and binary pins for the cluster workflow are managed by its bootstrap.
 dependencies = [
   "numpy",
   "scipy",
@@ -28,11 +28,16 @@ qec-benchmark = "qec_decoder_sim.benchmark.__main__:main"
 [project.optional-dependencies]
 benchmark = [
   "pymatching==2.4.0",
-  "pyarrow",
-  "psutil",
-  "threadpoolctl",
+  "pyarrow>=17",
+  "psutil>=5.9",
+  "threadpoolctl>=3.5,<4",
 ]
 
+# TeX and a PDF rasterizer are installed separately for report rendering.
+analysis = ["matplotlib>=3.9,<4", "rsmf==0.2.1"]
+
+# Legacy convenience extra. Cluster installs use the benchmark extra plus
+# the Relay and Chromobius source pins, including the original-prior API.
 full = [
   "pandas",
   "pyarrow",
@@ -61,6 +66,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 "qec_decoder_sim.benchmark.providers" = ["GONG_LICENSE.txt"]
 "qec_decoder_sim.benchmark.providers._color_vendor" = ["LICENSE", "SOURCES.json"]
+"qec_decoder_sim.benchmark.adapters._paper_relay_vendor" = ["LICENSE*", "SOURCES.json"]
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,19 @@
+# Runtime and plotting Python dependencies after creating the Conda environment.
+# PBS jobs need no TeX. The bootstrap verifies native Relay and Chromobius
+# separately through the existing pinned VCS requirements.
+numpy>=1.26,<3
+scipy>=1.13,<2
+stim==1.16.0
+sinter==1.16.0
+pyyaml>=6,<7
+networkx>=3,<4
+pygltflib==1.16.5
+pymatching==2.4.0
+pyarrow>=17
+psutil>=5.9
+threadpoolctl>=3.5,<4
+matplotlib>=3.9,<4
+rsmf==0.2.1
+build>=1.2,<2
+setuptools>=68
+wheel
