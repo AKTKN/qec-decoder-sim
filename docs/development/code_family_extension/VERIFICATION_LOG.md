@@ -179,3 +179,36 @@ edges, plus byte-padding/layout fixtures. Direct native Relay comparisons
 matched costs, logical predictions, iterations and convergence for color,
 BB72 and BB144 samples. The prior-cost adapter rejected the stock
 quantized-only interface.
+
+E04 publication readback matched `ef3d5b04eba5013247354369f4f76746568422d8`.
+
+## E05 public runtime and wheel verification · 2026-12-03 JST
+
+`python -m pytest tests/benchmark -q -rs --tb=short` in the named Conda
+environment exited 0 with 259 passes and zero skips. The checkout supplied
+the source package and `CHROMOBIUS_STOCK_PATH` pointed to the official
+separately unpacked build. The unchanged `build/verification/E05-gate.json`
+source manifest SHA-256 was
+`f3a010e151d61245b93ed86cd8463da644e708c41bf5148042b3e2054ea5820f`.
+Targeted Ruff and the staged diff check passed.
+
+The K=12 tests compare both views of native Relay through serial, spawned
+and resumed execution, including coalesced Parquet, Arrow slicing, physical
+shot identity and additive per-observable counts. Tests also check native
+binary provenance mismatch on resume. Independent source review found no
+blocking issue with the weight-model identity, per-observable accumulation,
+native provenance invalidation or isolated wheel verification.
+
+The built project wheel SHA-256 was
+`b8c7f37884d5331bab088104ae10528b38f05f56ab0b9f63af51025d9164f1c4`.
+`python scripts/dev/check_benchmark_wheel.py --wheel
+build/extension/E05-wheel-dist/qec_decoder_sim-0.1.0-py3-none-any.whl
+--fixture relay-color` and the same command with `--fixture surface`
+both exited 0. Each separate wheel client and spawned worker imported
+the installed distributions from outside the checkout with `PYTHONPATH`
+unset. Both fixtures committed 64 rows. The color fixture also matched
+corrected predictions, truth, original prior cost, iteration counts and
+convergence from standalone native Relay on each replayed input. The
+larger source example matched 1,024 rows at distances 3 and 5. Local logs
+are `build/verification/E05-wheel-*.log` and
+`build/extension/wheel/source-color-result.log`.

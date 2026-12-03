@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the shipped external factory against an isolated wheel installation."""
+"""Run a shipped external benchmark client against an isolated wheel installation."""
 
 from __future__ import annotations
 
@@ -11,13 +11,17 @@ import shutil
 import subprocess
 import sys
 import sysconfig
-from importlib import import_module, metadata
+from importlib import import_module, metadata, resources
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 
 _DISTRIBUTION = "qec-decoder-sim"
 _CLIENT_DISTRIBUTION = "qec-benchmark-external-client-fixture"
 _PROBE = "--_isolated-probe"
+_FIXTURES = {
+    "surface": ("surface_memory_z", "small.yaml"),
+    "relay-color": ("relay_color", "bounded.yaml"),
+}
 _CLIENT_PROJECT = f"""
 [build-system]
 requires = ["setuptools>=68", "wheel"]
@@ -73,7 +77,17 @@ def _assert_import_origins(repo: Path, role: str) -> None:
         print(f"{role} distribution {distribution} {dist.version} from {wheel_info}", flush=True)
 
 
-def _probe(repo: Path) -> None:
+def _assert_color_resources() -> None:
+    wheel_site = _workspace() / "wheel-site"
+    vendor = resources.files("qec_decoder_sim.benchmark.providers._color_vendor")
+    for name in ("SOURCES.json", "LICENSE"):
+        resource = Path(str(vendor.joinpath(name))).resolve()
+        assert resource.is_file() and resource.is_relative_to(wheel_site), resource
+        print(f"Color provider resource {resource}")
+    assert not {"gen", "clorco"}.intersection(sys.modules)
+
+
+def _probe(repo: Path, fixture: str) -> None:
     workspace = _workspace()
     paths = sysconfig.get_paths()
     dependency_sites = list(dict.fromkeys(paths[name] for name in ("purelib", "platlib")))
@@ -86,27 +100,53 @@ def _probe(repo: Path) -> None:
     from qec_decoder_sim.benchmark import open_run
 
     external = import_module("external_client")
-    path, count = external.run_external(workspace / "small.yaml", workspace / "result")
+    _, config_name = _FIXTURES[fixture]
+    config = workspace / config_name
+    output = workspace / "result"
+    relay_color = fixture == "relay-color"
+    if relay_color:
+        path, count = external.run_external(config, output, wheel_probe=True)
+        _assert_color_resources()
+        decoder = "relay_bp"
+    else:
+        path, count = external.run_external(config, output)
+        decoder = "external"
     assert count == 64, count
     result = open_run(path)
-    assert result.path == workspace / "result", result.path
+    assert result.path == output, result.path
     assert result.summary["complete"] and result.summary["decoder_rows"] == 64, result.summary
     truth = {}
     sample_sets = set()
-    has_nonzero_metadata = False
-    for mode, detector_count in (("xyz", 120), ("z_only", 72)):
+    has_nontrivial_result = False
+    surface_detector_counts = {"xyz": 120, "z_only": 72}
+    for mode in ("xyz", "z_only"):
         seen: dict[int, bool] = {}
-        for batch in result.iter_batches(decoder="external", mode=mode):
+        for batch in result.iter_batches(decoder=decoder, mode=mode):
             sample_sets.add(batch.sample_set_id)
-            column = batch.decoder.metadata["external.syndrome_weight"]
-            assert set(batch.decoder.metadata) == {"external.syndrome_weight"}
-            assert column.dtype == np.uint32 and column.shape == (batch.count,)
-            assert np.all(column <= detector_count)
+            columns = batch.decoder.metadata
+            if relay_color:
+                assert set(columns) == {"relay_bp.iterations", "relay_bp.converged"}
+                iterations = columns["relay_bp.iterations"]
+                assert iterations.dtype == np.uint32 and iterations.shape == (batch.count,)
+                assert np.all(iterations > 0)
+                converged = columns["relay_bp.converged"]
+                assert converged.dtype == np.bool_ and converged.shape == (batch.count,)
+                estimates = batch.decoder.estimated_obs_value
+                assert estimates.dtype == np.bool_ and estimates.shape == (batch.count, 1)
+                weights = batch.decoder.correction_weight
+                assert weights.dtype == np.float64 and weights.shape == (batch.count,)
+                assert np.all(np.isfinite(weights))
+                has_nontrivial_result |= bool(weights.any())
+            else:
+                assert set(columns) == {"external.syndrome_weight"}
+                column = columns["external.syndrome_weight"]
+                assert column.dtype == np.uint32 and column.shape == (batch.count,)
+                assert np.all(column <= surface_detector_counts[mode])
+                assert not batch.decoder.estimated_obs_value.any()
+                assert not batch.decoder.correction_weight.any()
+                has_nontrivial_result |= bool(column.any())
             assert batch.actual_obs_value.dtype == np.bool_
             assert batch.actual_obs_value.shape == (batch.count, 1)
-            assert not batch.decoder.estimated_obs_value.any()
-            assert not batch.decoder.correction_weight.any()
-            has_nonzero_metadata |= bool(column.any())
             for shot, bit in zip(batch.shot_id, batch.actual_obs_value[:, 0], strict=True):
                 assert int(shot) not in seen, (mode, shot)
                 seen[int(shot)] = bool(bit)
@@ -114,32 +154,38 @@ def _probe(repo: Path) -> None:
         truth[mode] = seen
     assert len(sample_sets) == 1, sample_sets
     assert truth["xyz"] == truth["z_only"]
-    assert has_nonzero_metadata
+    assert has_nontrivial_result
 
     events = [json.loads(line) for line in (path / "runtime_events.jsonl").read_text().splitlines()]
     worker_pids = {event["worker_pid"] for event in events if event["event"] == "completed"}
     assert worker_pids and os.getpid() not in worker_pids, worker_pids
     print(f"External fixture {external.__file__}")
-    print(
-        f"64 committed rows across both modes with uint32 metadata, worker PIDs {sorted(worker_pids)}"
-    )
+    if relay_color:
+        native = import_module("relay_bp")
+        print(f"Native Relay {metadata.version('relay-bp')} from {native.__file__}")
+        print("Standalone Relay decoding matched Parquet outputs and shared truth in both views")
+    columns = "uint32 iterations and boolean convergence" if relay_color else "uint32 metadata"
+    print(f"64 committed rows across both modes with {columns}, worker PIDs {sorted(worker_pids)}")
     print(f"External run {path}")
 
 
 def main() -> None:
-    if len(sys.argv) == 3 and sys.argv[1] == _PROBE:
-        _probe(Path(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == _PROBE:
+        _probe(Path(sys.argv[2]), sys.argv[3])
         return
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", required=True, type=Path)
-    parser.add_argument("--example-dir", type=Path, default=repo / "examples/surface_memory_z")
+    parser.add_argument("--fixture", choices=_FIXTURES, default="surface")
+    parser.add_argument("--example-dir", type=Path)
     args = parser.parse_args()
     if Path(sys.prefix).name != _DISTRIBUTION:
         parser.error(f"Run in the {_DISTRIBUTION} Conda environment, found {sys.prefix}")
     wheel = args.wheel.resolve()
     if not wheel.is_file() or wheel.suffix != ".whl":
         parser.error(f"Expected a built wheel, found {wheel}")
+    example_name, config_name = _FIXTURES[args.fixture]
+    example_dir = args.example_dir or repo / "examples" / example_name
     clean_env = os.environ.copy()
     clean_env.pop("PYTHONPATH", None)
     print(f"Wheel {wheel}, SHA256 {hashlib.sha256(wheel.read_bytes()).hexdigest()}", flush=True)
@@ -153,8 +199,8 @@ def main() -> None:
         wheel_site = workspace / "wheel-site"
         client = workspace / "client-source"
         client.mkdir()
-        shutil.copyfile(args.example_dir / "external_client.py", client / "external_client.py")
-        shutil.copyfile(args.example_dir / "small.yaml", workspace / "small.yaml")
+        shutil.copyfile(example_dir / "external_client.py", client / "external_client.py")
+        shutil.copyfile(example_dir / config_name, workspace / config_name)
         (client / "pyproject.toml").write_text(_CLIENT_PROJECT, encoding="utf-8")
         client_dist = workspace / "client-dist"
         subprocess.run(
@@ -196,7 +242,7 @@ def main() -> None:
             check=True,
         )
         subprocess.run(
-            [sys.executable, "-I", "-S", str(probe), _PROBE, str(repo)],
+            [sys.executable, "-I", "-S", str(probe), _PROBE, str(repo), args.fixture],
             cwd=workspace,
             env=clean_env,
             check=True,
@@ -205,7 +251,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-elif __name__ == "__mp_main__" and len(sys.argv) == 3 and sys.argv[1] == _PROBE:
+elif __name__ == "__mp_main__" and len(sys.argv) == 4 and sys.argv[1] == _PROBE:
     # Spawn forwards the isolated interpreter flags, argv and the explicit
     # module search path assembled by the coordinator.
     _assert_import_origins(Path(sys.argv[2]), "spawn worker")

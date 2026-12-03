@@ -213,6 +213,11 @@ def case_resources(
             # entire microbatch is extracted. Allow for working arrays and copies.
             scratch += 32 * mechanisms
             model += 256 * mechanisms
+        elif case.adapter == "chromobius":
+            mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
+            # Retain the native Möbius/search graphs and the original-cost edge table.
+            model += 384 * mechanisms + 1024 * view.num_detectors
+            scratch += 64 * view.num_detectors
         elif case.adapter != "pymatching":
             # A third-party factory may have native allocations the schema
             # cannot describe. RSS observations complement this placeholder.

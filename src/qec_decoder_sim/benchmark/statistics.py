@@ -15,6 +15,7 @@ class CaseCounts:
     n: int
     k: int
     nonconverged_count: int | None
+    per_observable: tuple[int, ...] = ()
 
     @property
     def memory_error_rate(self) -> float | None:
@@ -27,7 +28,14 @@ class CaseCounts:
         if nonconverged is not None:
             assert other.nonconverged_count is not None
             nonconverged += other.nonconverged_count
-        return CaseCounts(self.n + other.n, self.k + other.k, nonconverged)
+        if len(self.per_observable) != len(other.per_observable):
+            raise ValueError("observable count changed within a decoder case")
+        return CaseCounts(
+            self.n + other.n,
+            self.k + other.k,
+            nonconverged,
+            tuple(left + right for left, right in zip(self.per_observable, other.per_observable)),
+        )
 
 
 def count_batch(batch: EvaluatedBatch) -> CaseCounts:
@@ -35,8 +43,12 @@ def count_batch(batch: EvaluatedBatch) -> CaseCounts:
     if converged is not None and (converged.dtype != np.bool_ or converged.shape != (batch.count,)):
         raise ValueError("relay_bp.converged must contain one boolean per shot")
     nonconverged = None if converged is None else batch.count - int(np.count_nonzero(converged))
+    mismatch = batch.logical_mismatch
     return CaseCounts(
-        batch.count, int(np.count_nonzero(batch.logical_mismatch.any(axis=1))), nonconverged
+        batch.count,
+        int(np.count_nonzero(mismatch.any(axis=1))),
+        nonconverged,
+        tuple(int(error_count) for error_count in np.count_nonzero(mismatch, axis=0)),
     )
 
 

@@ -1,0 +1,32 @@
+schema_version: 2
+experiment:
+  name: relay_on_superdense
+  circuit:
+    provider: builtin.superdense_color_memory
+    provider_version: 1
+    parameters:
+      distances: [3, 5]
+      rounds: distance
+      p_values: [0.001]
+      memory_basis: Z
+      noise_profile: chromobius.uniform_depolarizing.v1
+      convert_to_cz: false
+sampling:
+  backend: dem
+  shots_per_point: 256
+  root_seed: 20261203
+decoders:
+  - id: relay_bp
+    adapter: relay_bp
+    views: [xyz, z_only]
+    parameters: {}
+    metadata: [relay_bp.iterations, relay_bp.converged]
+execution:
+  cpus: 2
+  memory_limit: auto
+storage:
+  path: ../../results/relay_on_superdense
+analysis:
+  metric: logical_bit_parity_per_round
+  confidence_level: 0.95
+  interval: clopper_pearson

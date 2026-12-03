@@ -38,6 +38,14 @@ _SCHEMA = MetadataSchema(
 )
 
 
+def _csr_hash(matrix) -> str:
+    digest = hashlib.sha256(np.asarray(matrix.shape, dtype="<i8").tobytes())
+    digest.update(np.asarray(matrix.indptr, dtype="<i8").tobytes())
+    digest.update(np.asarray(matrix.indices, dtype="<i8").tobytes())
+    digest.update(np.asarray(matrix.data, dtype="uint8").tobytes())
+    return digest.hexdigest()
+
+
 class RelayAdapter:
     """A worker-local decoder using the mechanisms of one raw DEM view."""
 
@@ -69,6 +77,11 @@ class RelayAdapter:
             "raw_dem_sha256": hashlib.sha256(view.raw_dem.encode("utf-8")).hexdigest(),
             "mechanism_order": "flattened_error_instruction_order",
             "num_mechanisms": len(priors),
+            "check_matrix_csr_v1_sha256": _csr_hash(matrices.H),
+            "observable_matrix_csr_v1_sha256": _csr_hash(matrices.O),
+            "ordered_float64_le_priors_sha256": hashlib.sha256(
+                np.asarray(priors, dtype="<f8").tobytes()
+            ).hexdigest(),
         }
         artifact_bytes = json.dumps(
             self._weight_artifact, sort_keys=True, separators=(",", ":")
@@ -117,7 +130,9 @@ class RelayAdapter:
                 np.ascontiguousarray(detectors, dtype=np.uint8)
             )
             if len(results) != size:
-                raise RuntimeError("Relay returned a different number of corrections than requested")
+                raise RuntimeError(
+                    "Relay returned a different number of corrections than requested"
+                )
             for index, result in enumerate(results):
                 correction = result.decoding
                 if (

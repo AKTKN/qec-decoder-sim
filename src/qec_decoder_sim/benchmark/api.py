@@ -9,7 +9,7 @@ import sys
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
-from importlib import metadata, util
+from importlib import import_module, metadata, util
 from inspect import getsourcefile
 from pathlib import Path
 from time import monotonic
@@ -67,6 +67,11 @@ def _validate_manifest(manifest: dict) -> dict:
         != manifest["science_id"]
     ):
         raise ValueError("Resolved configuration does not match the run science identity")
+    if configuration["schema_version"] == 2:
+        analysis = configuration["analysis"]
+        fields = ("metric", "confidence_level", "interval")
+        if _sha256(_json({key: analysis[key] for key in fields})) != analysis["id"]:
+            raise ValueError("Resolved analysis does not match its declared report identity")
     return manifest
 
 
@@ -162,7 +167,7 @@ def open_run(path: str | Path) -> RunResult:
 
 def _environment(cases) -> dict:
     names = ["stim", "numpy", "scipy", "pyarrow", "psutil", "threadpoolctl"]
-    for package in ("pymatching", "relay-bp"):
+    for package in ("pymatching", "relay-bp", "chromobius"):
         if package.replace("-", "_") in {case.adapter for case in cases}:
             names.append(package)
     packages = {name: metadata.version(name) for name in names}
@@ -177,6 +182,26 @@ def _environment(cases) -> dict:
         if direct_url:
             # Record the VCS identity without exposing machine-local paths or URL credentials.
             relay = json.loads(direct_url).get("vcs_info", {}).get("commit_id")
+    native = {}
+    for package, module_name in (
+        ("pymatching", "pymatching._cpp_pymatching"),
+        ("relay-bp", "relay_bp._relay_bp"),
+        ("chromobius", "chromobius"),
+    ):
+        if package in packages:
+            loaded = import_module(module_name)
+            native[package] = {"binary_sha256": _sha256(Path(loaded.__file__).read_bytes())}
+    if "chromobius" in native:
+        from .adapters.chromobius import CHROMOBIUS_FORK_COMMIT, ORIGINAL_PRIOR_API_VERSION
+
+        native["chromobius"].update(
+            {
+                "fork_source": CHROMOBIUS_FORK_COMMIT,
+                "original_prior_api_version": ORIGINAL_PRIOR_API_VERSION,
+                "embedded_pymatching": "08f4f03fc876bd3e13351b677241fc2e160b8b38",
+                "embedded_stim": "1320ad7eac7de34d2e9c70daa44fbc6d84174450",
+            }
+        )
     return {
         "python": platform.python_version(),
         "implementation": sys.implementation.name,
@@ -184,6 +209,7 @@ def _environment(cases) -> dict:
         "system": platform.system(),
         "packages": packages,
         "relay_source": relay,
+        "native_builds": native,
     }
 
 
@@ -318,9 +344,17 @@ def _prepare(spec: ExperimentSpec, revision: str | None) -> _PreparedRun:
             if scratch_reserve
             else None,
         )
+        provider_fields = {}
+        if spec.schema_version == 2:
+            metadata_record = prepared.artifact.metadata()
+            provider_fields = {
+                "provider_provenance": metadata_record["provenance"],
+                "observable_table": metadata_record["observables"],
+            }
         points.append(
             {
                 **point.to_dict(),
+                **provider_fields,
                 "point_id": point.id,
                 "sample_set_id": identity,
                 "sampling_identity": asdict(plan.sampling_identity),
@@ -384,8 +418,24 @@ def _write_summary(path: Path, store: ParquetStore, manifest: dict) -> None:
         n = 0 if data is None else data.n
         complete &= n == store.layouts[key].shots
         point = points[sample_set_id]
+        family_fields = {}
+        if "observable_table" in point:
+            table = point["observable_table"]
+            counts_per_observable = (0,) * len(table) if data is None else data.per_observable
+            family_fields = {
+                "construction": point["construction"],
+                "code_n": point["n"],
+                "code_k": point["k"],
+                "provider": point["provider"],
+                "noise_profile": point["noise_profile"],
+                "observable_counts": [
+                    {**metadata, "k": count, "memory_error_rate": count / n if n else None}
+                    for metadata, count in zip(table, counts_per_observable, strict=True)
+                ],
+            }
         rows.append(
             {
+                **family_fields,
                 "sample_set_id": sample_set_id,
                 "decoder_case_id": case_id,
                 "distance": point["distance"],

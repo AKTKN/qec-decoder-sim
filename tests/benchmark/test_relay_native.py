@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+import struct
 
 import numpy as np
 import pytest
@@ -78,11 +79,19 @@ def test_weight_artifact_identifies_the_raw_ordered_model():
     view = _view(stim.DetectorErrorModel("error(.01) D0 L0\nerror(.02) L0"))
     decoder = create_relay(view, {})
     artifact = decoder.weight_artifact
+    # Canonical CSR bytes: shape, row pointers, column indices, binary entries.
+    checks = struct.pack("<5q", 1, 2, 0, 1, 0) + bytes([1])
+    observables = struct.pack("<6q", 1, 2, 0, 2, 0, 1) + bytes([1, 1])
     assert artifact == {
         "representation": "relay_bp.raw_dem_mechanisms.v1",
         "raw_dem_sha256": hashlib.sha256(view.raw_dem.encode("utf-8")).hexdigest(),
         "mechanism_order": "flattened_error_instruction_order",
         "num_mechanisms": 2,
+        "check_matrix_csr_v1_sha256": hashlib.sha256(checks).hexdigest(),
+        "observable_matrix_csr_v1_sha256": hashlib.sha256(observables).hexdigest(),
+        "ordered_float64_le_priors_sha256": hashlib.sha256(
+            struct.pack("<2d", 0.01, 0.02)
+        ).hexdigest(),
     }
     serialized = json.dumps(artifact, sort_keys=True, separators=(",", ":")).encode("utf-8")
     descriptor = decoder.descriptor

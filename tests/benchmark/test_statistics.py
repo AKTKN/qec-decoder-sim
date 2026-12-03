@@ -15,7 +15,7 @@ def test_multiple_observables_count_at_most_one_mismatch_per_shot():
         },
     )
     batch = EvaluatedBatch("samples", "relay:xyz", 0, output, actual)
-    assert count_batch(batch) == CaseCounts(n=3, k=1, nonconverged_count=2)
+    assert count_batch(batch) == CaseCounts(n=3, k=1, nonconverged_count=2, per_observable=(1, 1))
     assert count_batch(batch).memory_error_rate == 1 / 3
 
 
@@ -24,5 +24,7 @@ def test_zero_failures_and_missing_convergence_are_distinct():
     left = EvaluatedBatch("samples", "matching:xyz", 0, output, output.estimated_obs_value)
     right = EvaluatedBatch("samples", "matching:xyz", 2, output, output.estimated_obs_value)
     counts = aggregate([right, left])
-    assert counts["samples", "matching:xyz"] == CaseCounts(n=4, k=0, nonconverged_count=None)
+    assert counts["samples", "matching:xyz"] == CaseCounts(
+        n=4, k=0, nonconverged_count=None, per_observable=(0,)
+    )
     assert counts["samples", "matching:xyz"].memory_error_rate == 0
