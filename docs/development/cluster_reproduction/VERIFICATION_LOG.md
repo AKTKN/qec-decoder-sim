@@ -23,3 +23,31 @@ Chromobius wheel for comparison. Exit 0, 270 passed, zero skips. The
 unchanged source manifest digest is
 `42f29a2f790c64b11de6f76dfcd75d6d2018272a4b0b88b0c48c685d10bc4dc3`.
 The command record is `build/reproduction/evidence/R00-baseline.json`.
+Remote readback matched R00 `d841324836b603e3529e5ce4c0afd568464a0f57`.
+
+## R01 pinned sources and exact counts · 2026-12-03 JST
+
+Separate Relay and color source audits acquired immutable public CSVs,
+verified exact Git blobs, and compared their source recipes and licenses.
+`python -m reproduction.common.references fetch --role circuit` and
+`python -m reproduction.common.references verify --role circuit` exited 0
+for the ten Relay artifacts. `python -m reproduction.common.references
+normalize` exited 0 with 15 surface, 117 color and 10 BB rows. Of these,
+37 initial primary records specify 56,015,512 decoder rows and zero
+discards. Four Sparse Blossom timing CSVs contain 33 timing records.
+The pinned manifests also identify Gong and the Zenodo BP-LSD BB72/144
+data as separate reference sources.
+
+The independent review re-parsed every published primary count and checked
+the normalized rows, provenance and source checksums. Its cache symlink
+finding was fixed and added to the parser test. `python -m pytest
+tests/reproduction/test_references.py -q -rs --tb=short` exited 0 with 11
+passes and zero skips. The unchanged source digest in
+`build/reproduction/evidence/R01-final.json` is
+`72bd47969b9ffb2526c06891593fe27b3a367ee7fc230d5291f4a79a4fa4b28e`.
+
+The strict current color DEM is an explicit reconstruction. The published
+distance-three task IDs can be recovered by the historical decomposition-first
+recipe, which produces a different native Möbius graph. The selected current
+and historical flattened raw parity events agree. The local workstream
+uses the current pinned generator and strict raw DEM as specified.

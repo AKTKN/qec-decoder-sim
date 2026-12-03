@@ -36,7 +36,7 @@ tmp/
 DonotSync/
 
 results/
-cluster/
+/cluster/
 cluster_data/
 analysis/
 refs/
@@ -49,3 +49,6 @@ scripts_shell/fetch_cluster.sh
 /dist/
 /runs/
 *.egg-info/
+/logs/
+/reproduction/*/reference/cache/
+/reproduction/*/reference/*/cache/
