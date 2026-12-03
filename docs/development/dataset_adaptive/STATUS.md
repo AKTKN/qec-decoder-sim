@@ -17,6 +17,6 @@
 | D02 | Passed and published at `77deabf1a94aa9c2f56ca14250b203b0bbc991a0` |
 | D03 | Passed and published at `4ddc518d3e7eb9f520198b6494e38613070f20ae` |
 | D04 | Passed and published at `9da0d2c5d7aef1f243999ee254558ffd6ff984fe` |
-| D05 | Canonical sweeps, unequal-budget comparison and independent review passed |
-| D06 | Full native suite and installed-wheel pilots next |
-| D07 | Pending |
+| D05 | Passed and published at `f39bd757ae53cdde7fab52b8b042b7bd875dc42d` |
+| D06 | Full native suite, installed pilots, portable figures and independent audits passed |
+| D07 | Final release handoff and rendering review fixes next |

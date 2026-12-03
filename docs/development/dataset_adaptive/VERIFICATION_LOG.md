@@ -200,3 +200,102 @@ variants, Wilson and Clopper–Pearson, and the source BB observable
 transform. The analyzer binds audited generations and checks the pinned
 model-building sources. An initial lint run flagged a set construction.
 The final lint and diff checks passed.
+
+D05 was pushed and read back at `f39bd757ae53cdde7fab52b8b042b7bd875dc42d`.
+
+## D06 · 2026-12-04 JST
+
+Frozen simulation revision `f39bd757ae53cdde7fab52b8b042b7bd875dc42d`.
+The D06 evidence is under `build/dataset-adaptive-evidence/D06/` in the
+original clone.
+
+| Gate | Command and observed result |
+| --- | --- |
+| First-party and native regression | `python -m pytest tests -q -rs --tb=short` in `qec-decoder-sim` exited 0. 593 passed, one conditional legacy missing-Chromobius skip, and one expected bit-flip model warning in 206.37 s. The official Chromobius comparison extension and isolated legacy overlay were enabled. All required native tests ran. Identical 351-file source manifests before and after. |
+| Immutable install | `bash scripts/cluster/bootstrap.sh --offline` and `--verify-only` exited 0 with `pip check` and native pin receipts. Wheel SHA-256 `edc22bdde8faabbba4448e58a7a792fcab64548a840d0f47d85e0c5e91b9bf06`. Independent comparison matched 213 package files and installed native binaries byte for byte. |
+| Installed external clients | `python -I scripts/dev/check_benchmark_wheel.py --wheel … --fixture {surface,relay-color,cluster-native}` exited 0 for all three separate invocations. Committed 64, 64 and 160 rows respectively. The fixture, coordinator and spawned processes imported installed artifacts from outside the source tree. |
+| Legacy continuation | The installed wheel reopened the stable-main partial checkpoint, preserved its run ID and original revision and reached 148 rows. Prior task event, plan and observation files remained byte-identical. |
+| Native dataset pilots | `python -I …/run_pilots.py CHECKOUT OUTPUT f39bd757ae53cdde7fab52b8b042b7bd875dc42d paper` exited 0. See the counts and scope below. The executable and spawned workers resolved to the installed Conda package, with `PYTHONPATH` unset. |
+| Portable reports | Family CLI `--dataset … --pilot --audit --counts-only` and `--counts-dir …` exited 0 for surface, color and BB144. Actual rsmf PDF and PNG were generated. Independent review compared source CSV counts and coordinates, verified zero-error markers, and independently rasterized each PDF to the matching PNG. |
+
+### Bounded native results
+
+All displayed intervals are nominal 95% Wilson bounds on endpoint logical
+mismatch. Every simulated case below completed its requested local policy.
+
+| Point | Decoder and view | Mismatches / shots | Interval | Stop | Nonconverged / union |
+| --- | --- | ---: | --- | --- | --- |
+| Surface d11, p=.005 | PyMatching Z only | 0 / 64 | [0, .05662] | Shot cap | — |
+| Surface d11, p=.005 | Paper Relay full | 0 / 64 | [0, .05662] | Shot cap | 0 / 0 |
+| Surface d11, p=.005 | Paper Relay Z only | 1 / 64 | [.00276, .08334] | Shot cap | 0 / 1 |
+| Color d3, p=.003 | Chromobius full | 57 / 256 | [.17601, .27751] | Precision | — |
+| Color d3, p=.005 | Chromobius full | 178 / 513 | [.30706, .38917] | Shot cap | — |
+| BB144, p=.005 | Paper Relay full | 2 / 16 | [.03498, .36023] | Shot cap | 2 / 2 |
+| BB144, p=.005 | Paper Relay Z only | 0 / 16 | [0, .19361] | Shot cap | 0 / 0 |
+| Standard BB72, p=.003 | Relay full | 0 / 64 | [0, .05662] | Shot cap | 0 / 0 |
+| Standard BB72, p=.003 | Relay Z only | 0 / 64 | [0, .05662] | Shot cap | 0 / 0 |
+
+The color precision target was .30 under a 768-shot cap. The case
+achieved relative half-width .22793 at the first 256-shot boundary.
+The coordinator discarded 64 speculative decoder rows. The other pilots
+used fixed caps. BB144 used 16 shots per case given the native paper
+decoder cost. It took about 222 seconds locally. These pilots cover three
+surface, two color and two BB144 reference arms out of the configured
+15, 117 and 10. BB72 exercises the standard Gong provider.
+
+| Point | Generation | Committed Parquet files / bytes | Sampled process-tree peak RSS |
+| --- | ---: | --- | ---: |
+| Surface | 6 | 2 / 9,690 | 415,793,152 |
+| Color p=.003 | 3 | 1 / 5,799 | 188,190,720 |
+| Color p=.005 | 6 | 2 / 11,795 | 191,078,400 |
+| BB144 | 3 | 1 / 4,812 | 557,649,920 |
+| Standard BB72 | 3 | 1 / 6,029 | 236,199,936 |
+
+The pilot compression range was about 23–150 bytes per decoder row. At
+those ratios 100 million rows would take about 2.3–15 GB per case,
+including the pilot's row-group and footer overhead. Real storage depends
+on the point, decoder, checkpoint cadence and data. Review the preflight
+storage upper bound before a production job. These short local throughput
+samples characterize these points only. Default point stores contained no
+task JSONL or separate runtime-plan or observation files.
+
+### Continuing, selecting, and verifying rows
+
+Two processes wrote disjoint color distance-3 and distance-5 stores under
+one dataset root. Direct replay matched the 128 scientific rows from a
+single invocation selecting both distances. On the surface point, adding
+two Relay cases preserved all 64 PyMatching rows. At color p=.005 an
+extension from 257 to 513 shots retained all 257 earlier rows. Reissuing
+the completed policy preserved both progress generation and data.
+
+An actual installed CLI run handled SIGTERM with exit 130 and preserved
+512 rows. A competing process for the same store exited 1 with the busy
+diagnostic. The resumed process exited 0 with 2,048 unique rows and 970
+mismatches, retaining the original prefix byte for byte. The first local
+harness attempt expected busy exit 2 and stopped at that assertion. The
+corrected, separate signal fixture captured actual statuses 130, 1 and 0.
+
+Independent reviews replayed strict raw Stim truth for every native pilot
+and validated the compiled model and weight artifact identities, contiguous
+Parquet coverage, counters, Wilson decisions and full IDs. They checked
+portable report inputs against raw reference rows and the 12-observable
+BB Sinter transform. Detailed counts, report coordinates, audited identities,
+command records and PDFs/PNGs are under `pilots/` and `reports/`.
+The study's compute-node, full-sweep and user acceptance gates are separate.
+
+The consolidated independent audit passed from the installed environment
+(`independent-pilot-audit-all.json`). Its first receipt probe included a
+development Markdown note outside the declared wheel payload. The
+corrected audit checks the installed package inventory and executable
+files. A preliminary Sinter comparison exposed a sub-femtoscale rounding
+difference in the pinned transform. The final audit used an independent
+50-digit Decimal transform and checked compatibility with the pinned
+floating implementation. All three PDF rasters were pixel-identical
+and the counts-only and redraw CSVs matched byte for byte
+(`independent-figure-raster-audit.json`).
+
+The installed legacy reader also opened the accepted 480,000-row surface,
+320,000-row color, and 160,000-row Gong BB results and sampled a committed
+batch from each. The initial probe passed a dataset-only batch-size
+keyword to the legacy method. The corrected probe exited 0
+(`accepted-legacy-read-final.log`).
