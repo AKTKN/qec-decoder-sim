@@ -249,3 +249,6 @@ The BB144 p=.005 continuation's local task observations imply about
 The table labels ideal wall projections and the assumptions. A compute-node
 pilot must verify the actual scheduler resources, imports and checkpoint path.
 No PBS submission or publication-budget run was performed.
+
+Remote readback matched R06 `bba3215e4c0eb17b684d3967e0506cf480b34cab`.
+The published workstream is `READY_FOR_CLUSTER_PILOT`.
