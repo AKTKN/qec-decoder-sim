@@ -1,0 +1,775 @@
+{
+  "schema_version": 1,
+  "execution": "explicit_selection_only",
+  "experiments": [
+    {
+      "experiment_id": "surface_code_pilot",
+      "family": "surface_code",
+      "kind": "pilot",
+      "config": "surface_code/configs/pilot.yaml",
+      "output": "surface_code/outputs/surface_code_pilot",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.005",
+      "physical_shots": 256,
+      "decoder_rows": 768,
+      "cpu_budget": 8,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 134414336,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p005_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 5000,
+          "published_errors": 18,
+          "published_discards": 0,
+          "fixed_shots": 256
+        },
+        {
+          "reference_id": "surface_d11_p0p005_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 5000,
+          "published_errors": 12,
+          "published_discards": 0,
+          "fixed_shots": 256
+        },
+        {
+          "reference_id": "surface_d11_p0p005_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 5000,
+          "published_errors": 40,
+          "published_discards": 0,
+          "fixed_shots": 256
+        }
+      ]
+    },
+    {
+      "experiment_id": "surface_code_production_d11_p0p001",
+      "family": "surface_code",
+      "kind": "production",
+      "config": "surface_code/configs/d11_p0p001.yaml",
+      "output": "surface_code/outputs/surface_code_production_d11_p0p001",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.001",
+      "physical_shots": 10000000,
+      "decoder_rows": 30000000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 7814217728,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p001_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 10000000,
+          "published_errors": 2,
+          "published_discards": 0,
+          "fixed_shots": 10000000
+        },
+        {
+          "reference_id": "surface_d11_p0p001_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 10000000,
+          "published_errors": 5,
+          "published_discards": 0,
+          "fixed_shots": 10000000
+        },
+        {
+          "reference_id": "surface_d11_p0p001_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 10000000,
+          "published_errors": 9,
+          "published_discards": 0,
+          "fixed_shots": 10000000
+        }
+      ]
+    },
+    {
+      "experiment_id": "surface_code_production_d11_p0p002",
+      "family": "surface_code",
+      "kind": "production",
+      "config": "surface_code/configs/d11_p0p002.yaml",
+      "output": "surface_code/outputs/surface_code_production_d11_p0p002",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.002",
+      "physical_shots": 1000000,
+      "decoder_rows": 3000000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 902217728,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p002_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 1000000,
+          "published_errors": 29,
+          "published_discards": 0,
+          "fixed_shots": 1000000
+        },
+        {
+          "reference_id": "surface_d11_p0p002_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 1000000,
+          "published_errors": 12,
+          "published_discards": 0,
+          "fixed_shots": 1000000
+        },
+        {
+          "reference_id": "surface_d11_p0p002_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 1000000,
+          "published_errors": 57,
+          "published_discards": 0,
+          "fixed_shots": 1000000
+        }
+      ]
+    },
+    {
+      "experiment_id": "surface_code_production_d11_p0p003",
+      "family": "surface_code",
+      "kind": "production",
+      "config": "surface_code/configs/d11_p0p003.yaml",
+      "output": "surface_code/outputs/surface_code_production_d11_p0p003",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.003",
+      "physical_shots": 100000,
+      "decoder_rows": 300000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 211017728,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p003_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 100000,
+          "published_errors": 12,
+          "published_discards": 0,
+          "fixed_shots": 100000
+        },
+        {
+          "reference_id": "surface_d11_p0p003_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 100000,
+          "published_errors": 11,
+          "published_discards": 0,
+          "fixed_shots": 100000
+        },
+        {
+          "reference_id": "surface_d11_p0p003_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 100000,
+          "published_errors": 70,
+          "published_discards": 0,
+          "fixed_shots": 100000
+        }
+      ]
+    },
+    {
+      "experiment_id": "surface_code_production_d11_p0p004",
+      "family": "surface_code",
+      "kind": "production",
+      "config": "surface_code/configs/d11_p0p004.yaml",
+      "output": "surface_code/outputs/surface_code_production_d11_p0p004",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.004",
+      "physical_shots": 10000,
+      "decoder_rows": 30000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 141897728,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p004_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 10000,
+          "published_errors": 13,
+          "published_discards": 0,
+          "fixed_shots": 10000
+        },
+        {
+          "reference_id": "surface_d11_p0p004_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 10000,
+          "published_errors": 6,
+          "published_discards": 0,
+          "fixed_shots": 10000
+        },
+        {
+          "reference_id": "surface_d11_p0p004_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 10000,
+          "published_errors": 22,
+          "published_discards": 0,
+          "fixed_shots": 10000
+        }
+      ]
+    },
+    {
+      "experiment_id": "surface_code_production_d11_p0p005",
+      "family": "surface_code",
+      "kind": "production",
+      "config": "surface_code/configs/d11_p0p005.yaml",
+      "output": "surface_code/outputs/surface_code_production_d11_p0p005",
+      "distance": 11,
+      "rounds": 11,
+      "p": "0.005",
+      "physical_shots": 5000,
+      "decoder_rows": 15000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 138057728,
+      "cases": [
+        {
+          "reference_id": "surface_d11_p0p005_pymatching_z_only",
+          "case_id": "pymatching:z_only",
+          "published_shots": 5000,
+          "published_errors": 18,
+          "published_discards": 0,
+          "fixed_shots": 5000
+        },
+        {
+          "reference_id": "surface_d11_p0p005_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 5000,
+          "published_errors": 12,
+          "published_discards": 0,
+          "fixed_shots": 5000
+        },
+        {
+          "reference_id": "surface_d11_p0p005_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 5000,
+          "published_errors": 40,
+          "published_discards": 0,
+          "fixed_shots": 5000
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_pilot",
+      "family": "color_code",
+      "kind": "pilot",
+      "config": "color_code/configs/pilot.yaml",
+      "output": "color_code/outputs/color_code_pilot",
+      "distance": 3,
+      "rounds": 12,
+      "p": "0.003",
+      "physical_shots": 256,
+      "decoder_rows": 256,
+      "cpu_budget": 8,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 134283264,
+      "cases": [
+        {
+          "reference_id": "color_d3_p0p003_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 5882,
+          "published_errors": 1050,
+          "published_discards": 0,
+          "fixed_shots": 256
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d3_p0p001",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d3_p0p001.yaml",
+      "output": "color_code/outputs/color_code_production_d3_p0p001",
+      "distance": 3,
+      "rounds": 12,
+      "p": "0.001",
+      "physical_shots": 37244,
+      "decoder_rows": 37244,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 143752192,
+      "cases": [
+        {
+          "reference_id": "color_d3_p0p001_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 37244,
+          "published_errors": 1001,
+          "published_discards": 0,
+          "fixed_shots": 37244
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d3_p0p002",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d3_p0p002.yaml",
+      "output": "color_code/outputs/color_code_production_d3_p0p002",
+      "distance": 3,
+      "rounds": 12,
+      "p": "0.002",
+      "physical_shots": 10847,
+      "decoder_rows": 10847,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 136994560,
+      "cases": [
+        {
+          "reference_id": "color_d3_p0p002_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 10847,
+          "published_errors": 1022,
+          "published_discards": 0,
+          "fixed_shots": 10847
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d3_p0p003",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d3_p0p003.yaml",
+      "output": "color_code/outputs/color_code_production_d3_p0p003",
+      "distance": 3,
+      "rounds": 12,
+      "p": "0.003",
+      "physical_shots": 5882,
+      "decoder_rows": 5882,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 135723520,
+      "cases": [
+        {
+          "reference_id": "color_d3_p0p003_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 5882,
+          "published_errors": 1050,
+          "published_discards": 0,
+          "fixed_shots": 5882
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d5_p0p001",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d5_p0p001.yaml",
+      "output": "color_code/outputs/color_code_production_d5_p0p001",
+      "distance": 5,
+      "rounds": 20,
+      "p": "0.001",
+      "physical_shots": 34731,
+      "decoder_rows": 34731,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 143108864,
+      "cases": [
+        {
+          "reference_id": "color_d5_p0p001_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 34731,
+          "published_errors": 1021,
+          "published_discards": 0,
+          "fixed_shots": 34731
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d5_p0p002",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d5_p0p002.yaml",
+      "output": "color_code/outputs/color_code_production_d5_p0p002",
+      "distance": 5,
+      "rounds": 20,
+      "p": "0.002",
+      "physical_shots": 8277,
+      "decoder_rows": 8277,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 136336640,
+      "cases": [
+        {
+          "reference_id": "color_d5_p0p002_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 8277,
+          "published_errors": 1002,
+          "published_discards": 0,
+          "fixed_shots": 8277
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d5_p0p003",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d5_p0p003.yaml",
+      "output": "color_code/outputs/color_code_production_d5_p0p003",
+      "distance": 5,
+      "rounds": 20,
+      "p": "0.003",
+      "physical_shots": 4089,
+      "decoder_rows": 4089,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 135264512,
+      "cases": [
+        {
+          "reference_id": "color_d5_p0p003_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 4089,
+          "published_errors": 1006,
+          "published_discards": 0,
+          "fixed_shots": 4089
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d7_p0p001",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d7_p0p001.yaml",
+      "output": "color_code/outputs/color_code_production_d7_p0p001",
+      "distance": 7,
+      "rounds": 28,
+      "p": "0.001",
+      "physical_shots": 88071,
+      "decoder_rows": 88071,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 156763904,
+      "cases": [
+        {
+          "reference_id": "color_d7_p0p001_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 88071,
+          "published_errors": 1038,
+          "published_discards": 0,
+          "fixed_shots": 88071
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d7_p0p002",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d7_p0p002.yaml",
+      "output": "color_code/outputs/color_code_production_d7_p0p002",
+      "distance": 7,
+      "rounds": 28,
+      "p": "0.002",
+      "physical_shots": 10493,
+      "decoder_rows": 10493,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 136903936,
+      "cases": [
+        {
+          "reference_id": "color_d7_p0p002_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 10493,
+          "published_errors": 1010,
+          "published_discards": 0,
+          "fixed_shots": 10493
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d7_p0p003",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d7_p0p003.yaml",
+      "output": "color_code/outputs/color_code_production_d7_p0p003",
+      "distance": 7,
+      "rounds": 28,
+      "p": "0.003",
+      "physical_shots": 4218,
+      "decoder_rows": 4218,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 135297536,
+      "cases": [
+        {
+          "reference_id": "color_d7_p0p003_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 4218,
+          "published_errors": 1037,
+          "published_discards": 0,
+          "fixed_shots": 4218
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d9_p0p001",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d9_p0p001.yaml",
+      "output": "color_code/outputs/color_code_production_d9_p0p001",
+      "distance": 9,
+      "rounds": 36,
+      "p": "0.001",
+      "physical_shots": 217741,
+      "decoder_rows": 217741,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 189959424,
+      "cases": [
+        {
+          "reference_id": "color_d9_p0p001_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 217741,
+          "published_errors": 1029,
+          "published_discards": 0,
+          "fixed_shots": 217741
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d9_p0p002",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d9_p0p002.yaml",
+      "output": "color_code/outputs/color_code_production_d9_p0p002",
+      "distance": 9,
+      "rounds": 36,
+      "p": "0.002",
+      "physical_shots": 14805,
+      "decoder_rows": 14805,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 138007808,
+      "cases": [
+        {
+          "reference_id": "color_d9_p0p002_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 14805,
+          "published_errors": 1014,
+          "published_discards": 0,
+          "fixed_shots": 14805
+        }
+      ]
+    },
+    {
+      "experiment_id": "color_code_production_d9_p0p003",
+      "family": "color_code",
+      "kind": "production",
+      "config": "color_code/configs/d9_p0p003.yaml",
+      "output": "color_code/outputs/color_code_production_d9_p0p003",
+      "distance": 9,
+      "rounds": 36,
+      "p": "0.003",
+      "physical_shots": 4114,
+      "decoder_rows": 4114,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 135270912,
+      "cases": [
+        {
+          "reference_id": "color_d9_p0p003_chromobius_xyz",
+          "case_id": "chromobius:xyz",
+          "published_shots": 4114,
+          "published_errors": 1047,
+          "published_discards": 0,
+          "fixed_shots": 4114
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_pilot",
+      "family": "bb_code",
+      "kind": "pilot",
+      "config": "bb_code/configs/pilot.yaml",
+      "output": "bb_code/outputs/bb_code_pilot",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.005",
+      "physical_shots": 256,
+      "decoder_rows": 512,
+      "cpu_budget": 8,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 134348800,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p005_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 5000,
+          "published_errors": 359,
+          "published_discards": 0,
+          "fixed_shots": 256
+        },
+        {
+          "reference_id": "bb_d12_p0p005_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 5000,
+          "published_errors": 205,
+          "published_discards": 0,
+          "fixed_shots": 256
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_production_d12_p0p001",
+      "family": "bb_code",
+      "kind": "production",
+      "config": "bb_code/configs/d12_p0p001.yaml",
+      "output": "bb_code/outputs/bb_code_production_d12_p0p001",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.001",
+      "physical_shots": 10000000,
+      "decoder_rows": 20000000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 5254217728,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p001_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 10000000,
+          "published_errors": 1,
+          "published_discards": 0,
+          "fixed_shots": 10000000
+        },
+        {
+          "reference_id": "bb_d12_p0p001_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 10000000,
+          "published_errors": 2,
+          "published_discards": 0,
+          "fixed_shots": 10000000
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_production_d12_p0p002",
+      "family": "bb_code",
+      "kind": "production",
+      "config": "bb_code/configs/d12_p0p002.yaml",
+      "output": "bb_code/outputs/bb_code_production_d12_p0p002",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.002",
+      "physical_shots": 1000000,
+      "decoder_rows": 2000000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 646217728,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p002_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 1000000,
+          "published_errors": 7,
+          "published_discards": 0,
+          "fixed_shots": 1000000
+        },
+        {
+          "reference_id": "bb_d12_p0p002_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 1000000,
+          "published_errors": 23,
+          "published_discards": 0,
+          "fixed_shots": 1000000
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_production_d12_p0p003",
+      "family": "bb_code",
+      "kind": "production",
+      "config": "bb_code/configs/d12_p0p003.yaml",
+      "output": "bb_code/outputs/bb_code_production_d12_p0p003",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.003",
+      "physical_shots": 100000,
+      "decoder_rows": 200000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 185417728,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p003_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 100000,
+          "published_errors": 14,
+          "published_discards": 0,
+          "fixed_shots": 100000
+        },
+        {
+          "reference_id": "bb_d12_p0p003_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 100000,
+          "published_errors": 40,
+          "published_discards": 0,
+          "fixed_shots": 100000
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_production_d12_p0p004",
+      "family": "bb_code",
+      "kind": "production",
+      "config": "bb_code/configs/d12_p0p004.yaml",
+      "output": "bb_code/outputs/bb_code_production_d12_p0p004",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.004",
+      "physical_shots": 10000,
+      "decoder_rows": 20000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 139337728,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p004_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 10000,
+          "published_errors": 39,
+          "published_discards": 0,
+          "fixed_shots": 10000
+        },
+        {
+          "reference_id": "bb_d12_p0p004_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 10000,
+          "published_errors": 44,
+          "published_discards": 0,
+          "fixed_shots": 10000
+        }
+      ]
+    },
+    {
+      "experiment_id": "bb_code_production_d12_p0p005",
+      "family": "bb_code",
+      "kind": "production",
+      "config": "bb_code/configs/d12_p0p005.yaml",
+      "output": "bb_code/outputs/bb_code_production_d12_p0p005",
+      "distance": 12,
+      "rounds": 12,
+      "p": "0.005",
+      "physical_shots": 5000,
+      "decoder_rows": 10000,
+      "cpu_budget": 96,
+      "pbs_walltime_hours": 24,
+      "storage_planning_bytes": 136777728,
+      "cases": [
+        {
+          "reference_id": "bb_d12_p0p005_relay_bp_xyz",
+          "case_id": "relay_bp:xyz",
+          "published_shots": 5000,
+          "published_errors": 359,
+          "published_discards": 0,
+          "fixed_shots": 5000
+        },
+        {
+          "reference_id": "bb_d12_p0p005_relay_bp_z_only",
+          "case_id": "relay_bp:z_only",
+          "published_shots": 5000,
+          "published_errors": 205,
+          "published_discards": 0,
+          "fixed_shots": 5000
+        }
+      ]
+    }
+  ]
+}

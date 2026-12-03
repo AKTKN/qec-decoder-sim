@@ -52,3 +52,5 @@ scripts_shell/fetch_cluster.sh
 /logs/
 /reproduction/*/reference/cache/
 /reproduction/*/reference/*/cache/
+/reproduction/color_code/configs/extended/
+/reproduction/extended_color_plan.json

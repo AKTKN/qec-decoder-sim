@@ -91,6 +91,13 @@ The [superdense color report](reports/superdense_memory_z_smoke/README.md)
 and the [Gong BB report](reports/bb_memory_z_smoke/README.md) include the
 fixed-run figures, counts, provenance and reproducible commands.
 
+### PBS and paper reproduction
+
+The [paper reproduction workflows](reproduction/README.md) use opt-in
+published recipes for Relay surface and BB144 and Chromobius superdense
+color. The [workstream status](docs/development/cluster_reproduction/STATUS.md)
+records verification and cluster readiness.
+
 ## Development
 
 - [Current status](STATUS.md) records the phase, verification, and next action.

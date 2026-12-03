@@ -122,3 +122,32 @@ nodefile, measured a 243,302,400-byte sampled process-tree RSS peak, and
 removed its private staging directory. The simulated allocation and these
 logs provide no compute-node evidence. The bootstrap, external-client and
 fake-PBS logs are `R03-final-*.log` under `build/reproduction/evidence/`.
+
+Remote readback matched R03 `b102d2dad35a62ca15530b7cd49207c98ef7e81b`.
+
+## R04 executable reproduction recipes · 2026-12-03 JST
+
+`python -m pytest tests/reproduction -q -rs --tb=short` in the named
+Conda environment exited 0 with 27 passes and zero skips. The unchanged
+source manifest digest in `build/reproduction/evidence/R04-verified.json`
+is `16b804411f8633953f1ada5456aa3618b8f9c7b81d35b691fe9b6dc60ddfe8c0`.
+Ruff, individual shell syntax and staged diff checks passed. The plan
+expanded to 22 production YAMLs and 3 separate 256-shot pilots, with
+explicit budget guards, distinct outputs and an optional 105-case extension.
+The BB72 standard pilot has a separate configuration and output.
+
+Independent review resolved the 25 plan YAMLs and compiled all 37
+production native arms at their exact probabilities and rounds with zero
+shots. It checked destinations, requested budgets, immutable circuit
+checksums, model/decoder options, exact Beta-quartile interval endpoints
+and the Sinter transform. The evidence is
+`build/reproduction/package/r04/exact-plan-models.log`.
+
+All three reference-only CLI reports rendered real rsmf PDFs and PNGs.
+The analysis implementer inspected all three. A separate 256-shot native
+color run from the source checkout passed the strict join and rendered
+reference versus pilot points. From that durable run, `--counts-only`
+exported the five-file transfer bundle and `--counts-dir` redrew it with
+byte-identical simulation CSV. Tests rejected altered input digests and
+changed publisher counts even when supplied a replacement digest.
+These probes are R04 evidence. The installed-wheel pilots belong to R05.

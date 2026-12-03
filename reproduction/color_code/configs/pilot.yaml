@@ -1,0 +1,38 @@
+schema_version: 2
+experiment:
+  name: color_code_pilot
+  circuit:
+    provider: builtin.superdense_color_memory
+    provider_version: 1
+    parameters:
+      distances:
+      - 3
+      p_values:
+      - 0.003
+      rounds: 12
+      memory_basis: Z
+      convert_to_cz: false
+      noise_profile: chromobius.uniform_depolarizing.v1
+sampling:
+  backend: dem
+  shots_per_point: 256
+  root_seed: 20261203
+decoders:
+- id: chromobius
+  adapter: chromobius
+  views:
+  - xyz
+execution:
+  cpus: 8
+  memory_limit: auto
+storage:
+  path: ../outputs/color_code_pilot
+  format: parquet
+  scratch_directory: auto
+  checkpoint_interval: 10s
+  compaction: auto
+  save_detectors: false
+analysis:
+  metric: sinter_piece_error_per_round
+  confidence_level: 0.95
+  interval: clopper_pearson

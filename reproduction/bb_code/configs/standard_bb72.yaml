@@ -1,0 +1,28 @@
+schema_version: 2
+experiment:
+  name: bb72_standard_cluster_pilot
+  circuit:
+    provider: builtin.gong_bb_memory
+    provider_version: 1
+    parameters:
+      codes: [bb72]
+      rounds: nominal_distance
+      p_values: [0.003]
+      memory_basis: Z
+      noise_profile: gong.ibm_circuit_noise.v1
+      hzh: false
+sampling:
+  shots_per_point: 256
+  root_seed: 20261203
+decoders:
+  - id: relay_bp
+    adapter: relay_bp
+    views: [xyz, z_only]
+execution:
+  cpus: 8
+  memory_limit: auto
+storage:
+  path: ../outputs/bb72_standard_cluster_pilot
+  checkpoint_interval: 10s
+analysis:
+  metric: logical_block_survival_per_round
