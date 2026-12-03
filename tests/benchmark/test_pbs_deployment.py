@@ -279,6 +279,31 @@ def test_launcher_fake_qsub_passes_args_env_and_exit_code(fake_cluster, selector
     assert "345.mock" in completed.stdout and config in completed.stdout
 
 
+def test_submission_script_selects_yaml_without_qsub_options(fake_cluster):
+    env, _ = fake_cluster
+    workdir = Path(env["PBS_O_WORKDIR"])
+    config = "reproduction/surface_code/configs/pilot.yaml"
+    (workdir / config).parent.mkdir(parents=True)
+    (workdir / config).write_text("execution:\n  cpus: 8\n", encoding="utf-8")
+    (workdir / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
+
+    completed = subprocess.run(
+        ["qsub", str(ROOT / "scripts/submit_cluster_simulation.sh")],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    trace = [json.loads(line) for line in Path(env["FAKE_TRACE"]).read_text().splitlines()]
+    check, run = trace
+    assert check["args"] == ["verify", "--checkout", str(workdir), "--log-identity"]
+    assert run["args"] == ["run", config, "--revision", "a" * 40]
+    assert run["pid"] == int(Path(env["FAKE_JOB_PID"]).read_text())
+
+
 @pytest.mark.parametrize(
     "failure", ["no/job", "no/workdir", "no/config", "both/different", "bad/config"]
 )

@@ -1,6 +1,6 @@
 # Dataset reproduction on PBS
 
-The dataset workflow is published on `feat/dataset-adaptive-sampling`.
+The dataset workflow is available on `main`.
 The workstream ledger records local installed-wheel, native pilot and fake-PBS
 evidence. The compute-node pilot checks below require the site's PBS allocation
 and shared filesystem. [Dataset status](../dataset_adaptive/STATUS.md) · [Verification record](../dataset_adaptive/VERIFICATION_LOG.md)
@@ -11,16 +11,16 @@ and evidence. [Original R06 handoff](https://github.com/AKTKN/qec-decoder-sim/bl
 ## Pin the checkout
 
 Use a Git checkout on persistent POSIX storage visible to the build and
-compute nodes. From a fresh location, clone the feature branch as follows.
+compute nodes. From a fresh location, clone `main` as follows.
 If you have an existing clone, start the next block in that clone.
 
 ```bash
-git clone --branch feat/dataset-adaptive-sampling --single-branch \
+git clone --branch main --single-branch \
   https://github.com/AKTKN/qec-decoder-sim.git qec-decoder-sim
 cd qec-decoder-sim
 ```
 
-The next block checks `origin`, compares the fetched feature tip with its
+The next block checks `origin`, compares the fetched `main` tip with its
 remote readback, and pins the verified executable revision in a detached
 sibling worktree. Keep the existing development checkout and any local
 edits there. Reusing a pinned worktree requires the same revision and clean
@@ -36,13 +36,13 @@ qec_worktree=$(
     *) printf 'Unexpected origin %s\n' "$qec_origin" >&2; exit 1 ;;
   esac
   qec_frozen=97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc
-  qec_ref=refs/heads/feat/dataset-adaptive-sampling
+  qec_ref=refs/heads/main
   [[ "$qec_frozen" =~ ^[0-9a-f]{40}$ ]]
   git -C "$qec_clone" fetch --no-tags origin "$qec_ref" >&2
   qec_tip=$(git -C "$qec_clone" rev-parse FETCH_HEAD)
   qec_remote=$(git -C "$qec_clone" ls-remote --exit-code --heads origin "$qec_ref" | cut -f1)
   if [[ "$qec_tip" != "$qec_remote" ]]; then
-    printf '%s\n' 'Remote feature branch moved during verification. Retry this block.' >&2
+    printf '%s\n' 'Remote main moved during verification. Retry this block.' >&2
     exit 1
   fi
   git -C "$qec_clone" merge-base --is-ancestor "$qec_frozen" "$qec_tip"
@@ -254,6 +254,39 @@ shot order and can stop independently. The default summary logging and
 committed count metadata keep task-level history out of ordinary output.
 Use the public dataset reader to discover stores, variants and complete
 prefixes. [Dataset usage](../dataset_adaptive/USAGE.md)
+
+## Submit with a YAML path set in the PBS script
+
+From the prepared checkout root, make a local copy of the
+[submission script](../../../scripts/submit_cluster_simulation.sh).
+The `cluster/` directory is Git-ignored.
+
+```bash
+mkdir -p cluster logs
+cp -n scripts/submit_cluster_simulation.sh cluster/cluster_run_simulation.sh
+```
+
+Set `CONFIG_FILE` in the local script to the YAML path, either absolute or
+relative to the checkout root. The example selects the eight-CPU surface
+pilot. When switching YAML files, align the PBS CPU request with `execution.cpus`
+and use distinct stdout and stderr paths for concurrent submissions. Set
+`CONDA_BASE` in the script if `conda` is unavailable on the compute node's `PATH`.
+The local script calls the launcher under `scripts/cluster/`, whose tracked
+contents are checked against the installed wheel's deployment receipt.
+
+```bash
+qsub cluster/cluster_run_simulation.sh
+```
+
+For a bounded dataset pilot, use a YAML generated in the pilot preparation
+step above and add these exports to the local script before its final
+`exec`. The CPU override matches the template's eight-CPU PBS request.
+
+```bash
+export CONFIG_FILE='build/pbs-dataset-pilot/color.yaml'
+export QEC_CPUS=8 QEC_DISTANCE=3 QEC_P=0.003 QEC_MAX_SHOTS=256
+export QEC_MAX_ERRORS=none QEC_TARGET_RELATIVE_CI_HALF_WIDTH=none
+```
 
 ## Summarize and recount committed rows
 

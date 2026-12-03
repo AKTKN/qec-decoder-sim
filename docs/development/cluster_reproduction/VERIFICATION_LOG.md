@@ -252,3 +252,25 @@ No PBS submission or publication-budget run was performed.
 
 Remote readback matched R06 `bba3215e4c0eb17b684d3967e0506cf480b34cab`.
 The published workstream is `READY_FOR_CLUSTER_PILOT`.
+
+## Local submission script and YAML selection · 2026-12-04 JST
+
+Checkout `ab548e71034f02f7458d0dd035e20768a6c8b319` with the submission
+script SHA-256 `ce90f50a1dad907391fb0a85828ec0df7866081c43181ce641a291f674423299`.
+`bash -n` passed for the submission script, its ignored copy, the tracked
+launcher, and all 14 Bash blocks in the handoff. In `qec-decoder-sim`,
+`python -m pytest tests/benchmark/test_pbs_deployment.py
+tests/benchmark/test_pbs_runtime.py tests/benchmark/test_cluster_packaging.py
+-q -rs --tb=short` passed all 35 tests with zero skips. The fake `qsub` check
+passed only the script path and verified that the configured YAML reached
+the benchmark and that both scripts forwarded the job PID with `exec`.
+
+A local `bash` invocation of the editable copy used a temporary Color pilot
+YAML with a space in its absolute path and a two-CPU budget. The first probe
+passed installed-wheel verification and stopped because the simulated PBS
+environment lacked a nodefile. With a single-host `PBS_NODEFILE`, the same
+path passed verification and committed all 256 rows with native Chromobius
+and a spawned worker. The subprocess started outside the checkout with
+`PYTHONPATH` unset and used the recorded wheel in `qec-decoder-sim`. The
+handoff's frozen executable-input comparison reported no differences.
+These checks use simulated scheduler inputs. Compute-node evidence is pending.
