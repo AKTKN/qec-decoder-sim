@@ -87,6 +87,9 @@ The [Relay-on-color client](examples/relay_color/external_client.py) builds a
 `CircuitSpec` and a `DecoderSpec` separately through the public Python API.
 The [extension documentation](docs/development/code_family_extension/README.md)
 covers the version 2 YAML, provider noise recipes and pinned native dependencies.
+The [superdense color report](reports/superdense_memory_z_smoke/README.md)
+and the [Gong BB report](reports/bb_memory_z_smoke/README.md) include the
+fixed-run figures, counts, provenance and reproducible commands.
 
 ## Development
 

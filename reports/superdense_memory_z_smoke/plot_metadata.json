@@ -1,0 +1,328 @@
+{
+  "analysis": {
+    "confidence_level": 0.95,
+    "id": "141d50ff16ddd1b8a908a08deafa03799f3e6fd8047d17a2ed57c0501b5204a2",
+    "interval": "clopper_pearson",
+    "metric": "logical_bit_parity_per_round"
+  },
+  "analysis_source_sha256": "43014dcc955a0bc520088fbce8634c79e3e9c043735fdc11b8d908f2ee395272",
+  "axis_scales": {
+    "x": "log",
+    "y": "log"
+  },
+  "formats": {
+    "pdf": {
+      "name": "logical_error_per_round.pdf",
+      "sha256": "52f48008e7537e67e743ae77d396e15a7e04a0dae2abf85041d20be7207968c0"
+    },
+    "png": {
+      "name": "logical_error_per_round.png",
+      "sha256": "9f20a4df28e2054b55acd6783f78a5328b5774dd34f974c9a69230cf18415867"
+    }
+  },
+  "formatter": {
+    "aspect_ratio": 0.47,
+    "documentclass": "\\documentclass[twocolumn,10pt]{revtex4-2}",
+    "wide": true
+  },
+  "matplotlib": "3.11.2",
+  "panel_order": [
+    "xyz",
+    "z_only"
+  ],
+  "plotted_points": [
+    {
+      "distance": 3,
+      "mode": "xyz",
+      "p": 0.0008,
+      "per_round_ci_high": 0.0015876855789849988,
+      "per_round_ci_low": 0.000786474166201801,
+      "per_round_rate": 0.0011359119711287342,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "z_only",
+      "p": 0.0008,
+      "per_round_ci_high": 0.0035620436510216346,
+      "per_round_ci_low": 0.0023054407963020458,
+      "per_round_rate": 0.002883261096959214,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "xyz",
+      "p": 0.001,
+      "per_round_ci_high": 0.0024338215239432777,
+      "per_round_ci_low": 0.0014149573112779944,
+      "per_round_rate": 0.0018736792439828826,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "z_only",
+      "p": 0.001,
+      "per_round_ci_high": 0.004786823437549053,
+      "per_round_ci_low": 0.0033111356374766997,
+      "per_round_rate": 0.003998558363538058,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "xyz",
+      "p": 0.002,
+      "per_round_ci_high": 0.008499686018208762,
+      "per_round_ci_low": 0.0064888221206113785,
+      "per_round_rate": 0.007443597722765151,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "z_only",
+      "p": 0.002,
+      "per_round_ci_high": 0.012763150517581456,
+      "per_round_ci_low": 0.01026065257899187,
+      "per_round_rate": 0.01146068761303625,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "xyz",
+      "p": 0.003,
+      "per_round_ci_high": 0.01855408056057177,
+      "per_round_ci_low": 0.015489104179352495,
+      "per_round_rate": 0.016969406124693977,
+      "upper_limit": false
+    },
+    {
+      "distance": 3,
+      "mode": "z_only",
+      "p": 0.003,
+      "per_round_ci_high": 0.023112122731062126,
+      "per_round_ci_low": 0.019654741321773632,
+      "per_round_rate": 0.021330362049223513,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "xyz",
+      "p": 0.0008,
+      "per_round_ci_high": 0.0011165848699297204,
+      "per_round_ci_low": 0.0005901492803679814,
+      "per_round_rate": 0.0008227029092649429,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "z_only",
+      "p": 0.0008,
+      "per_round_ci_high": 0.0009766726826082827,
+      "per_round_ci_low": 0.0004887651222931641,
+      "per_round_rate": 0.0007019682725526006,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "xyz",
+      "p": 0.001,
+      "per_round_ci_high": 0.0018024211957499466,
+      "per_round_ci_low": 0.0011148004368898184,
+      "per_round_rate": 0.0014281350094343729,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "z_only",
+      "p": 0.001,
+      "per_round_ci_high": 0.001870184731626265,
+      "per_round_ci_low": 0.0011684340528395995,
+      "per_round_rate": 0.0014888402182221699,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "xyz",
+      "p": 0.002,
+      "per_round_ci_high": 0.007429393653878218,
+      "per_round_ci_low": 0.0059428899623716926,
+      "per_round_rate": 0.006654803550839694,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "z_only",
+      "p": 0.002,
+      "per_round_ci_high": 0.007139343419694088,
+      "per_round_ci_low": 0.005684780046828177,
+      "per_round_rate": 0.0063807929762153045,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "xyz",
+      "p": 0.003,
+      "per_round_ci_high": 0.01516301134884112,
+      "per_round_ci_low": 0.012954141811699751,
+      "per_round_rate": 0.014025045361953623,
+      "upper_limit": false
+    },
+    {
+      "distance": 5,
+      "mode": "z_only",
+      "p": 0.003,
+      "per_round_ci_high": 0.014765971133332912,
+      "per_round_ci_low": 0.012590159728880928,
+      "per_round_rate": 0.013644660245329922,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "xyz",
+      "p": 0.0008,
+      "per_round_ci_high": 0.0003895484371211246,
+      "per_round_ci_low": 0.00014163669934436898,
+      "per_round_rate": 0.00024321176704977706,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "z_only",
+      "p": 0.0008,
+      "per_round_ci_high": 0.00035401062323265746,
+      "per_round_ci_low": 0.00012005415968939558,
+      "per_round_rate": 0.00021456173725056525,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "xyz",
+      "p": 0.001,
+      "per_round_ci_high": 0.000494197637241828,
+      "per_round_ci_low": 0.00020862440322244713,
+      "per_round_rate": 0.00032922103431551976,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "z_only",
+      "p": 0.001,
+      "per_round_ci_high": 0.0004421937683850101,
+      "per_round_ci_low": 0.00017476409411753323,
+      "per_round_rate": 0.00028620529793659167,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "xyz",
+      "p": 0.002,
+      "per_round_ci_high": 0.003724087900676582,
+      "per_round_ci_low": 0.0028466449445518375,
+      "per_round_rate": 0.0032632004173746326,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "z_only",
+      "p": 0.002,
+      "per_round_ci_high": 0.003597072839936841,
+      "per_round_ci_low": 0.0027360403658753855,
+      "per_round_rate": 0.003144420667690382,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "xyz",
+      "p": 0.003,
+      "per_round_ci_high": 0.011249751192862005,
+      "per_round_ci_low": 0.00962801043933291,
+      "per_round_rate": 0.010414339287849756,
+      "upper_limit": false
+    },
+    {
+      "distance": 7,
+      "mode": "z_only",
+      "p": 0.003,
+      "per_round_ci_high": 0.010928836969290841,
+      "per_round_ci_low": 0.009333914480813953,
+      "per_round_rate": 0.010106952392852512,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "xyz",
+      "p": 0.0008,
+      "per_round_ci_high": 9.746201425867838e-05,
+      "per_round_ci_low": 6.874987639107682e-06,
+      "per_round_rate": 3.334222558170273e-05,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "z_only",
+      "p": 0.0008,
+      "per_round_ci_high": 8.030491144809892e-05,
+      "per_round_ci_low": 2.691374129499817e-06,
+      "per_round_rate": 2.222617383476398e-05,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "xyz",
+      "p": 0.001,
+      "per_round_ci_high": 0.00028922416538095446,
+      "per_round_ci_low": 0.00010172787398749519,
+      "per_round_rate": 0.00017803112788900865,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "z_only",
+      "p": 0.001,
+      "per_round_ci_high": 0.0002753632629537662,
+      "per_round_ci_low": 9.337794891593678e-05,
+      "per_round_rate": 0.00016688930955356763,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "xyz",
+      "p": 0.002,
+      "per_round_ci_high": 0.002009129334417628,
+      "per_round_ci_low": 0.00144936120797002,
+      "per_round_rate": 0.0017121542443817898,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "z_only",
+      "p": 0.002,
+      "per_round_ci_high": 0.0019596840473611503,
+      "per_round_ci_low": 0.0014074587299798065,
+      "per_round_rate": 0.0016664900330866277,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "xyz",
+      "p": 0.003,
+      "per_round_ci_high": 0.008705785586503608,
+      "per_round_ci_low": 0.007444053196742994,
+      "per_round_rate": 0.008055651499213135,
+      "upper_limit": false
+    },
+    {
+      "distance": 9,
+      "mode": "z_only",
+      "p": 0.003,
+      "per_round_ci_high": 0.00873221741250644,
+      "per_round_ci_low": 0.007468264261889833,
+      "per_round_rate": 0.008080962486925771,
+      "upper_limit": false
+    }
+  ],
+  "png_dpi": 200,
+  "rsmf": "0.2.1",
+  "scipy": "1.18.1",
+  "summary_sha256": "19fbe474bd23ad4ede3045db4566894b467862f967485f9550177d3e29847f36",
+  "zero_failure_marker": "Disconnected downward limit at the transformed upper endpoint."
+}

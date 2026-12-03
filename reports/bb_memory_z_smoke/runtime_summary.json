@@ -1,0 +1,255 @@
+{
+  "durable_decoder_rows": 160000,
+  "durable_filesystem": "ext4",
+  "durable_generation": 6,
+  "durable_parquet_bytes": 1969425,
+  "durable_parquet_files": 1,
+  "durable_row_groups": 6,
+  "event_counts": {
+    "calibration": 72,
+    "commit": 5,
+    "completed": 22071,
+    "point_end": 8,
+    "point_start": 8,
+    "run_checkpointed": 1,
+    "run_start": 1,
+    "submitted": 22071
+  },
+  "last_run_elapsed_seconds": 3009.821230456,
+  "points": [
+    {
+      "completed_tasks": 156,
+      "distance": 6,
+      "elapsed_seconds": 26.171564606000175,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 735212,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 146079714
+    },
+    {
+      "completed_tasks": 204,
+      "distance": 6,
+      "elapsed_seconds": 33.36069803599821,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 589136,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 146128530
+    },
+    {
+      "completed_tasks": 333,
+      "distance": 6,
+      "elapsed_seconds": 52.52805948600144,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 395552,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 146093106
+    },
+    {
+      "completed_tasks": 499,
+      "distance": 6,
+      "elapsed_seconds": 79.15262313900166,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 317408,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 146109738
+    },
+    {
+      "completed_tasks": 2595,
+      "distance": 12,
+      "elapsed_seconds": 357.20646448200205,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 187316,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 169377822
+    },
+    {
+      "completed_tasks": 3088,
+      "distance": 12,
+      "elapsed_seconds": 418.9398518829985,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 181544,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 218968064,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 169474590
+    },
+    {
+      "completed_tasks": 5895,
+      "distance": 12,
+      "elapsed_seconds": 731.726029849,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 160232,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 232022016,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 169403742
+    },
+    {
+      "completed_tasks": 9301,
+      "distance": 12,
+      "elapsed_seconds": 1310.732977664,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "relay_bp:xyz": [
+          1,
+          4,
+          16
+        ],
+        "relay_bp:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 7,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 154904,
+      "peak_in_flight_tasks": 14,
+      "peak_worker_rss_bytes": 263208960,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 169437870
+    }
+  ],
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "2994dc60e99aa05ecac23e739698233c8752040fd0b515358fef1a6e777d5049",
+  "runtime_inputs_sha256": {
+    "progress.json": "2804553494e456f44502880f0f8d2153c3aab87da65df95109b3fd3144dc4c22",
+    "runtime_events.jsonl": "a6797a5c95f582c52c0ba42afd64244c929db36ad5adba6dd3ec119e8a5f2f0a",
+    "runtime_plan.json": "39e1b79a7801fb2f5becc618c4290ad907edb0a0e4dd95796bd9f55ba501eedd"
+  },
+  "schema_version": 1,
+  "writer_buffer_budget_bytes": 67108864,
+  "writer_peak_buffered_bytes": 40033316
+}

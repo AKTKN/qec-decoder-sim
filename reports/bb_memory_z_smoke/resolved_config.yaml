@@ -1,0 +1,212 @@
+analysis:
+  confidence_level: 0.95
+  id: 834532d7b31aeebc7cd424aa64dedc8f52cf0b85d47901a2781e02179e12a3c5
+  interval: clopper_pearson
+  metric: logical_block_survival_per_round
+cases:
+- adapter: relay_bp
+  decoder: relay_bp
+  id: relay_bp:xyz
+  metadata:
+  - relay_bp.iterations
+  - relay_bp.converged
+  mode: xyz
+  parameters:
+    alpha: null
+    alpha_iteration_scaling_factor: 1.0
+    data_scale_value: null
+    explicit_gammas: null
+    gamma0: 0.1
+    gamma_dist_interval:
+    - -0.24
+    - 0.66
+    implementation: RelayDecoderF64
+    logging: false
+    max_data_value: null
+    min_log_prior_ratio: null
+    num_sets: 300
+    pre_iter: 80
+    seed: 0
+    set_max_iter: 60
+    stop_nconv: 1
+    stopping_criterion: nconv
+- adapter: relay_bp
+  decoder: relay_bp
+  id: relay_bp:z_only
+  metadata:
+  - relay_bp.iterations
+  - relay_bp.converged
+  mode: z_only
+  parameters:
+    alpha: null
+    alpha_iteration_scaling_factor: 1.0
+    data_scale_value: null
+    explicit_gammas: null
+    gamma0: 0.1
+    gamma_dist_interval:
+    - -0.24
+    - 0.66
+    implementation: RelayDecoderF64
+    logging: false
+    max_data_value: null
+    min_log_prior_ratio: null
+    num_sets: 300
+    pre_iter: 80
+    seed: 0
+    set_max_iter: 60
+    stop_nconv: 1
+    stopping_criterion: nconv
+execution:
+  cpus: 8
+  memory_limit: null
+  tuning:
+    decoder_microbatch_shots: null
+    max_in_flight_tasks: null
+    task_shots: null
+generator: builtin.gong_bb_memory
+name: bb_memory_z_smoke
+points:
+- construction: bb72
+  distance: 6
+  k: 12
+  n: 72
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.0008
+  parameters:
+    code: bb72
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.0008
+    rounds: 6
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 6
+- construction: bb72
+  distance: 6
+  k: 12
+  n: 72
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.001
+  parameters:
+    code: bb72
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.001
+    rounds: 6
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 6
+- construction: bb72
+  distance: 6
+  k: 12
+  n: 72
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.002
+  parameters:
+    code: bb72
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.002
+    rounds: 6
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 6
+- construction: bb72
+  distance: 6
+  k: 12
+  n: 72
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.003
+  parameters:
+    code: bb72
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.003
+    rounds: 6
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 6
+- construction: bb144
+  distance: 12
+  k: 12
+  n: 144
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.0008
+  parameters:
+    code: bb144
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.0008
+    rounds: 12
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 12
+- construction: bb144
+  distance: 12
+  k: 12
+  n: 144
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.001
+  parameters:
+    code: bb144
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.001
+    rounds: 12
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 12
+- construction: bb144
+  distance: 12
+  k: 12
+  n: 144
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.002
+  parameters:
+    code: bb144
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.002
+    rounds: 12
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 12
+- construction: bb144
+  distance: 12
+  k: 12
+  n: 144
+  noise_profile: gong.ibm_circuit_noise.v1
+  p: 0.003
+  parameters:
+    code: bb144
+    hzh: false
+    memory_basis: Z
+    noise_profile: gong.ibm_circuit_noise.v1
+    p: 0.003
+    rounds: 12
+  provider: builtin.gong_bb_memory
+  provider_version: 1
+  rounds: 12
+sampling:
+  backend: dem
+  block_size: 256
+  root_seed: 20261203
+  seed_scheme_version: 1
+  shots_per_point: 10000
+schema_version: 2
+storage:
+  checkpoint_interval: null
+  compaction: null
+  format: parquet
+  save_detectors: false
+  tuning:
+    row_group_bytes: null
+    segment_bytes: null
+    writer_buffer_bytes: null

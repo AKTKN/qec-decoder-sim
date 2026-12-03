@@ -1,0 +1,17 @@
+{
+  "aggregate_cases": 32,
+  "decoder_rows": 320000,
+  "observables_per_shot": 1,
+  "per_observable_rows": 0,
+  "physical_points": 16,
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "d127875907315e15d3b420c636ba32da7c427fd6a8729060b75dd7f66afe07a3",
+  "shots_per_case": 10000,
+  "truth_verification": "Every committed observable matched exact fixed-block full DEM replay",
+  "unique_physical_shots": 160000,
+  "valid_shot_id_range": [
+    0,
+    9999
+  ],
+  "zero_failure_cases": 0
+}

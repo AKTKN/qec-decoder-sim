@@ -1,0 +1,3511 @@
+{
+  "cases": [
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "37cf7bc437791c7c89d4226e48850b7d4996c1d22eca590c52982c0f93bf646c",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "19cf76a133a3aa65830b65978b1f00da4ca8aa182b9a5a9b3d5040f228f34218",
+      "view_model_hash": "668fe07f5a65e1ef89bff8321cd113eed9ca8904ec230c0153b71006470650d1",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b6d4984bb5d4072288a7236ae66ef3ad87b3d0d0df9d7b4e283261a737f2d35f",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "19cf76a133a3aa65830b65978b1f00da4ca8aa182b9a5a9b3d5040f228f34218",
+      "view_model_hash": "6f92b2f0431c5c8c04f6991dafde634d8a31a23364995e7c9f6b29f2b882c4a0",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "8fd4b98ac68da2bc4f89722e42149af233d05648c2963984f58b68da27fe112e",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "2cb11c4bc50fc4a7cccdd6e4f24e6f9443e7205d013a593c65b75f8fe2c47de8",
+      "view_model_hash": "a2bb2a8c9aeed693743ad16f8fb10f19537421cc2b8d6f84d5d2ee9929896ac1",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "f23703346727b302c19c4d3ad9a7fa6c501c8cf6568d71e273fc199f143ed584",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "2cb11c4bc50fc4a7cccdd6e4f24e6f9443e7205d013a593c65b75f8fe2c47de8",
+      "view_model_hash": "c3e63df0e35934a05f5349c7bf13c9b33f6af929c775f23d34decf8b7dc7f9c1",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "39801a2be64d66ecba457330f186c92da24799d111c50c5c50d0652f65d434ea",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "5284dc46687bfc5ce0d4d22fd820b7c1d1ad7b29bb6e3a8ca6357ccde83452f5",
+      "view_model_hash": "e4dcf3df10b51370444981ba6e18fd590d69ab7f48c4389e5979bfd0807c97d0",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "cc759fa759112a5ed891aaf78750efae8cd385ff9e6885ebc9cc00b2533ce744",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "5284dc46687bfc5ce0d4d22fd820b7c1d1ad7b29bb6e3a8ca6357ccde83452f5",
+      "view_model_hash": "d2c85c5bfe334dd764fc4371aa3fcc1a91302ecabd59e846370765c606e2c4dc",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "9283560b5dd66a6691db3440376b9d326e6e65edac692edac38dca69c804b97f",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "6ba75e2dab4c6304a0cee410ff175f545905a9f4a261e1ca8d0fea0e79bf4510",
+      "view_model_hash": "49859334266f28a433a7165587dcb992ca752968f4bcb8c81bd817c2df0c9c93",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b6d1a38cbd281c9455a98263b48f51303b2ffdf01c47b1724a55ca57518a7f4a",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "6ba75e2dab4c6304a0cee410ff175f545905a9f4a261e1ca8d0fea0e79bf4510",
+      "view_model_hash": "a110814c14a6794ee094343928d7be6166385b7f6af0f3059c311ba9092abb12",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "d66660623c17b9c5085a63cef58e9d54b42fae90642622fea6c02ab08faeff0f",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "773cac1ede4b7f25ec830d788d77d3dffc881a885b7c44702c2b1b412a2c058f",
+      "view_model_hash": "1fd6440453eae4bca4ab47eea5e6a366e1c537ae65d620be000ddf94d10399a3",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "8829df25319346dc4138f36e1a8ca079bfa1643e91d6ef450d59a6e5d07dd95c",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "773cac1ede4b7f25ec830d788d77d3dffc881a885b7c44702c2b1b412a2c058f",
+      "view_model_hash": "7d06ca50b2d3a7afa3b919645929b9e3328d6a6a320ef2dac5dc5c5e60b3141b",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "24c82332c7c5f74f4331975163d4b58b3ce23fa395de7f4c77e58ec484b37ba5",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "79b2c7a25fb643812011cc0e58e7564201ec1fac13beaedf5f9ed703dd46fb3d",
+      "view_model_hash": "88efdc0a1c1715d1c79519fbea08f970fd1f34727f5e649b723749cda901a8c0",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "558475ebfdb4d69e1284d230a430cd7fec80c44a67cf8ab90dbd35785720eb4e",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "79b2c7a25fb643812011cc0e58e7564201ec1fac13beaedf5f9ed703dd46fb3d",
+      "view_model_hash": "72b5be1933d09192eaa8a59043796e3e6e2c6e8e35f1571eae857091a5b58e80",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "af6ab20090f3260cd06be3b51132407c6742f50d64b8ddfab2f98134303dfdb3",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "96b22a4cbb8f6b8f6b6997a11a95331ddb3b8c7430bddfcbd79006558a67b029",
+      "view_model_hash": "a6cf69126a5e1a97efd6fbaa61319e9a666faca13dc3f9517eaab14e27016c14",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "0cf7158648fe4d49170cd7303a898a55a4512acf4627fdcfb35b271b97014f5a",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "96b22a4cbb8f6b8f6b6997a11a95331ddb3b8c7430bddfcbd79006558a67b029",
+      "view_model_hash": "240ecd7041d012c197aed8242c064feb2f8f30a690daa97cbd3a48ce8925b9a0",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b7cff867de0d37cb42a9c69734a3a825f33760ab480b2689a0a48a5279149909",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "b4177530b9821e49c7954fed86a5ca0ab807e8d0979d421d9dcb3b02494f84d2",
+      "view_model_hash": "1b4d65fb6c23fbbbc7e3dd959ca3295a3261e32a75135123e8648f7f4e7c2f6c",
+      "weight_artifact": "relay_bp.xyz.weight.json"
+    },
+    {
+      "adapter": "relay_bp",
+      "decoder": "relay_bp",
+      "decoder_case_id": "relay_bp:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "37bd751bfad95b8a81d43219cf63503c41b350ed5349f316e6e6dc112488f4ab",
+          "probability_source": "raw_dem",
+          "variable_domain": "dem_mechanism"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [
+            {
+              "description": "Total iterations across the initial BP stage and executed relay stages.",
+              "dtype": "uint32",
+              "name": "relay_bp.iterations",
+              "trailing_shape": [],
+              "unit": null
+            },
+            {
+              "description": "Native success: the returned correction reproduces the input syndrome.",
+              "dtype": "bool",
+              "name": "relay_bp.converged",
+              "trailing_shape": [],
+              "unit": null
+            }
+          ],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "b4177530b9821e49c7954fed86a5ca0ab807e8d0979d421d9dcb3b02494f84d2",
+      "view_model_hash": "45aa06f1d2d8ea03540a40bf88444bc732729efb88f557b3d47de6bfc198437d",
+      "weight_artifact": "relay_bp.z_only.weight.json"
+    }
+  ],
+  "environment": {
+    "implementation": "cpython",
+    "machine": "x86_64",
+    "native_builds": {
+      "relay-bp": {
+        "binary_sha256": "4e78897aca4562bd7909aace85af4e572e2d55c787dac5f204336a263448e8b5"
+      }
+    },
+    "packages": {
+      "PyYAML": "6.0.3",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2",
+      "pyarrow": "26.0.1",
+      "relay-bp": "0.3.0",
+      "rsmf": "0.2.1",
+      "scipy": "1.18.1",
+      "stim": "1.16.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "python": "3.12.16",
+    "relay_source": "5eb5b8fc61b2169066962ef90e4a6826024b5565",
+    "system": "Linux"
+  },
+  "execution": {
+    "cpus": 8,
+    "memory_limit": null,
+    "tuning": {
+      "decoder_microbatch_shots": null,
+      "max_in_flight_tasks": null,
+      "task_shots": null
+    }
+  },
+  "points": [
+    {
+      "artifacts": {
+        "circuit.stim": "e43b71ee637a7a62d3a987670fa22da324e5cced634db722a71c593baaa85b01",
+        "circuit_metadata.json": "2221b62ffdc4c0015485e729ab32e9bbd50ce90eec3056752f8718bb631c7a90",
+        "relay_bp.xyz.weight.json": "37cf7bc437791c7c89d4226e48850b7d4996c1d22eca590c52982c0f93bf646c",
+        "relay_bp.z_only.weight.json": "b6d4984bb5d4072288a7236ae66ef3ad87b3d0d0df9d7b4e283261a737f2d35f",
+        "sampling.raw.dem": "d245f93d86956635c1414be75791d9dab6926dd0b949ac427012d4b858248fbe",
+        "xyz.detector_map.json": "bc62ced930103c3fc98c572f45c377806f962220bbbf6f360e1320c839647300",
+        "z_circuit.stim": "504d44ee9712888f291f066084a5be87782e81ad6251ead389579237d883e38c",
+        "z_only.detector_map.json": "14394d60fe12b41a109ede53eed794ca8ff2886de4b8d56a7b1cb7f28b27e4d8",
+        "z_only.raw.dem": "415845425d243514626d07f8e9acb253726bf2d0d31dced27cb15bf6fd19fe5e"
+      },
+      "construction": "bb72",
+      "distance": 6,
+      "k": 12,
+      "n": 72,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            0,
+            4,
+            7,
+            8,
+            11,
+            18,
+            19,
+            25,
+            36,
+            37,
+            38,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            9,
+            10,
+            24,
+            25,
+            36,
+            39,
+            42,
+            45
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            0,
+            5,
+            8,
+            11,
+            12,
+            13,
+            14,
+            17,
+            19,
+            25,
+            31,
+            36,
+            38,
+            42,
+            43,
+            48
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            25,
+            30,
+            36,
+            38,
+            39,
+            42,
+            49
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            0,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            30,
+            36,
+            37,
+            38,
+            39,
+            43,
+            50
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            30,
+            38,
+            39,
+            42,
+            43,
+            51
+          ]
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "code": "bb72",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.002,
+        "rounds": 6
+      },
+      "point_id": "26d931f151fbdaec9d5b57d7c7542d0b0f5433c2fc67ed80aeaa075d4623da2a",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 6,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 6,
+      "sample_set_id": "19cf76a133a3aa65830b65978b1f00da4ca8aa182b9a5a9b3d5040f228f34218",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "bf4905b07d41df5ab701248fbfc18a13177673cd6a42979d8ac221749d4d1211",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "41d89924ed3470e948564b1464c4c3123c0c7e4828ca7717a03ffb0ba9b75a79",
+        "circuit_metadata.json": "886daa8e1d202f09104ae3b833c467ee556028b739d1228891d4a5ebcbd56e78",
+        "relay_bp.xyz.weight.json": "8fd4b98ac68da2bc4f89722e42149af233d05648c2963984f58b68da27fe112e",
+        "relay_bp.z_only.weight.json": "f23703346727b302c19c4d3ad9a7fa6c501c8cf6568d71e273fc199f143ed584",
+        "sampling.raw.dem": "9421c87404c3e6b4a6dd9886bc815638057d6b89c3307fb1d7f68f1235577953",
+        "xyz.detector_map.json": "91bd8fed41bb02843437fdf7cd63bf6b67803f5085e546439447483b9265fca8",
+        "z_circuit.stim": "f94f3b1f3f7761519e138cbacf9879e4ca24aef9825ab77d020db0cfb4d1ea6c",
+        "z_only.detector_map.json": "e96f8ddbd6d4b56a287b285cf885a6025e7a6c6815b4543103de6d0fc04be7b3",
+        "z_only.raw.dem": "0e4e3c6f38d1e2898e127210b1f4560e3b4561373a00f719f9acf4e8cd9582e7"
+      },
+      "construction": "bb144",
+      "distance": 12,
+      "k": 12,
+      "n": 144,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28,
+            44,
+            45,
+            46,
+            47,
+            60,
+            64
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29,
+            42,
+            45,
+            46,
+            47,
+            61,
+            65
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32,
+            48,
+            49,
+            52,
+            53,
+            66,
+            68
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33,
+            48,
+            49,
+            50,
+            53,
+            67,
+            69
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34,
+            50,
+            51,
+            52,
+            53,
+            66,
+            70
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35,
+            48,
+            51,
+            52,
+            53,
+            67,
+            71
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            6,
+            7,
+            8,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            25,
+            27,
+            29,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            72,
+            73,
+            74,
+            78,
+            79,
+            80
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            6,
+            9,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            72,
+            75,
+            78,
+            81
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            6,
+            8,
+            13,
+            14,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            78,
+            79,
+            84
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            6,
+            8,
+            9,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            75,
+            78,
+            85
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            30,
+            32,
+            34,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            73,
+            74,
+            75,
+            79,
+            86
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            74,
+            75,
+            78,
+            79,
+            87
+          ]
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "code": "bb144",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.002,
+        "rounds": 12
+      },
+      "point_id": "16a0908cb8f0c2cd181f241ff1f8d2a5178e1462b10432105b531564ba15d826",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 12,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 12,
+      "sample_set_id": "2cb11c4bc50fc4a7cccdd6e4f24e6f9443e7205d013a593c65b75f8fe2c47de8",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "e6067d31f8795698d19531a65e7ffca630b050e6b4564d3efc33ad1d90c74d70",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "a23732eb17c4f2b1f597dd54a81c09ad13289f6bcbde25ffd82bc389f7643936",
+        "circuit_metadata.json": "3efe6b836bf399ae8d47caa5cd2030e677902f88db4493bc745d3356bb532c92",
+        "relay_bp.xyz.weight.json": "39801a2be64d66ecba457330f186c92da24799d111c50c5c50d0652f65d434ea",
+        "relay_bp.z_only.weight.json": "cc759fa759112a5ed891aaf78750efae8cd385ff9e6885ebc9cc00b2533ce744",
+        "sampling.raw.dem": "563eebf9232e47c2939f332a9e2191f26926c5e014b5abffdf0e19e425d7a4e8",
+        "xyz.detector_map.json": "bc62ced930103c3fc98c572f45c377806f962220bbbf6f360e1320c839647300",
+        "z_circuit.stim": "fd9aad782173efdceb97d95ab4b0161470f6d6eca47d6c8cc1bd869fe138369e",
+        "z_only.detector_map.json": "14394d60fe12b41a109ede53eed794ca8ff2886de4b8d56a7b1cb7f28b27e4d8",
+        "z_only.raw.dem": "9e1374779e2abf1755722655b7b2147c5dc4d3a90599fbc57089977b07527843"
+      },
+      "construction": "bb72",
+      "distance": 6,
+      "k": 12,
+      "n": 72,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            0,
+            4,
+            7,
+            8,
+            11,
+            18,
+            19,
+            25,
+            36,
+            37,
+            38,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            9,
+            10,
+            24,
+            25,
+            36,
+            39,
+            42,
+            45
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            0,
+            5,
+            8,
+            11,
+            12,
+            13,
+            14,
+            17,
+            19,
+            25,
+            31,
+            36,
+            38,
+            42,
+            43,
+            48
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            25,
+            30,
+            36,
+            38,
+            39,
+            42,
+            49
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            0,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            30,
+            36,
+            37,
+            38,
+            39,
+            43,
+            50
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            30,
+            38,
+            39,
+            42,
+            43,
+            51
+          ]
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "code": "bb72",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.003,
+        "rounds": 6
+      },
+      "point_id": "1667c6f7d516ba43bf166e54edfeffe02e0b90e7bb0bb026e44892e03b792735",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 6,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 6,
+      "sample_set_id": "5284dc46687bfc5ce0d4d22fd820b7c1d1ad7b29bb6e3a8ca6357ccde83452f5",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "527615e8d38d2799bd503269f95505210b47e52134b13400e99c1f16fd27e417",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "72e06bad5c7a38a608b39e1aa7cab9454eae1444246bc872e65efbc150d1b85d",
+        "circuit_metadata.json": "2163b3a1c1438f3b7fbe22318da6e22239377f78d7bb39217bc4480d1848ea6a",
+        "relay_bp.xyz.weight.json": "9283560b5dd66a6691db3440376b9d326e6e65edac692edac38dca69c804b97f",
+        "relay_bp.z_only.weight.json": "b6d1a38cbd281c9455a98263b48f51303b2ffdf01c47b1724a55ca57518a7f4a",
+        "sampling.raw.dem": "5e74e173702ea15495be06d3383cb99493662a2b790592b0a8a4e6e5adb49d36",
+        "xyz.detector_map.json": "91bd8fed41bb02843437fdf7cd63bf6b67803f5085e546439447483b9265fca8",
+        "z_circuit.stim": "fbecc87c2f717fc698ac4ef74b6490ab3778138e1e082b98edb5668cfb2ac79c",
+        "z_only.detector_map.json": "e96f8ddbd6d4b56a287b285cf885a6025e7a6c6815b4543103de6d0fc04be7b3",
+        "z_only.raw.dem": "6fd620e6d493de342c4562a8013fe060804979703cc9cee302066b1060b677ee"
+      },
+      "construction": "bb144",
+      "distance": 12,
+      "k": 12,
+      "n": 144,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28,
+            44,
+            45,
+            46,
+            47,
+            60,
+            64
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29,
+            42,
+            45,
+            46,
+            47,
+            61,
+            65
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32,
+            48,
+            49,
+            52,
+            53,
+            66,
+            68
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33,
+            48,
+            49,
+            50,
+            53,
+            67,
+            69
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34,
+            50,
+            51,
+            52,
+            53,
+            66,
+            70
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35,
+            48,
+            51,
+            52,
+            53,
+            67,
+            71
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            6,
+            7,
+            8,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            25,
+            27,
+            29,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            72,
+            73,
+            74,
+            78,
+            79,
+            80
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            6,
+            9,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            72,
+            75,
+            78,
+            81
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            6,
+            8,
+            13,
+            14,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            78,
+            79,
+            84
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            6,
+            8,
+            9,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            75,
+            78,
+            85
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            30,
+            32,
+            34,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            73,
+            74,
+            75,
+            79,
+            86
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            74,
+            75,
+            78,
+            79,
+            87
+          ]
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "code": "bb144",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.003,
+        "rounds": 12
+      },
+      "point_id": "35c61fbd0d12557e0868a12e7ff581a7d0354bd04574d30fc6c0745d3f96684f",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 12,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 12,
+      "sample_set_id": "6ba75e2dab4c6304a0cee410ff175f545905a9f4a261e1ca8d0fea0e79bf4510",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "b62cde9cc2fbbc5b992e3622611a8a5f14b49e38d6f507f9234e259e9e4f9c04",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "725cfb21d5d3dc1fbb66784aa46adb27b6550c4cccee2b85294a0702dcac6f99",
+        "circuit_metadata.json": "37e9c3331a42c7d6ec2980a7f2ff8496a2e1020368bf0af8eab8281627896234",
+        "relay_bp.xyz.weight.json": "d66660623c17b9c5085a63cef58e9d54b42fae90642622fea6c02ab08faeff0f",
+        "relay_bp.z_only.weight.json": "8829df25319346dc4138f36e1a8ca079bfa1643e91d6ef450d59a6e5d07dd95c",
+        "sampling.raw.dem": "17b3f9d6afd44e7177543dd48541975797bb4d84092ea6c701f5b09608667c11",
+        "xyz.detector_map.json": "91bd8fed41bb02843437fdf7cd63bf6b67803f5085e546439447483b9265fca8",
+        "z_circuit.stim": "7381fc130c5d5093453fb6948ba4724d0537e04d9b3c784423552c484e14dac5",
+        "z_only.detector_map.json": "e96f8ddbd6d4b56a287b285cf885a6025e7a6c6815b4543103de6d0fc04be7b3",
+        "z_only.raw.dem": "d0e0f75551bdd2ffbb7bc65f22abc51ffdd28c21cb67ea8df225b1b761da9179"
+      },
+      "construction": "bb144",
+      "distance": 12,
+      "k": 12,
+      "n": 144,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28,
+            44,
+            45,
+            46,
+            47,
+            60,
+            64
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29,
+            42,
+            45,
+            46,
+            47,
+            61,
+            65
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32,
+            48,
+            49,
+            52,
+            53,
+            66,
+            68
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33,
+            48,
+            49,
+            50,
+            53,
+            67,
+            69
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34,
+            50,
+            51,
+            52,
+            53,
+            66,
+            70
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35,
+            48,
+            51,
+            52,
+            53,
+            67,
+            71
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            6,
+            7,
+            8,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            25,
+            27,
+            29,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            72,
+            73,
+            74,
+            78,
+            79,
+            80
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            6,
+            9,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            72,
+            75,
+            78,
+            81
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            6,
+            8,
+            13,
+            14,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            78,
+            79,
+            84
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            6,
+            8,
+            9,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            75,
+            78,
+            85
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            30,
+            32,
+            34,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            73,
+            74,
+            75,
+            79,
+            86
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            74,
+            75,
+            78,
+            79,
+            87
+          ]
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "code": "bb144",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.0008,
+        "rounds": 12
+      },
+      "point_id": "225629588bd7cd7538bb2ad8d218b33168b51db7900159bd25a9b3d8321bbb43",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 12,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 12,
+      "sample_set_id": "773cac1ede4b7f25ec830d788d77d3dffc881a885b7c44702c2b1b412a2c058f",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "fd2b3f1ed99dd51b7b974ff63b696a251e2db14b76509137979fc38026f710df",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "e5e45d679263122d81fee0956a6e85749b83a8e416ef7d280b77a98527c2fb8e",
+        "circuit_metadata.json": "67e30be150f5b4af861a5c800470c099aaf56bdb4dd90d53a0627b41e0a69400",
+        "relay_bp.xyz.weight.json": "24c82332c7c5f74f4331975163d4b58b3ce23fa395de7f4c77e58ec484b37ba5",
+        "relay_bp.z_only.weight.json": "558475ebfdb4d69e1284d230a430cd7fec80c44a67cf8ab90dbd35785720eb4e",
+        "sampling.raw.dem": "0f44a61a847f91255a437ae622920cd2fbe61012a3a82062a5d488cc6da0b546",
+        "xyz.detector_map.json": "91bd8fed41bb02843437fdf7cd63bf6b67803f5085e546439447483b9265fca8",
+        "z_circuit.stim": "39037341550c16f2dbf89cc087e7e642576677259b185b52b43bcfa6bf31ff3e",
+        "z_only.detector_map.json": "e96f8ddbd6d4b56a287b285cf885a6025e7a6c6815b4543103de6d0fc04be7b3",
+        "z_only.raw.dem": "615a05408ce8566bfdbe629840aa14f6a9bce95c04e5965a56a4ba98fcc86750"
+      },
+      "construction": "bb144",
+      "distance": 12,
+      "k": 12,
+      "n": 144,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28,
+            44,
+            45,
+            46,
+            47,
+            60,
+            64
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29,
+            42,
+            45,
+            46,
+            47,
+            61,
+            65
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32,
+            48,
+            49,
+            52,
+            53,
+            66,
+            68
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33,
+            48,
+            49,
+            50,
+            53,
+            67,
+            69
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34,
+            50,
+            51,
+            52,
+            53,
+            66,
+            70
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35,
+            48,
+            51,
+            52,
+            53,
+            67,
+            71
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            6,
+            7,
+            8,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            25,
+            27,
+            29,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            72,
+            73,
+            74,
+            78,
+            79,
+            80
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            6,
+            9,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            72,
+            75,
+            78,
+            81
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            6,
+            8,
+            13,
+            14,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            78,
+            79,
+            84
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            6,
+            8,
+            9,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            74,
+            75,
+            78,
+            85
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            30,
+            32,
+            34,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            72,
+            73,
+            74,
+            75,
+            79,
+            86
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            19,
+            21,
+            23,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            74,
+            75,
+            78,
+            79,
+            87
+          ]
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "code": "bb144",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.001,
+        "rounds": 12
+      },
+      "point_id": "b6f51312358a31f26edf5ecf585e9f21f73a551c11368f93e5a90e69dbbed8cf",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 12,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 12,
+      "sample_set_id": "79b2c7a25fb643812011cc0e58e7564201ec1fac13beaedf5f9ed703dd46fb3d",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "82a137cc1ff27f362bb14645ab9dc49a009e699266bad4301a27014db91ec681",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "79addbf08444647f8ea7e48594ed627553db47bb20f1e74354be2a0936761b11",
+        "circuit_metadata.json": "a32c96afdfc01805550af125a7ae74ce24a26da77c0cdafcf92bebce657023bd",
+        "relay_bp.xyz.weight.json": "af6ab20090f3260cd06be3b51132407c6742f50d64b8ddfab2f98134303dfdb3",
+        "relay_bp.z_only.weight.json": "0cf7158648fe4d49170cd7303a898a55a4512acf4627fdcfb35b271b97014f5a",
+        "sampling.raw.dem": "f913999e68b3607a3105f29bd53aeaf9e1fe96ec9003c7687b2730ff4a2632fe",
+        "xyz.detector_map.json": "bc62ced930103c3fc98c572f45c377806f962220bbbf6f360e1320c839647300",
+        "z_circuit.stim": "bfede2b1232484da7d91fb02485bdd56f5f75251722386b7acba1bdcec633717",
+        "z_only.detector_map.json": "14394d60fe12b41a109ede53eed794ca8ff2886de4b8d56a7b1cb7f28b27e4d8",
+        "z_only.raw.dem": "0f8ab5c4fbda3a39c8fe775f7a0eca66aa8e6dee91435f333c3f58b2b56aa795"
+      },
+      "construction": "bb72",
+      "distance": 6,
+      "k": 12,
+      "n": 72,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            0,
+            4,
+            7,
+            8,
+            11,
+            18,
+            19,
+            25,
+            36,
+            37,
+            38,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            9,
+            10,
+            24,
+            25,
+            36,
+            39,
+            42,
+            45
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            0,
+            5,
+            8,
+            11,
+            12,
+            13,
+            14,
+            17,
+            19,
+            25,
+            31,
+            36,
+            38,
+            42,
+            43,
+            48
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            25,
+            30,
+            36,
+            38,
+            39,
+            42,
+            49
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            0,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            30,
+            36,
+            37,
+            38,
+            39,
+            43,
+            50
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            30,
+            38,
+            39,
+            42,
+            43,
+            51
+          ]
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "code": "bb72",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.001,
+        "rounds": 6
+      },
+      "point_id": "772a722e0d23f564f2c170a6bf7cc9dcd6b49c2ab4d95ebac81de978393d38cd",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 6,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 6,
+      "sample_set_id": "96b22a4cbb8f6b8f6b6997a11a95331ddb3b8c7430bddfcbd79006558a67b029",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "a556b8baa4c2b03ac9a375fa75e2b9651ad98c923230198ed97a43204d0d0c0c",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "circuit.stim": "042fb14d491778a4314fd606582ec3936dc674a98fe364fb49adc7207f6d0e49",
+        "circuit_metadata.json": "8903318dc78875775e49fb7e15dbd986803bb48301c014be8c204e053f4a5f8f",
+        "relay_bp.xyz.weight.json": "b7cff867de0d37cb42a9c69734a3a825f33760ab480b2689a0a48a5279149909",
+        "relay_bp.z_only.weight.json": "37bd751bfad95b8a81d43219cf63503c41b350ed5349f316e6e6dc112488f4ab",
+        "sampling.raw.dem": "997a72afd2586fad082ceb8b8bdcef0daff4bd2b9999172137f4ee927be80c23",
+        "xyz.detector_map.json": "bc62ced930103c3fc98c572f45c377806f962220bbbf6f360e1320c839647300",
+        "z_circuit.stim": "18b838b7158c75a84b058aae98d7e7c7b034eab6cde2d648f3e2a27e0aadbc66",
+        "z_only.detector_map.json": "14394d60fe12b41a109ede53eed794ca8ff2886de4b8d56a7b1cb7f28b27e4d8",
+        "z_only.raw.dem": "d8999ece32a0510685ab102e033443526cfdd9a28a027fe910cc26acef9a66ce"
+      },
+      "construction": "bb72",
+      "distance": 6,
+      "k": 12,
+      "n": 72,
+      "noise_profile": "gong.ibm_circuit_noise.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "L0",
+          "observable_id": 0,
+          "support": [
+            8,
+            9,
+            10,
+            11,
+            24,
+            28
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L1",
+          "observable_id": 1,
+          "support": [
+            6,
+            9,
+            10,
+            11,
+            25,
+            29
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L2",
+          "observable_id": 2,
+          "support": [
+            12,
+            13,
+            16,
+            17,
+            30,
+            32
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L3",
+          "observable_id": 3,
+          "support": [
+            12,
+            13,
+            14,
+            17,
+            31,
+            33
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L4",
+          "observable_id": 4,
+          "support": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            34
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L5",
+          "observable_id": 5,
+          "support": [
+            12,
+            15,
+            16,
+            17,
+            31,
+            35
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L6",
+          "observable_id": 6,
+          "support": [
+            0,
+            4,
+            7,
+            8,
+            11,
+            18,
+            19,
+            25,
+            36,
+            37,
+            38,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L7",
+          "observable_id": 7,
+          "support": [
+            9,
+            10,
+            24,
+            25,
+            36,
+            39,
+            42,
+            45
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L8",
+          "observable_id": 8,
+          "support": [
+            0,
+            5,
+            8,
+            11,
+            12,
+            13,
+            14,
+            17,
+            19,
+            25,
+            31,
+            36,
+            38,
+            42,
+            43,
+            48
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L9",
+          "observable_id": 9,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            25,
+            30,
+            36,
+            38,
+            39,
+            42,
+            49
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L10",
+          "observable_id": 10,
+          "support": [
+            0,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            30,
+            36,
+            37,
+            38,
+            39,
+            43,
+            50
+          ]
+        },
+        {
+          "basis": "Z",
+          "logical_id": "L11",
+          "observable_id": 11,
+          "support": [
+            0,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            24,
+            30,
+            38,
+            39,
+            42,
+            43,
+            51
+          ]
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "code": "bb72",
+        "hzh": false,
+        "memory_basis": "Z",
+        "noise_profile": "gong.ibm_circuit_noise.v1",
+        "p": 0.0008,
+        "rounds": 6
+      },
+      "point_id": "4cca29f86ae6326b550b6dd1202aebc8a7ed6a6498435981b62a22f8a3516c2f",
+      "provider": "builtin.gong_bb_memory",
+      "provider_provenance": {
+        "license_notice": "qec_decoder_sim.benchmark.providers/GONG_LICENSE.txt",
+        "local_modules_sha256": {
+          "qec_decoder_sim.benchmark.providers.gong_bb": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+          "qec_decoder_sim.circuits._bbcode_circuit_builder": "19be93894b50c6b73b9ca358f9229ac2baac04fabdb636c58924e913f6db8555",
+          "qec_decoder_sim.codes.code_factory": "b09b53960d8ffbf2b7af9ccbbf73d49c9ccc0dab717fdde4f036846c6debdb61",
+          "qec_decoder_sim.codes.gf2": "64c9907a3e09ce532d115ed5e1a7e902e84561d54c9b816991e24fdeb184e321"
+        },
+        "recipe": {
+          "boundary": "first_encoding_extraction_included_then_ideal_data_readout",
+          "hzh": false,
+          "l": 6,
+          "m": 6,
+          "memory_basis": "Z",
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "ordered_a_blocks": [
+            "x^3",
+            "y",
+            "y^2"
+          ],
+          "ordered_b_blocks": [
+            "y^3",
+            "x",
+            "x^2"
+          ],
+          "view_policy": "annotation_projection_preserve_repeats.v1"
+        },
+        "repository": "gongaa/SlidingWindowDecoder",
+        "source_commit": "05d6b1f478f2b044effdc7477278647dfb99db07",
+        "source_license": "MIT",
+        "source_sha256": {
+          "src/build_circuit.py": "ba0e867dd6d59035fc41fc2e35b5158a69001c3616e4b62d8f86c4a5abacdb74",
+          "src/codes_q.py": "7b201d6fb3d7337105406bf436f340bbf321b86d40d8341627121fa1fbf82166"
+        }
+      },
+      "provider_version": 1,
+      "rounds": 6,
+      "sample_set_id": "b4177530b9821e49c7954fed86a5ca0ab807e8d0979d421d9dcb3b02494f84d2",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "43b5ef6fa0ce6ed7ea49bbc5ebe193548e0248454c8153b36270ccb479b7cb9b",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    }
+  ],
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "2994dc60e99aa05ecac23e739698233c8752040fd0b515358fef1a6e777d5049",
+  "run_manifest_sha256": "a7470d80b73b1df7b24ebef18f1b219ae1b04eb45d155700d97cb41bf6a42a17",
+  "science_id": "9aa4d02cd7213d4b2a2812e1b924fcb8f9e06796dc9b8fbf6436e3b3529de6f2",
+  "source_hashes": {
+    "__init__.py": "f69d3d5fd51c60b827134c64b7a8703c74cb92f4e33f19623b7636e820c15e15",
+    "__main__.py": "36149b72595d29ecadb0481fe744b24b81c37aa4f3d79c6e0f83af1ad2cb5903",
+    "adapters/__init__.py": "c54eb630ac3e3233f0f4700694476cdd96680b3703f0ee92be6e553c4323758f",
+    "adapters/chromobius.py": "b4e4c6cc9208c979750ac4dbeab07566b4f4718134cd8cdd4bb69cad893a2773",
+    "adapters/pymatching.py": "c1c2b4b3648e91233b28d298a189d8c613d6289681959b91f94b22fc28336dd6",
+    "adapters/relay.py": "51d2d268f4a911d738ee6bab76925c98e2ee498e89fd40b8ceb1b2504faa8694",
+    "api.py": "493ae3fbce773f2399df9216de34a41e91a4ce42d849f6ec99ae04184037fa0b",
+    "config.py": "66d9da306de587382c6ba3ea4a337c549a44ca0701f0f790880ea0fbbeb85041",
+    "dem.py": "964f1054d476913b69f999ce2dff15fe1621438ab9f546b81dcf4393600e3561",
+    "models.py": "a3ba82d966a9980e0ea54adafcdb381d08dbe9e3c6ef85c548c43c5f6e4e8d05",
+    "prepare.py": "0711e0f75c76e4b5382f311077af17f893f14c00bc33a46f1481db93ded806cc",
+    "providers/__init__.py": "faab5a151ef162a5190de325c9706bbd09a9b310c6342224ec0355ac58628ac7",
+    "providers/_color_vendor/__init__.py": "65d8f267fbc8546b40b59083335dbd134a847d3a83f6b3d16dd474cbba01fa62",
+    "providers/_color_vendor/_superdense_planar_color_code_circuits.py": "0b2eb17f5012863ce3657d6a8c83236585d04c18c98b75bea0210912e00d5068",
+    "providers/_color_vendor/gen/__init__.py": "00ec75fef4cdddc628ba14b037c0602763285d798b3b4ab0d91f3574387e94fc",
+    "providers/_color_vendor/gen/_core/__init__.py": "14d74a35ec3f2465761335a345583a3aa4546d9ef054131dc1d0d834e35e3848",
+    "providers/_color_vendor/gen/_core/_builder.py": "fb88dbf9ba85ba8cf82fc0c26695d1e818c73c3d57cbb53e90b6e1e65f671cdb",
+    "providers/_color_vendor/gen/_core/_keyed_pauli_string.py": "402ffae84f24f060bf02e834ff34cbcf1be662c0f1a4b93486b9b3cbec874d11",
+    "providers/_color_vendor/gen/_core/_measurement_tracker.py": "9f09c7d9aa0f123dbb768ccb545eea92ec9db79c1836a7dc88344d32b153cd93",
+    "providers/_color_vendor/gen/_core/_noise.py": "436595b1d90e8447e24ca0361c091f084beada1e053943c8be4d0c077595c996",
+    "providers/_color_vendor/gen/_core/_patch.py": "182b3dd86b93ce81211d34d6f0681d39ba1e8cee9ab071710f54cd012644e2da",
+    "providers/_color_vendor/gen/_core/_pauli_string.py": "3399afa94dd3d5523f2740d38c2af154322c22659fa7cab7396eaf38dc0738db",
+    "providers/_color_vendor/gen/_core/_stabilizer_code.py": "82908b263ab2565171051f3b15b56d0481121c195239f315859a66253684b8db",
+    "providers/_color_vendor/gen/_core/_tile.py": "417e91e835919511c58cebc56b96ddfcbf4d43769225ade25d1f980bcbedc89a",
+    "providers/_color_vendor/gen/_core/_util.py": "a2a9ef8d869da660989c2f036e4fbb9697a93e6c279e0dcdda63d4f4d537281f",
+    "providers/_color_vendor/gen/_flows/__init__.py": "7c574092b870422c82c310788c039d5e3e4cef6b36e029d04873dd522d3b3b6b",
+    "providers/_color_vendor/gen/_flows/_chunk.py": "bf35d9fa6e1e6393ea0f1378304d840013180b40a15579e89b8d26966ebd4643",
+    "providers/_color_vendor/gen/_flows/_chunk_interface.py": "930ea9349ee26a2de819846128128e752c4ba312348b2ec5c9abeeedcf9ab306",
+    "providers/_color_vendor/gen/_flows/_chunk_loop.py": "87d3c53d6ab1801120b55adeb865e4696617ff548eefb8e5b246e8407f1e90f5",
+    "providers/_color_vendor/gen/_flows/_chunk_reflow.py": "a6da1477386a3370a6835c9323b66f15f87e053e10b975c96c7dcde3726203b2",
+    "providers/_color_vendor/gen/_flows/_circuit_util.py": "804f49ab02b6a9dad98d4ba90154331094240c07fdc0fea418cd9d18e7a55550",
+    "providers/_color_vendor/gen/_flows/_flow.py": "09b842ec9da274ba12c1b0e0ac0c5976a653d2daef0c5ba57b311be1e149e6c5",
+    "providers/_color_vendor/gen/_flows/_flow_util.py": "abf63b40f1ec02b912253c29a306109d5b3ce91178aef1e0c0001edbdbdf7fcc",
+    "providers/_color_vendor/gen/_flows/_test_util.py": "c4e15e0bee499634b9620c879fe13e355f75b812fa99be2f475cc4e53cb28ec5",
+    "providers/_color_vendor/gen/_util.py": "14361a32c4e253bc55914dff8855077210364ce81179227a6ffdd9edde2ed91e",
+    "providers/_color_vendor/gen/_viz_circuit_html.py": "2f5ccdaa12ddb0c3f7158afb0f05b5d1253344938c1875c75d197b89a2de49d4",
+    "providers/_color_vendor/gen/_viz_patch_svg.py": "83eccf749f9b84d821a933c5db500f6c57975192229bb7f2ee1f71a1a41258ed",
+    "providers/gong_bb.py": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+    "providers/stim_surface.py": "d7a7552528ba0b2b5df67dd685e04a8edcfdc4882c589af5854967172589fe46",
+    "providers/superdense_color.py": "283711db8a48677b5ebf1fe9f7824dd5ea5830552217f464a7330dc009325e12",
+    "runtime/__init__.py": "3e054e8350d80218dd37d8bc43d3b75f20649f8392ef041c7fe3e58a1434812f",
+    "runtime/resources.py": "b9668a084068fb42613314a0cdc5a636dd2cb5cfcd0d76a027a5a6b242780408",
+    "runtime/tuning.py": "80d707bdc937b446e28c76b1d3cefedaa4640245b231b5ba05b3408968e2b4fe",
+    "runtime/workers.py": "dff1ef22c95a0597ca7ba1cbda4836ff3c1a3399f664927b28646aa8fff2ccb6",
+    "sampling.py": "b62101a84beeb8f7cec485c5dc51cd3170408585a61dbfac682b7f02a9dc0066",
+    "serial.py": "31c9c3a9d4af64dd71a2ed063fe3ee775760784e27dd33f5b0e723f3cf52b633",
+    "statistics.py": "2801f457c46e54291bb38c3e06f8058a556175b212a6d1217142eed39eac8b7c",
+    "storage/__init__.py": "21f0368f5cdc5f374da1d7747bbc394dcd0f6aeb7d100f32516304d02e7603e7",
+    "storage/codec.py": "eee24e0e135a0787dd88b11fb06487ab27c77fe5517b716e0dbbb2931da3be0b",
+    "storage/coordinator.py": "4d13d03cc2c56d7c0260566d8faff9da2c600f7fd279c151cb8bb62f28043844"
+  }
+}

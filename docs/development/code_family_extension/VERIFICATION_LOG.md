@@ -245,3 +245,85 @@ and 48 cases, checked both views, the valid shot budget, rounds, code
 sizes and all Relay defaults, and compared the analysis calculations to
 independent Beta quantiles and formulas across the two metrics. The
 source and native versions used at this gate are frozen for E07.
+
+E06 publication readback matched `7f179948b7623b6504a0e1cba055e908b026f43c`.
+
+## E07 fixed-budget runs · 2026-12-03 JST
+
+`bash examples/superdense_memory_z/run.sh examples/superdense_memory_z/baseline_10k.yaml
+--revision 7f179948b7623b6504a0e1cba055e908b026f43c` exited 0. Its
+unchanged source digest in `E07-superdense_memory_z-run.json` is
+`eb88906b24d400d8b27c5fadcccc04e353e850a145a6bb5cbf27ebcd46381d92`.
+`python examples/superdense_memory_z/analyze.py --run-dir
+results/superdense_memory_z_smoke --output-dir
+reports/superdense_memory_z_smoke` exited 0 with 16 points, 160,000
+unique physical shots, 320,000 committed rows and 32 cases. Every truth
+bit agreed with fixed-block full-DEM replay. The counts-only redraw from
+`reports/superdense_memory_z_smoke/summary.csv` ran with exit 0 and its
+PNG matched byte-for-byte. The report and redraw evidence are adjacent
+`E07-superdense_memory_z-report.json` and
+`E07-superdense_memory_z-redraw.json` in `build/verification/`.
+
+The independent color gate `bash build/extension/E07-audit/run.sh
+7f179948b7623b6504a0e1cba055e908b026f43c color` exited 0. It checked
+the exact valid shot IDs, 144 model/circuit artifacts, 2 Parquet segment
+hashes, 64 native prediction/prior comparisons, 1,318 selected-edge
+witnesses, the recomputed numerators and intervals, and all 32 plotted
+coordinates. An independent 200 dpi rasterization was pixel-identical.
+Both reviewers inspected the rendered color figure. Its 32 cases all
+had nonzero failures. The pilots exercised zero-failure markers.
+The independent local evidence SHA-256 is
+`d587d0e39f90325c18657a011376e12ab4d6f59df1bae54728214a26986c43f1`.
+
+`bash examples/bb_memory_z/run.sh examples/bb_memory_z/baseline_10k.yaml
+--revision 7f179948b7623b6504a0e1cba055e908b026f43c` exited 0. Its
+unchanged source digest in `E07-bb_memory_z-run.json` is
+`2d7e488992a5b3cae6ee512ac033dd7ee9eb846fc604aadf140696ea33ad37c8`.
+`python examples/bb_memory_z/analyze.py --run-dir results/bb_memory_z_smoke
+--output-dir reports/bb_memory_z_smoke` exited 0. It verified 8 points,
+80,000 unique physical shots, 160,000 committed rows, 16 block cases and
+192 observable endpoint rows. All 12 truth bits per shot agreed with
+fixed-block full-DEM replay. Eight cases had zero block failures. The
+run retained one nonconverged shot in the BB144 Z-only p=.003 case.
+The public report generation record is `E07-bb_memory_z-report.json`.
+
+The logged run commands took 26.48 seconds for color and 3,025.11 seconds
+for BB. The final BB144 p=.003 point took 1,310.7 coordinator seconds.
+Peak writer buffers were 66,868,576 and 40,033,316 bytes with a
+67,108,864-byte budget. Peak worker RSS was 188,080,128 bytes for color
+and 263,208,960 bytes for BB. The 241 color tasks and 22,071 BB tasks
+coalesced into 2 and 1 durable Parquet files, respectively. The local
+raw data and artifact hashes are listed in each report's run inventory.
+
+The BB counts-only redraw from `reports/bb_memory_z_smoke/summary.csv`
+exited 0 and matched the report PNG byte for byte. The exact command is
+recorded in `build/verification/E07-bb_memory_z-redraw.json`. The BB
+figure displayed eight downward limit markers. Root inspected the
+rendered page and confirmed the legibility of both views, legend and axes.
+
+The independent BB gate `bash build/extension/E07-audit/run.sh
+7f179948b7623b6504a0e1cba055e908b026f43c bb` exited 0. It verified all
+80,000 truth replays, 160,000 committed rows, 72 retained model/circuit
+artifacts, one final Parquet segment, 16 block and 192 observable
+endpoints with intervals, and 33 direct native prediction/prior checks.
+It independently reproduced the lone nonconvergence at BB144 Z-only
+p=.003, shot 520, with 18,080 iterations and a 12-bit prediction mismatch.
+The independently rendered BB PNG matched pixel for pixel and a second
+reader inspected all eight zero-limit markers. Evidence SHA-256 is
+`fc71674995579479aabfd86d3b8e1e9a97519b36e2028aef3bd0b72ed81a49a0`.
+
+The first independent BB audit reached the telemetry check and failed
+its assumption that the last logged checkpoint generation equalled the
+final durable generation. Auto-compaction had advanced the durable
+generation from 5 to 6 while preserving complete coverage. The auditor
+was corrected and rerun. The frozen source and run files kept their
+original digests. The first attempt's log is retained at
+`build/extension/E07-audit/bb-audit-first-attempt.log`.
+
+The combined independent gate `bash build/extension/E07-audit/run.sh
+7f179948b7623b6504a0e1cba055e908b026f43c both` exited 0. It verified
+240,000 unique physical shots, 480,000 committed decoder rows, 48 cases,
+97 direct native comparisons and both plotted figures. The independent
+combined evidence SHA-256 is
+`5dbce8e8f97f97e47fb236ec689f11bc98e2a9917b78a01e3a18d83fcceb67b6`.
+The staged artifact hashes matched the audited PDFs, PNGs and counts.

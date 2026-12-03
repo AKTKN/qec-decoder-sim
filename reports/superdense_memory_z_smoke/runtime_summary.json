@@ -1,0 +1,495 @@
+{
+  "durable_decoder_rows": 320000,
+  "durable_filesystem": "ext4",
+  "durable_generation": 2,
+  "durable_parquet_bytes": 2348138,
+  "durable_parquet_files": 2,
+  "durable_row_groups": 10,
+  "event_counts": {
+    "calibration": 160,
+    "commit": 2,
+    "completed": 241,
+    "point_end": 16,
+    "point_start": 16,
+    "run_checkpointed": 1,
+    "run_start": 1,
+    "submitted": 241
+  },
+  "last_run_elapsed_seconds": 21.076492427997437,
+  "points": [
+    {
+      "completed_tasks": 15,
+      "distance": 3,
+      "elapsed_seconds": 0.6253275470007793,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 1,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 134790486
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 3,
+      "elapsed_seconds": 0.5884738460008521,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 1,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 134791212
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 3,
+      "elapsed_seconds": 0.6038160940006492,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 1,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 134790234
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 3,
+      "elapsed_seconds": 0.6731903539985069,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 1,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 134790588
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 5,
+      "elapsed_seconds": 1.2544600340006582,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 136708950
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 5,
+      "elapsed_seconds": 1.189179470999079,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 136713768
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 5,
+      "elapsed_seconds": 1.1645236170006683,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 136707654
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 5,
+      "elapsed_seconds": 1.2221662550000474,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 136710618
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 7,
+      "elapsed_seconds": 1.2166140910012473,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 140860470
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 7,
+      "elapsed_seconds": 1.2213327509998635,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 140871450
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 7,
+      "elapsed_seconds": 1.5638805759990646,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 140857734
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 7,
+      "elapsed_seconds": 1.7622058109991485,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 4,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 140864910
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 9,
+      "elapsed_seconds": 1.8153894110000692,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.0008,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 148328490
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 9,
+      "elapsed_seconds": 1.7096381269984704,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 3,
+      "p": 0.001,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 148348116
+    },
+    {
+      "completed_tasks": 15,
+      "distance": 9,
+      "elapsed_seconds": 2.0436022040012176,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 4,
+      "p": 0.002,
+      "peak_in_flight_result_reservation_bytes": 1264640,
+      "peak_in_flight_tasks": 10,
+      "peak_worker_rss_bytes": 145772544,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 148323774
+    },
+    {
+      "completed_tasks": 16,
+      "distance": 9,
+      "elapsed_seconds": 2.366090929001075,
+      "max_result_reservation_bytes": 67108864,
+      "microbatch_shots": {
+        "chromobius:xyz": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ],
+        "chromobius:z_only": [
+          1,
+          4,
+          16,
+          32,
+          64
+        ]
+      },
+      "observed_worker_processes": 5,
+      "p": 0.003,
+      "peak_in_flight_result_reservation_bytes": 1272832,
+      "peak_in_flight_tasks": 11,
+      "peak_worker_rss_bytes": 188080128,
+      "planned_workers": 7,
+      "worker_model_estimate_bytes": 148336980
+    }
+  ],
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "d127875907315e15d3b420c636ba32da7c427fd6a8729060b75dd7f66afe07a3",
+  "runtime_inputs_sha256": {
+    "progress.json": "ad82aa19f6c83fcec784d8312538f92f068277575061958aad756ae17a355dbb",
+    "runtime_events.jsonl": "ee1eb0d210f0b4f8f8abc9b7dd5b101924a9e8225b2b323652a815cce92f0542",
+    "runtime_plan.json": "d2a92e3dcb2c16f2fb3a81b769e8ba88c3db880e3c0768eaa9ff3e10d10cf9a6"
+  },
+  "schema_version": 1,
+  "writer_buffer_budget_bytes": 67108864,
+  "writer_peak_buffered_bytes": 66868576
+}

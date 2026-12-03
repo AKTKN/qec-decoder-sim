@@ -1,0 +1,1875 @@
+{
+  "cases": [
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b41a4441c2b0fbd40f1c521bf9040f1fc7a9a1f0a2c0034c019336bbd5909002",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "0ce60e03a15e129fd88055b01743b0ca189734bff6744139781a0f3c3c482926",
+      "view_model_hash": "7b0ea3e43202e137eed0335a15a7cca81d256a5de9e7246c01b78a87f5537e38",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "a728741c0130c0e54d06664c14600357f97b1304c7a133dc681d449d1804c607",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "0ce60e03a15e129fd88055b01743b0ca189734bff6744139781a0f3c3c482926",
+      "view_model_hash": "cc30236fa251a25ee67c5905419c051e40b17dc75d8f872c2e8cb52929f40cf8",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "468df91e8b17442e0bf4d28afb5fc6f37d48af371ff42beb7ee1c966794dcfd9",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "349785a32398af8d5dbe565658a919e6328a3bed7b288c966c4f8acc35eacda9",
+      "view_model_hash": "45e382e344bc8661b683108809622273514f0fc2052e2b93b3a3578e99d8ea87",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "d457a140d286401695f09fdd957c7df87e16ea21e4bc8f107f012dea0ded2b0b",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "349785a32398af8d5dbe565658a919e6328a3bed7b288c966c4f8acc35eacda9",
+      "view_model_hash": "24ba4c2c707995562a88e2699bb05b77b43cd143f526974703bc61371629926e",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "1ee13659af1b282187a3aa0c1770ef3dfa946bda00a4e0b651ea71f5aeba84fc",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "3a4f3baf27a4d683c88af7610fa7c6ddb9020291c265da9fd85157fabc1759ee",
+      "view_model_hash": "4e4e7d9dbc90a626f8c49bc9dc2276f14fd701447bb2acc9bacbffaa8e593c12",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "6ed8c55892c5694646aeaec7afe8b3a9cf7f04c11d046daba3823f8fa03c3142",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "3a4f3baf27a4d683c88af7610fa7c6ddb9020291c265da9fd85157fabc1759ee",
+      "view_model_hash": "28a3d6a70ad0241711185ebff0aac733427ccf38ecbb61813a5c451c0a6eeb3c",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "67db84f3e2eb402ef52cfd984650c8c5f57f37a5cd64ed72e1358d3a5e478c92",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "6af3e13e60ab33506cda504746ba97b1758c744ecc12517f166e368359c3dea5",
+      "view_model_hash": "2fcb3f8d2759d22d8076edbbb7ce61c577b9198e673a53251f5d602c3c88e3e9",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "000fd53b76216c6a1b8114c96c23fd52fed0b182e4581e3fbba76385ac6b0d9f",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "6af3e13e60ab33506cda504746ba97b1758c744ecc12517f166e368359c3dea5",
+      "view_model_hash": "4def5a2fbd780b8b10f50a07fe3239dee57af3084ebde97019800358484a70be",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "2887c6f8b410fa9873f3200f339bbfb7daa79a066d4f63c2ef6df7f9681546b0",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "8e9b35d146b24069c624060b11716b9f778165f6b509f2594ee348ddec498fff",
+      "view_model_hash": "24cf3384e302f11c287d66afb812f927afa999ecaff5d74e79005789413ebcc0",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "5195fdee9d5fc02b2b1fc1f669342e21a1ef31469d50b9b791e13d805d04ca43",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "8e9b35d146b24069c624060b11716b9f778165f6b509f2594ee348ddec498fff",
+      "view_model_hash": "ae39d21497d1ffcaef05157a239ab112239d8497df822655725613a76d770bb4",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "fa7c339de1dea66c349a021ed3465a0959962b4bd55a6035be27b21a23b06f77",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "97fcb6dc3fb3e38392f3dffbdbf398035dc331306041d96cfd868d8059fdb14f",
+      "view_model_hash": "4f0889de78d480c2a1a05fec78422af0f6c36bf64624dfcda4311fdea7fbacad",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "ee4cabfc07b7e169335220481fbad6b6fbeed32dffa5a756cf1ec91c98f7c847",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "97fcb6dc3fb3e38392f3dffbdbf398035dc331306041d96cfd868d8059fdb14f",
+      "view_model_hash": "119c195c4e0dd088d5ab606922ee22780a74f2d0e2ad7b9191703b86c7d154a7",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "e665a3a86eb5d5d9029067a94182526472cc79f6e7ba19552313cd64ce7a4966",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "ae3b3d348ce4c7fef65026e8d2602b778cdc76f44c9e2736cedb11330aae5c0b",
+      "view_model_hash": "2515edb32bb36f61b515c62e973e92677022f14b63ef8ec1578575b1a008defa",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "48d4f954d50a2f498613096b0260432075862df088bda5ce46a591fd060cd1dc",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "ae3b3d348ce4c7fef65026e8d2602b778cdc76f44c9e2736cedb11330aae5c0b",
+      "view_model_hash": "1c204caa1f9ba9f20d7b3b46efca927106f81f101a180b2eb3ab2b950239072f",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "550dd94246fc6136f1a8f5bd36f890b7368004e52817f2a443cf036adebf808f",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "ae9140913becbd1f185f5bb068931bce337a0e4cffa4e9ada66302a376d5e895",
+      "view_model_hash": "84a21fe415ee0c086aa52f4cbd55836646208d5250e8150f417a1d49d244026a",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b4c8a5eb4450d49abebde9953f26803a0876f86aed785637899bd05b82703c71",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "ae9140913becbd1f185f5bb068931bce337a0e4cffa4e9ada66302a376d5e895",
+      "view_model_hash": "5bbede45901f4af55774c0db59e4ecf6575ade2b7cf7ceb39adf98b1381dd069",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "87e4f5814aefb2b88fd7a46cc17ab1f2f3ece94a4f003542521a5b2ed2ea8df8",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "af978d5872302e4712e6b66c0b283c88d7393c8ed9840fb8cdf8f14de80e8e96",
+      "view_model_hash": "ca20e4fda9002edcd37323595bcde2e1cd381c12abefa49177d09a50e499408e",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "4f57c3151b481a9590815db45b0edfed793fba6ffcac1963b03e638fbc48e712",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "af978d5872302e4712e6b66c0b283c88d7393c8ed9840fb8cdf8f14de80e8e96",
+      "view_model_hash": "14921dac24dd9b66140abaada483968da92e07464fde06666705f4bc858f57ed",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "fba9a3b3458a001a37e492305162988f4b948992c4e749e4abe1f07c4e183dea",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "c8c5aa35d1d8bc07c3419f166b9b145e17210ed0b9bf6cc48da14bcf8d1b2d7e",
+      "view_model_hash": "47f14df81cb6ddf3feca7027c2da8089d8e03b9f9ddaf35aed4b6be436f9c043",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "6872757708c4025bb03b2da600385cba67f095d2992ed3c5e5ac59ba23987a7d",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "c8c5aa35d1d8bc07c3419f166b9b145e17210ed0b9bf6cc48da14bcf8d1b2d7e",
+      "view_model_hash": "6a3728576c3b8b06d205de9a3c658a56c1768062014e5957e7996607edf2b125",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "8beb89c39cfc16180553b8b49b8e09397c74ff333a7aba0e5e313aaa57df37a5",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "c9da57be938946eea07a88a417dc3d453118e2181eb9cc41582021ca4e1a8403",
+      "view_model_hash": "5592d0a7c24723a4c422be8e7a2414e9645034c93e89897e9cc047fc579df626",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "b20a8566c9b3a805510c4aebcd06783aeefda95739eec4307774805fe84df835",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "c9da57be938946eea07a88a417dc3d453118e2181eb9cc41582021ca4e1a8403",
+      "view_model_hash": "277f6208a538d6caa1aa663b33d4f3a641e40538569ffc7bf50a87be712c1d8a",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "3a94d26a3d836d61802ca8b10844aed6949b6a2212d76006e8c47a46b6997dc2",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "db5590cf2b13b93e03f6fc228766abcb70ef5a3cfaa97e259875ff6715599240",
+      "view_model_hash": "33b3a38d7ca16d3eec9b8163e97e511a0a1e1bb489a3550e85f366882b7b6a0f",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "7760d491cadf9d449eaa00bfa03d71bfaa5da8e03563c6fd318156d43a2e7ec6",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "db5590cf2b13b93e03f6fc228766abcb70ef5a3cfaa97e259875ff6715599240",
+      "view_model_hash": "3342664df2ab319b23f40046d9f464a9972f48a155a88529a9132b992e8f16f8",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "721ff525220edf22c1cde81bd78664ff0293ea125ed397741f49c1850bf52ff1",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "dd84ecbccbb7363c5e8f17785a181d79f218e92cb6ee09d3d2b0fba6554d913b",
+      "view_model_hash": "19816b51b403cf689b3599fd6bd005dd709d4f8c92c1d0611664fb12310a35c6",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "c25b058f277d2e40a977e930aac0331c30e723c5188d0d4d921d316e01643013",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "dd84ecbccbb7363c5e8f17785a181d79f218e92cb6ee09d3d2b0fba6554d913b",
+      "view_model_hash": "83e804b48371bde63e4a0d5c8055d2f6d7aed17f1677a5e3ce92cb639316afd0",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "95dc59956326276b4229b34d01864c1ac01faaed24409663453c7fc10ffcb370",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "e59aeb7bcca56d57f294f10e321f65b3252ba7af0d8b46b396e99855dac9cd34",
+      "view_model_hash": "58363cddc9e0b865b81db375d24f1313c9a6c73793980a71bcc1660a8b49081a",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "7a9e2efcf1a4a554b37d314bb340e78ffdd7aecaff2f4bb991cb8ccc40ddd357",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "e59aeb7bcca56d57f294f10e321f65b3252ba7af0d8b46b396e99855dac9cd34",
+      "view_model_hash": "c5cd9953e39417d769365ce124133f61ce215a6704e85504620989cac8245fa0",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "2ebcee745d16af540799c401d9b6893a217223d13b76842326f3f1b9d626f6cf",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "e8cc0132bbcd33e95c462cfa814fbbb19a4c2ca0c662ceeca3ffc5c0d00a4bde",
+      "view_model_hash": "ab54b87411fd962bad8222cd8fa0ac70b8d3d8cd7ff29343ab493c8c84d1a5fe",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "0542938cdd0c6684546a4fabe9c2f24fdfc10e7aa329989eb6dc946cf385e591",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "e8cc0132bbcd33e95c462cfa814fbbb19a4c2ca0c662ceeca3ffc5c0d00a4bde",
+      "view_model_hash": "71830137e2ca37648c9b5ddc9304f7c8c1f13ce181a4d4d7806dfbe14e8b0d2b",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:xyz",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "de374c11b00561395e1ea931d2e100844f2611709d6cac36d5b6ae81aae5b513",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "xyz",
+      "sample_set_id": "ee2e65898d11848d3eadd8d6fa0ecddd3f0a42a6e6b0284949472ae9046102e6",
+      "view_model_hash": "83cc9502f6eb48c3694e44784ad809ef61037f75d263e13ae643fcc1386b7649",
+      "weight_artifact": "chromobius.xyz.weight.json"
+    },
+    {
+      "adapter": "chromobius",
+      "decoder": "chromobius",
+      "decoder_case_id": "chromobius:z_only",
+      "descriptor": {
+        "batch_invariant": true,
+        "correction_weight": {
+          "formula": "prior_log_odds_sum",
+          "log_base": "e",
+          "model_hash": "c1e7901a2b6abee6a0e0643645862f1d103613d0fd963c9afb3460eae4167f58",
+          "probability_source": "original_merged_mobius_graph",
+          "variable_domain": "chromobius_mobius_graph_edge"
+        },
+        "dem_kind": "raw",
+        "metadata_schema": {
+          "fields": [],
+          "version": 1
+        }
+      },
+      "mode": "z_only",
+      "sample_set_id": "ee2e65898d11848d3eadd8d6fa0ecddd3f0a42a6e6b0284949472ae9046102e6",
+      "view_model_hash": "a88def989470d5c8eb11571733b5ee4277635029ef83b2f050b29d4f366189e2",
+      "weight_artifact": "chromobius.z_only.weight.json"
+    }
+  ],
+  "environment": {
+    "implementation": "cpython",
+    "machine": "x86_64",
+    "native_builds": {
+      "chromobius": {
+        "binary_sha256": "2fec6bc1a2ae3eaf8485e5b20b04603657cc14380725c1ce3c439ab35cdcf353",
+        "embedded_pymatching": "08f4f03fc876bd3e13351b677241fc2e160b8b38",
+        "embedded_stim": "1320ad7eac7de34d2e9c70daa44fbc6d84174450",
+        "fork_source": "1332b24387d3fca0fe9788201594ed6b0ae65345",
+        "original_prior_api_version": 1
+      }
+    },
+    "packages": {
+      "PyYAML": "6.0.3",
+      "chromobius": "1.1.1",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2",
+      "pyarrow": "26.0.1",
+      "rsmf": "0.2.1",
+      "scipy": "1.18.1",
+      "stim": "1.16.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "python": "3.12.16",
+    "relay_source": null,
+    "system": "Linux"
+  },
+  "execution": {
+    "cpus": 8,
+    "memory_limit": null,
+    "tuning": {
+      "decoder_microbatch_shots": null,
+      "max_in_flight_tasks": null,
+      "task_shots": null
+    }
+  },
+  "points": [
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "b41a4441c2b0fbd40f1c521bf9040f1fc7a9a1f0a2c0034c019336bbd5909002",
+        "chromobius.z_only.weight.json": "a728741c0130c0e54d06664c14600357f97b1304c7a133dc681d449d1804c607",
+        "circuit.stim": "be82436107e86ff51f182abf4d9615cb0344260aa449ec28bfb8a7182ff9ceea",
+        "circuit_metadata.json": "4e1013ba4085b57a76e171b39e116dc86f6b63ba9ddae2055e08eff0ddca564b",
+        "sampling.raw.dem": "319f39bdf0775dbd879a7b7fa5cb1c9a7d23df81ca04957dbd8717320f7729df",
+        "xyz.detector_map.json": "295b3e5454cad8005e15ce67bbdf2eb9cd08039ac710766051b69d82f2f3fdef",
+        "z_circuit.stim": "26e568c58015a6ac28906ba45b1e3d09c44c95bdee3d7851040f36cda56e6d6c",
+        "z_only.detector_map.json": "5bb615fcbe67cf258a563fcd68f66f267a732c4af844301fd896432adebe1e19",
+        "z_only.raw.dem": "ef8f4aef0fa05f014073ad6f9171d886780f4b4bcc356fd7b0fd19ea70d99de1"
+      },
+      "construction": "superdense_d5_z",
+      "distance": 5,
+      "k": 1,
+      "n": 19,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 5,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "rounds": 5
+      },
+      "point_id": "adc98aa3c1f15820e633590f33e8897f8fae17ffae6338155b751c7d99114b0c",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 5,
+      "sample_set_id": "0ce60e03a15e129fd88055b01743b0ca189734bff6744139781a0f3c3c482926",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "d941fdec712ec7aef2c77f2fdba529424521bacb376fa9c6bc666269a7697d38",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "468df91e8b17442e0bf4d28afb5fc6f37d48af371ff42beb7ee1c966794dcfd9",
+        "chromobius.z_only.weight.json": "d457a140d286401695f09fdd957c7df87e16ea21e4bc8f107f012dea0ded2b0b",
+        "circuit.stim": "aaaef6e1980e2fdaeeeb961f7717c6a3d19ae793a05cf61982064c3700e3615a",
+        "circuit_metadata.json": "e4c7aab724180da402477bb6844eb1ee48a91bf3276d50caaac87a1dfcd4828c",
+        "sampling.raw.dem": "15396ee608c8d64ec67f7a6eb09d72073670b5678213b3bd8f7307084f170459",
+        "xyz.detector_map.json": "f6ef83da2db4ef2bb0615ed0a097610bac04691a66237babb65fc72b2395cf46",
+        "z_circuit.stim": "73af72eaa00bde1920023c2824d262ae8f2d4d609b4e5ca5e63c6be83893dd4b",
+        "z_only.detector_map.json": "3d69703c31ab14cdeba5b1ae9c2ed18d1f8994af223189f0d9136da592561857",
+        "z_only.raw.dem": "461ef595eb555850a271caffaa2053d4f568cf85d8eb197a96ceb7cd6a57930b"
+      },
+      "construction": "superdense_d9_z",
+      "distance": 9,
+      "k": 1,
+      "n": 61,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 9,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "rounds": 9
+      },
+      "point_id": "9a32ed780298489dc68b97d091d0ba89715eb35f92466292e42cce16a93cf6a5",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 9,
+      "sample_set_id": "349785a32398af8d5dbe565658a919e6328a3bed7b288c966c4f8acc35eacda9",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "f1e581602213c011b89564b7e6aa3a40188d9e9ea57dcd79c79e332879a8df3a",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "1ee13659af1b282187a3aa0c1770ef3dfa946bda00a4e0b651ea71f5aeba84fc",
+        "chromobius.z_only.weight.json": "6ed8c55892c5694646aeaec7afe8b3a9cf7f04c11d046daba3823f8fa03c3142",
+        "circuit.stim": "c91e1ff75c78f47fcaf880d5d117a4b69e46736257390ea70fa88441ce52abd3",
+        "circuit_metadata.json": "43f72991051b75b54ebebb2777aeee1ebf058f92149b971ddb8c3aa9ae41b11c",
+        "sampling.raw.dem": "c6c0666cc9cfd07939404056b171fbd250d87a71f7cf7aa17303471fb8891761",
+        "xyz.detector_map.json": "6179d4c9dac2bd31cf0641f43c04ca82e626303937162322c2935ca42d713427",
+        "z_circuit.stim": "01378e392fa2415bbd0ac36f670f65adf47ba63fb891fed46b251d9703042a86",
+        "z_only.detector_map.json": "2f4bc076830d33de3615fe1302c24b753ceaeb725ad86902bd888512ca2a36c9",
+        "z_only.raw.dem": "d3a80915f81015dc3aab9fd653ebef03e7408507f0377225d528844376460efd"
+      },
+      "construction": "superdense_d3_z",
+      "distance": 3,
+      "k": 1,
+      "n": 7,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 3,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "rounds": 3
+      },
+      "point_id": "ac9c0503efd03fef8e9e13a3c4e66d324bbba31659dae72b1df07bb6062c61b1",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 3,
+      "sample_set_id": "3a4f3baf27a4d683c88af7610fa7c6ddb9020291c265da9fd85157fabc1759ee",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "3f40e3b6a5dcf3e058e46647d318e0a7da35b24cd36b709b705349329bf6e214",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "67db84f3e2eb402ef52cfd984650c8c5f57f37a5cd64ed72e1358d3a5e478c92",
+        "chromobius.z_only.weight.json": "000fd53b76216c6a1b8114c96c23fd52fed0b182e4581e3fbba76385ac6b0d9f",
+        "circuit.stim": "8a2417a51e59f6e9aa7551bd75d6c07ebc9b237f646246eb40def69f05c5ba35",
+        "circuit_metadata.json": "08b882cda170b455167f2d9901bf5296bd24a70288d9127d458e33e9e6f64bca",
+        "sampling.raw.dem": "3d96a5f09aec005237012919b76886565908dfda71797a658a5b085dde995a46",
+        "xyz.detector_map.json": "6179d4c9dac2bd31cf0641f43c04ca82e626303937162322c2935ca42d713427",
+        "z_circuit.stim": "96c1764ae820a6b29536b0f7fdc48110e777256ece23f2cfc0f4c92723793a97",
+        "z_only.detector_map.json": "2f4bc076830d33de3615fe1302c24b753ceaeb725ad86902bd888512ca2a36c9",
+        "z_only.raw.dem": "1dcef56c5150c426ebdceb9ac5ba2eaa9cb763e49e2c030632272d26daa8fbd6"
+      },
+      "construction": "superdense_d3_z",
+      "distance": 3,
+      "k": 1,
+      "n": 7,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 3,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "rounds": 3
+      },
+      "point_id": "2a0aebc45e1217326cdb1078e7b5c6d14482285f5fa03c98bbc5c52aeed7bf38",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 3,
+      "sample_set_id": "6af3e13e60ab33506cda504746ba97b1758c744ecc12517f166e368359c3dea5",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "d109bc190098d9913bd3b77614b3cf898158840f8b749473e7d3af4430c1b0f9",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "2887c6f8b410fa9873f3200f339bbfb7daa79a066d4f63c2ef6df7f9681546b0",
+        "chromobius.z_only.weight.json": "5195fdee9d5fc02b2b1fc1f669342e21a1ef31469d50b9b791e13d805d04ca43",
+        "circuit.stim": "c45a630afee537d471f3604f1addbb016cad301783d7acc61862fe69c6d65969",
+        "circuit_metadata.json": "b27ded96cc25d070d90b1c89e2ffaa61913b2e54fc838e8720ca3ce22b9458c0",
+        "sampling.raw.dem": "4f863da634131f65a9aef4f38e9622df36969496c600adc4d025ee2557899ed1",
+        "xyz.detector_map.json": "f6ef83da2db4ef2bb0615ed0a097610bac04691a66237babb65fc72b2395cf46",
+        "z_circuit.stim": "40d4714e14a67f9130ae3f6bfe171ad381a01ed770906d7b0f1b22d83bc3298a",
+        "z_only.detector_map.json": "3d69703c31ab14cdeba5b1ae9c2ed18d1f8994af223189f0d9136da592561857",
+        "z_only.raw.dem": "71e639a83304521916b39708b3381e9fac41565836cb282fd23a848dea12bcb3"
+      },
+      "construction": "superdense_d9_z",
+      "distance": 9,
+      "k": 1,
+      "n": 61,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 9,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "rounds": 9
+      },
+      "point_id": "57804b70a45f2de344f106538757e157a6d0ea19681ab6b452994553990894f0",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 9,
+      "sample_set_id": "8e9b35d146b24069c624060b11716b9f778165f6b509f2594ee348ddec498fff",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "3418fbc93dfecdca6f2c285fee2b695bcd376ad0a493c48d3bfb15b24e7d33a7",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "fa7c339de1dea66c349a021ed3465a0959962b4bd55a6035be27b21a23b06f77",
+        "chromobius.z_only.weight.json": "ee4cabfc07b7e169335220481fbad6b6fbeed32dffa5a756cf1ec91c98f7c847",
+        "circuit.stim": "ac169f1bfa47cdcbfbf1546ca69456fe584414c047eaf70ff7b5d758cfaf64b4",
+        "circuit_metadata.json": "9caa0c003f0343ce62fe5f597d9d581ca8226a789f1e6077aa926ffa5ca9323e",
+        "sampling.raw.dem": "30859193501509275ceee82eaa48559c21826d43c48595a284330eea55dc7160",
+        "xyz.detector_map.json": "c20cc92132c3894c96681688912cd5c9558447cd1293436f3b3bb9fd3135b83b",
+        "z_circuit.stim": "f29cc7ab0767246a75e99abd7494bb994411069c7ce061c73251fbb886540c2d",
+        "z_only.detector_map.json": "9e15889058f86f07b537161b3c1e9a5ef7fb080f70e728482a9b1473883554c6",
+        "z_only.raw.dem": "c7e205be1a48a47afdec1909dbf63e03828c6049e5777a1f453a48d2850bef24"
+      },
+      "construction": "superdense_d7_z",
+      "distance": 7,
+      "k": 1,
+      "n": 37,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 7,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "rounds": 7
+      },
+      "point_id": "fb62a48c64d1505d93f1a53b026cb81f3e030d38c34bfaa3ce7c4e5966c4109c",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 7,
+      "sample_set_id": "97fcb6dc3fb3e38392f3dffbdbf398035dc331306041d96cfd868d8059fdb14f",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "3a2a2487148baaaac6462269744ce68dd6c124fc26a330fae36eaf2ac79cb0f9",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "e665a3a86eb5d5d9029067a94182526472cc79f6e7ba19552313cd64ce7a4966",
+        "chromobius.z_only.weight.json": "48d4f954d50a2f498613096b0260432075862df088bda5ce46a591fd060cd1dc",
+        "circuit.stim": "3f591d61f9d40e48af26a203b6973898f11700327ce2ee657d1eda1ebeebd2a2",
+        "circuit_metadata.json": "b2e51fa1ab124786964d6b3c27b46798a1336075eb49c5e867a0b2fbfd95c21c",
+        "sampling.raw.dem": "1c581828b07e32b8b6f7061088a10d2bc9c3a71895d2b6144c336119dc65de4e",
+        "xyz.detector_map.json": "f6ef83da2db4ef2bb0615ed0a097610bac04691a66237babb65fc72b2395cf46",
+        "z_circuit.stim": "e80ead4c1e11a7520cbe06e2e14b369e81f31cdb4fa41fac318ea1baddb647ef",
+        "z_only.detector_map.json": "3d69703c31ab14cdeba5b1ae9c2ed18d1f8994af223189f0d9136da592561857",
+        "z_only.raw.dem": "7997849878ecccb80c5717399389a9aefed927e7833469766fb2e26b7866e54f"
+      },
+      "construction": "superdense_d9_z",
+      "distance": 9,
+      "k": 1,
+      "n": 61,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 9,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "rounds": 9
+      },
+      "point_id": "f92357aa3a62a683107b261a567189d11a40a6271026de67f2d6a56e9d8f9d1d",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 9,
+      "sample_set_id": "ae3b3d348ce4c7fef65026e8d2602b778cdc76f44c9e2736cedb11330aae5c0b",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "50a3442d7a3beab8d9feb164c6274f03679d751147d1cddee6f01fd9f3c8b28d",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "550dd94246fc6136f1a8f5bd36f890b7368004e52817f2a443cf036adebf808f",
+        "chromobius.z_only.weight.json": "b4c8a5eb4450d49abebde9953f26803a0876f86aed785637899bd05b82703c71",
+        "circuit.stim": "b6eb45ef36293da7ff5a326a5c80bf13cb769ac0de1bcf1fc7e2196156f69d45",
+        "circuit_metadata.json": "623b91a277ad23ea658803243174252683cb93a6adbd140bd85a2157756d9afe",
+        "sampling.raw.dem": "fd989c98fae81787361260f97ae7953d1c6eccfc9b54e496c14094677f6a5d4f",
+        "xyz.detector_map.json": "c20cc92132c3894c96681688912cd5c9558447cd1293436f3b3bb9fd3135b83b",
+        "z_circuit.stim": "a4dcac8f65d0d8546c33a51d05e4f45e837f3327698d97a63e5ee66286d33d5c",
+        "z_only.detector_map.json": "9e15889058f86f07b537161b3c1e9a5ef7fb080f70e728482a9b1473883554c6",
+        "z_only.raw.dem": "fbec17696eaccdb47bdec35fce918840a0c0b94a475de01496e5ee699e322342"
+      },
+      "construction": "superdense_d7_z",
+      "distance": 7,
+      "k": 1,
+      "n": 37,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 7,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "rounds": 7
+      },
+      "point_id": "e44f27e90eb6ac6aadac9217a6ed77d1681590883b99d46eb84c0196694b0d86",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 7,
+      "sample_set_id": "ae9140913becbd1f185f5bb068931bce337a0e4cffa4e9ada66302a376d5e895",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "0f218fe295646f1078a0202c6e3a0400c3d473afbfa027dc520e34d73f5c7f3d",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "87e4f5814aefb2b88fd7a46cc17ab1f2f3ece94a4f003542521a5b2ed2ea8df8",
+        "chromobius.z_only.weight.json": "4f57c3151b481a9590815db45b0edfed793fba6ffcac1963b03e638fbc48e712",
+        "circuit.stim": "b63985c80983bc82dcdceab058757a9251c716458e0abed829b754b2a107e1ea",
+        "circuit_metadata.json": "05d477f57161c6c23eb54079fa9081d24dc96310652598a85d872fe1df05e351",
+        "sampling.raw.dem": "1bc28c33481f46f8551bdd55356b7ec3e0a8fc775d28f2ac0559eb95c09ca87b",
+        "xyz.detector_map.json": "c20cc92132c3894c96681688912cd5c9558447cd1293436f3b3bb9fd3135b83b",
+        "z_circuit.stim": "b851b125d4ebce8e1ab2ea39839e232ddf13df5d0c97534954e849113c5c17a1",
+        "z_only.detector_map.json": "9e15889058f86f07b537161b3c1e9a5ef7fb080f70e728482a9b1473883554c6",
+        "z_only.raw.dem": "daca8bf7759280b40825f35235220a61f4e4cab816851fb7f699afafe1178f8c"
+      },
+      "construction": "superdense_d7_z",
+      "distance": 7,
+      "k": 1,
+      "n": 37,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 7,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "rounds": 7
+      },
+      "point_id": "c2eac5da14d3ffbb39066717330ca658abeed8f9800d74f88ceb1bfc3f59fb0d",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 7,
+      "sample_set_id": "af978d5872302e4712e6b66c0b283c88d7393c8ed9840fb8cdf8f14de80e8e96",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "93d6012c85f3af63db18854c519a5c96863d5805fae0cf71f76c3f3eb7bf407b",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "fba9a3b3458a001a37e492305162988f4b948992c4e749e4abe1f07c4e183dea",
+        "chromobius.z_only.weight.json": "6872757708c4025bb03b2da600385cba67f095d2992ed3c5e5ac59ba23987a7d",
+        "circuit.stim": "2c1736d5572e3c3a0a4b852e8ab68666eef5dd8293cabbdd5e42ad2cea21a227",
+        "circuit_metadata.json": "638c58f4d73ae06690b46d69a5dde75a94e38cbac32104b6860bf4974a6321ed",
+        "sampling.raw.dem": "01bfbd5aa9b18e97f4cb64f394f78ba7b92c736b9a9b187320857adcbf88f613",
+        "xyz.detector_map.json": "295b3e5454cad8005e15ce67bbdf2eb9cd08039ac710766051b69d82f2f3fdef",
+        "z_circuit.stim": "c7dc605cbe20a81e68aa29ec3dba3e33a0dcbff364cdc68e02b045c34f8b8e5e",
+        "z_only.detector_map.json": "5bb615fcbe67cf258a563fcd68f66f267a732c4af844301fd896432adebe1e19",
+        "z_only.raw.dem": "2eb0a6a938891d1b16231d1ad8e70c1be73e97758e2cd13c48476dc5c0dabbfd"
+      },
+      "construction": "superdense_d5_z",
+      "distance": 5,
+      "k": 1,
+      "n": 19,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 5,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "rounds": 5
+      },
+      "point_id": "a55d73d9eb6e33bb354df1a0f82736b4ad37337d3428867a3c43fdd1426096e9",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 5,
+      "sample_set_id": "c8c5aa35d1d8bc07c3419f166b9b145e17210ed0b9bf6cc48da14bcf8d1b2d7e",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "f82a1a85ddc0fd8e8a19a43b1c69bd20f2d44004b52673a9ada130c5f0b93ba6",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "8beb89c39cfc16180553b8b49b8e09397c74ff333a7aba0e5e313aaa57df37a5",
+        "chromobius.z_only.weight.json": "b20a8566c9b3a805510c4aebcd06783aeefda95739eec4307774805fe84df835",
+        "circuit.stim": "72108fd29c88c6ba3edcdf9deb22eed3844c76df2a085112b8221fb9ed684783",
+        "circuit_metadata.json": "207a5f8daaf508d6bdad7abe705da10fe384fb669c428068a6061c1035d44119",
+        "sampling.raw.dem": "fd9f0c382c650e18759b7bbc1165f6806aa86c7c20a4d955ae6b2ee63b44646e",
+        "xyz.detector_map.json": "6179d4c9dac2bd31cf0641f43c04ca82e626303937162322c2935ca42d713427",
+        "z_circuit.stim": "84e8e1f81660183a99b3d5804d79cc9dd34c20c876f4a1926b6f657293e2b13b",
+        "z_only.detector_map.json": "2f4bc076830d33de3615fe1302c24b753ceaeb725ad86902bd888512ca2a36c9",
+        "z_only.raw.dem": "de388334258ce9444759babc15e3d2263ee4811077582131ba06c3a1c1c603d4"
+      },
+      "construction": "superdense_d3_z",
+      "distance": 3,
+      "k": 1,
+      "n": 7,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 3,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "rounds": 3
+      },
+      "point_id": "43e9644dfd210521a51d02caabcb8b4d3a8804a906a8552ed2b7a603d76c846a",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 3,
+      "sample_set_id": "c9da57be938946eea07a88a417dc3d453118e2181eb9cc41582021ca4e1a8403",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "d4810ae2e812d64705a51583d124940433737167298b2af676b82bc68944221c",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "3a94d26a3d836d61802ca8b10844aed6949b6a2212d76006e8c47a46b6997dc2",
+        "chromobius.z_only.weight.json": "7760d491cadf9d449eaa00bfa03d71bfaa5da8e03563c6fd318156d43a2e7ec6",
+        "circuit.stim": "9df0c0379e2043178300792772c72479e280fd44a83feaf0771369016c68055e",
+        "circuit_metadata.json": "d1e2eb9a13cb3fddfa44d40c453da73c1455e0f85bcca4af9d97daac8c9ec962",
+        "sampling.raw.dem": "0a2185b3f4a0a8e4308afecd25b5d36b8d8d793d2069d7bd9144fac704c61dee",
+        "xyz.detector_map.json": "6179d4c9dac2bd31cf0641f43c04ca82e626303937162322c2935ca42d713427",
+        "z_circuit.stim": "61aed4a7bafe862e6c4dba7a27c3f93c48f044d2efe5d6dcbb56519c4e0bafa3",
+        "z_only.detector_map.json": "2f4bc076830d33de3615fe1302c24b753ceaeb725ad86902bd888512ca2a36c9",
+        "z_only.raw.dem": "e463ea797bcb75948eac98cae3a7c4a7b9668e15bf7c96260c14d7a9c60b4a5b"
+      },
+      "construction": "superdense_d3_z",
+      "distance": 3,
+      "k": 1,
+      "n": 7,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.002,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 3,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "rounds": 3
+      },
+      "point_id": "c011087139cac2b64289715f744c64908178ddac76d0fca1f175efc1d7427097",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.002,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 3,
+      "sample_set_id": "db5590cf2b13b93e03f6fc228766abcb70ef5a3cfaa97e259875ff6715599240",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "c673eb78856b6eb7c8bb10949385e367791850cd67db78f145d9d0cabd6b2270",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "721ff525220edf22c1cde81bd78664ff0293ea125ed397741f49c1850bf52ff1",
+        "chromobius.z_only.weight.json": "c25b058f277d2e40a977e930aac0331c30e723c5188d0d4d921d316e01643013",
+        "circuit.stim": "663bf6852a30f30d335c13c028d54c532fbcb42992e72833d843008cedb5756e",
+        "circuit_metadata.json": "9dd1434086bde409343724f95519c527b476f637fe18fb88e318e8a73da3623e",
+        "sampling.raw.dem": "bb1c60162ef09403418067c619ed48c8561e6d0a3fb7f7f20648b299cf4d50c3",
+        "xyz.detector_map.json": "f6ef83da2db4ef2bb0615ed0a097610bac04691a66237babb65fc72b2395cf46",
+        "z_circuit.stim": "c4f76c9544101f48f8b6e57a1ca7fb04238a86410d99cbcb018efb9840c23267",
+        "z_only.detector_map.json": "3d69703c31ab14cdeba5b1ae9c2ed18d1f8994af223189f0d9136da592561857",
+        "z_only.raw.dem": "7aab93b3f18f15fd8a209e03375800dfc1e28b88984b2f17f53a4d99a0b5c826"
+      },
+      "construction": "superdense_d9_z",
+      "distance": 9,
+      "k": 1,
+      "n": 61,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 9,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "rounds": 9
+      },
+      "point_id": "ba69368194c6cc6598cd825e10a160a742802566b26ee73e215a323c17645253",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 9,
+      "sample_set_id": "dd84ecbccbb7363c5e8f17785a181d79f218e92cb6ee09d3d2b0fba6554d913b",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "7fca5a6475597baf841e38fa18214076a47a23fb09ff9108c64143b6bf57e738",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "95dc59956326276b4229b34d01864c1ac01faaed24409663453c7fc10ffcb370",
+        "chromobius.z_only.weight.json": "7a9e2efcf1a4a554b37d314bb340e78ffdd7aecaff2f4bb991cb8ccc40ddd357",
+        "circuit.stim": "1f1e2194c7df2c39664e65f502b04f24f557054571e5f6be879e511ac6293384",
+        "circuit_metadata.json": "ad24458ebe82066c3e278abc1e3df37db98e529dec44784c0f106426e8ec3dd1",
+        "sampling.raw.dem": "25022043523618b6aa3ba4fe12610a78b45f09073e1a25f5d55df313a641cbbe",
+        "xyz.detector_map.json": "295b3e5454cad8005e15ce67bbdf2eb9cd08039ac710766051b69d82f2f3fdef",
+        "z_circuit.stim": "5899d75c83e85ea8db228ca49f78a364b61ed0842a0cfc63f003f84263566a6d",
+        "z_only.detector_map.json": "5bb615fcbe67cf258a563fcd68f66f267a732c4af844301fd896432adebe1e19",
+        "z_only.raw.dem": "6db84f3e5299d9bfdfbd630f825611c08d5962613f574c66d38e7e6d1574352c"
+      },
+      "construction": "superdense_d5_z",
+      "distance": 5,
+      "k": 1,
+      "n": 19,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.0008,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 5,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "rounds": 5
+      },
+      "point_id": "a0ae53e0072574c5b2460f358445c818dec61c22ef4b73eb5dd5556883d16eac",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.0008,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 5,
+      "sample_set_id": "e59aeb7bcca56d57f294f10e321f65b3252ba7af0d8b46b396e99855dac9cd34",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "e2b41d005b4227d6d2fed435d476172dfea11cad58695c865ad61f47403e5d52",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "2ebcee745d16af540799c401d9b6893a217223d13b76842326f3f1b9d626f6cf",
+        "chromobius.z_only.weight.json": "0542938cdd0c6684546a4fabe9c2f24fdfc10e7aa329989eb6dc946cf385e591",
+        "circuit.stim": "ae68fed2b7dc83b1d7529f9b205bda015e16de4dcadc48bfeccf459dff8e9a3a",
+        "circuit_metadata.json": "acdd8f128606cb47da30aa68318f1bd71f93a9c27ecbe07d4304571388bbe6e4",
+        "sampling.raw.dem": "1aa6c8d01473c4e1e9c490b6d6a5ba405a3d40e5cd1e1f4f41cce8c0062056ea",
+        "xyz.detector_map.json": "c20cc92132c3894c96681688912cd5c9558447cd1293436f3b3bb9fd3135b83b",
+        "z_circuit.stim": "ef2d334a8fc80430eabf572d970c322fcd200a0d53fa5eea34ffff035fb99619",
+        "z_only.detector_map.json": "9e15889058f86f07b537161b3c1e9a5ef7fb080f70e728482a9b1473883554c6",
+        "z_only.raw.dem": "f6ba3d62016c8fcb4c9b503af0490a1716f4d8b07e3892ad0e59f8fca1139001"
+      },
+      "construction": "superdense_d7_z",
+      "distance": 7,
+      "k": 1,
+      "n": 37,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.001,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 7,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "rounds": 7
+      },
+      "point_id": "84a3f3233c47f9461d1f1fd58404f1f69673cc13d898ade3e47323bdffa958ed",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.001,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 7,
+      "sample_set_id": "e8cc0132bbcd33e95c462cfa814fbbb19a4c2ca0c662ceeca3ffc5c0d00a4bde",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "6a576500f7d4a4f69c006ce5ab63bb769e04b671d48611cbc1c6034889fbcddc",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    },
+    {
+      "artifacts": {
+        "chromobius.xyz.weight.json": "de374c11b00561395e1ea931d2e100844f2611709d6cac36d5b6ae81aae5b513",
+        "chromobius.z_only.weight.json": "c1e7901a2b6abee6a0e0643645862f1d103613d0fd963c9afb3460eae4167f58",
+        "circuit.stim": "6629798e8d4b200841457b6d25054d70c454c90b4143f9e7f4f535ad27af241f",
+        "circuit_metadata.json": "cea0a6b085e72491ce074e75c12b530dab0aefa1f1f145bce245c642cbdc7e61",
+        "sampling.raw.dem": "81e8974f6bbcea1ffb7179aa9109065a00bc55fa785d585fe3f939bcfd14780f",
+        "xyz.detector_map.json": "295b3e5454cad8005e15ce67bbdf2eb9cd08039ac710766051b69d82f2f3fdef",
+        "z_circuit.stim": "c9fccfe310ab84549d6e44d2eb4c51a39ca96c7b83c7d0566ac458f42693b60f",
+        "z_only.detector_map.json": "5bb615fcbe67cf258a563fcd68f66f267a732c4af844301fd896432adebe1e19",
+        "z_only.raw.dem": "bd6548e2763f70587f337aea7d01bb0c16eafc974bf4abb17b7fb8f33b447c49"
+      },
+      "construction": "superdense_d5_z",
+      "distance": 5,
+      "k": 1,
+      "n": 19,
+      "noise_profile": "chromobius.uniform_depolarizing.v1",
+      "observable_table": [
+        {
+          "basis": "Z",
+          "logical_id": "superdense_color_code_Z:L0",
+          "observable_id": 0,
+          "support": []
+        }
+      ],
+      "p": 0.003,
+      "parameters": {
+        "convert_to_cz": false,
+        "distance": 5,
+        "memory_basis": "Z",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "rounds": 5
+      },
+      "point_id": "02473b878fddec82bad9c7fafd1a1a0a031fa78b01b368c95099664a08333ed5",
+      "provider": "builtin.superdense_color_memory",
+      "provider_provenance": {
+        "convert_to_cz": false,
+        "detector_labels": "times 0 and rounds are Z boundaries; tags 0-2 X and 3-5 Z",
+        "gate_schedule": "superdense_cx.v1",
+        "noise_profile": "chromobius.uniform_depolarizing.v1",
+        "p": 0.003,
+        "round_semantics": "first round, repeated middle rounds, and time-reversed final round",
+        "source_commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+        "source_license": "Apache-2.0",
+        "source_license_resource": "qec_decoder_sim.benchmark.providers._color_vendor/LICENSE",
+        "source_manifest": "qec_decoder_sim.benchmark.providers._color_vendor/SOURCES.json",
+        "source_manifest_sha256": "2858ffa6d75f32e8fa77380c118fe8d1fc024eb861b35ade5f2ec804c42bd7ca",
+        "source_repository": "https://github.com/quantumlib/chromobius",
+        "upstream_construction": "superdense_color_code_Z"
+      },
+      "provider_version": 1,
+      "rounds": 5,
+      "sample_set_id": "ee2e65898d11848d3eadd8d6fa0ecddd3f0a42a6e6b0284949472ae9046102e6",
+      "sampling_identity": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 20261203,
+        "sample_model_hash": "f702fbd6d34542d11b189e6309f3588545b25da6bb0029b9bdee4686bd45380f",
+        "seed_scheme_version": 1,
+        "stim_version": "1.16.0"
+      }
+    }
+  ],
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "d127875907315e15d3b420c636ba32da7c427fd6a8729060b75dd7f66afe07a3",
+  "run_manifest_sha256": "6c55057a0babfae02d15c33b545e20e6f4f6172442e88f5f106b8f8895130141",
+  "science_id": "0709a0896a219cef2ae354f1dabc4b7bbaf640bbbe9e20278b406fab38241392",
+  "source_hashes": {
+    "__init__.py": "f69d3d5fd51c60b827134c64b7a8703c74cb92f4e33f19623b7636e820c15e15",
+    "__main__.py": "36149b72595d29ecadb0481fe744b24b81c37aa4f3d79c6e0f83af1ad2cb5903",
+    "adapters/__init__.py": "c54eb630ac3e3233f0f4700694476cdd96680b3703f0ee92be6e553c4323758f",
+    "adapters/chromobius.py": "b4e4c6cc9208c979750ac4dbeab07566b4f4718134cd8cdd4bb69cad893a2773",
+    "adapters/pymatching.py": "c1c2b4b3648e91233b28d298a189d8c613d6289681959b91f94b22fc28336dd6",
+    "adapters/relay.py": "51d2d268f4a911d738ee6bab76925c98e2ee498e89fd40b8ceb1b2504faa8694",
+    "api.py": "493ae3fbce773f2399df9216de34a41e91a4ce42d849f6ec99ae04184037fa0b",
+    "config.py": "66d9da306de587382c6ba3ea4a337c549a44ca0701f0f790880ea0fbbeb85041",
+    "dem.py": "964f1054d476913b69f999ce2dff15fe1621438ab9f546b81dcf4393600e3561",
+    "models.py": "a3ba82d966a9980e0ea54adafcdb381d08dbe9e3c6ef85c548c43c5f6e4e8d05",
+    "prepare.py": "0711e0f75c76e4b5382f311077af17f893f14c00bc33a46f1481db93ded806cc",
+    "providers/__init__.py": "faab5a151ef162a5190de325c9706bbd09a9b310c6342224ec0355ac58628ac7",
+    "providers/_color_vendor/__init__.py": "65d8f267fbc8546b40b59083335dbd134a847d3a83f6b3d16dd474cbba01fa62",
+    "providers/_color_vendor/_superdense_planar_color_code_circuits.py": "0b2eb17f5012863ce3657d6a8c83236585d04c18c98b75bea0210912e00d5068",
+    "providers/_color_vendor/gen/__init__.py": "00ec75fef4cdddc628ba14b037c0602763285d798b3b4ab0d91f3574387e94fc",
+    "providers/_color_vendor/gen/_core/__init__.py": "14d74a35ec3f2465761335a345583a3aa4546d9ef054131dc1d0d834e35e3848",
+    "providers/_color_vendor/gen/_core/_builder.py": "fb88dbf9ba85ba8cf82fc0c26695d1e818c73c3d57cbb53e90b6e1e65f671cdb",
+    "providers/_color_vendor/gen/_core/_keyed_pauli_string.py": "402ffae84f24f060bf02e834ff34cbcf1be662c0f1a4b93486b9b3cbec874d11",
+    "providers/_color_vendor/gen/_core/_measurement_tracker.py": "9f09c7d9aa0f123dbb768ccb545eea92ec9db79c1836a7dc88344d32b153cd93",
+    "providers/_color_vendor/gen/_core/_noise.py": "436595b1d90e8447e24ca0361c091f084beada1e053943c8be4d0c077595c996",
+    "providers/_color_vendor/gen/_core/_patch.py": "182b3dd86b93ce81211d34d6f0681d39ba1e8cee9ab071710f54cd012644e2da",
+    "providers/_color_vendor/gen/_core/_pauli_string.py": "3399afa94dd3d5523f2740d38c2af154322c22659fa7cab7396eaf38dc0738db",
+    "providers/_color_vendor/gen/_core/_stabilizer_code.py": "82908b263ab2565171051f3b15b56d0481121c195239f315859a66253684b8db",
+    "providers/_color_vendor/gen/_core/_tile.py": "417e91e835919511c58cebc56b96ddfcbf4d43769225ade25d1f980bcbedc89a",
+    "providers/_color_vendor/gen/_core/_util.py": "a2a9ef8d869da660989c2f036e4fbb9697a93e6c279e0dcdda63d4f4d537281f",
+    "providers/_color_vendor/gen/_flows/__init__.py": "7c574092b870422c82c310788c039d5e3e4cef6b36e029d04873dd522d3b3b6b",
+    "providers/_color_vendor/gen/_flows/_chunk.py": "bf35d9fa6e1e6393ea0f1378304d840013180b40a15579e89b8d26966ebd4643",
+    "providers/_color_vendor/gen/_flows/_chunk_interface.py": "930ea9349ee26a2de819846128128e752c4ba312348b2ec5c9abeeedcf9ab306",
+    "providers/_color_vendor/gen/_flows/_chunk_loop.py": "87d3c53d6ab1801120b55adeb865e4696617ff548eefb8e5b246e8407f1e90f5",
+    "providers/_color_vendor/gen/_flows/_chunk_reflow.py": "a6da1477386a3370a6835c9323b66f15f87e053e10b975c96c7dcde3726203b2",
+    "providers/_color_vendor/gen/_flows/_circuit_util.py": "804f49ab02b6a9dad98d4ba90154331094240c07fdc0fea418cd9d18e7a55550",
+    "providers/_color_vendor/gen/_flows/_flow.py": "09b842ec9da274ba12c1b0e0ac0c5976a653d2daef0c5ba57b311be1e149e6c5",
+    "providers/_color_vendor/gen/_flows/_flow_util.py": "abf63b40f1ec02b912253c29a306109d5b3ce91178aef1e0c0001edbdbdf7fcc",
+    "providers/_color_vendor/gen/_flows/_test_util.py": "c4e15e0bee499634b9620c879fe13e355f75b812fa99be2f475cc4e53cb28ec5",
+    "providers/_color_vendor/gen/_util.py": "14361a32c4e253bc55914dff8855077210364ce81179227a6ffdd9edde2ed91e",
+    "providers/_color_vendor/gen/_viz_circuit_html.py": "2f5ccdaa12ddb0c3f7158afb0f05b5d1253344938c1875c75d197b89a2de49d4",
+    "providers/_color_vendor/gen/_viz_patch_svg.py": "83eccf749f9b84d821a933c5db500f6c57975192229bb7f2ee1f71a1a41258ed",
+    "providers/gong_bb.py": "2abfabf0f58621dad3f72e8abb5d558a7b54bf1dbc5726339134f0bfd84e563e",
+    "providers/stim_surface.py": "d7a7552528ba0b2b5df67dd685e04a8edcfdc4882c589af5854967172589fe46",
+    "providers/superdense_color.py": "283711db8a48677b5ebf1fe9f7824dd5ea5830552217f464a7330dc009325e12",
+    "runtime/__init__.py": "3e054e8350d80218dd37d8bc43d3b75f20649f8392ef041c7fe3e58a1434812f",
+    "runtime/resources.py": "b9668a084068fb42613314a0cdc5a636dd2cb5cfcd0d76a027a5a6b242780408",
+    "runtime/tuning.py": "80d707bdc937b446e28c76b1d3cefedaa4640245b231b5ba05b3408968e2b4fe",
+    "runtime/workers.py": "dff1ef22c95a0597ca7ba1cbda4836ff3c1a3399f664927b28646aa8fff2ccb6",
+    "sampling.py": "b62101a84beeb8f7cec485c5dc51cd3170408585a61dbfac682b7f02a9dc0066",
+    "serial.py": "31c9c3a9d4af64dd71a2ed063fe3ee775760784e27dd33f5b0e723f3cf52b633",
+    "statistics.py": "2801f457c46e54291bb38c3e06f8058a556175b212a6d1217142eed39eac8b7c",
+    "storage/__init__.py": "21f0368f5cdc5f374da1d7747bbc394dcd0f6aeb7d100f32516304d02e7603e7",
+    "storage/codec.py": "eee24e0e135a0787dd88b11fb06487ab27c77fe5517b716e0dbbb2931da3be0b",
+    "storage/coordinator.py": "4d13d03cc2c56d7c0260566d8faff9da2c600f7fd279c151cb8bb62f28043844"
+  }
+}

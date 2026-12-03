@@ -1,0 +1,21 @@
+{
+  "aggregate_cases": 16,
+  "decoder_rows": 160000,
+  "nonconverged_rows_by_mode": {
+    "xyz": 0,
+    "z_only": 1
+  },
+  "observables_per_shot": 12,
+  "per_observable_rows": 192,
+  "physical_points": 8,
+  "revision": "7f179948b7623b6504a0e1cba055e908b026f43c",
+  "run_id": "2994dc60e99aa05ecac23e739698233c8752040fd0b515358fef1a6e777d5049",
+  "shots_per_case": 10000,
+  "truth_verification": "Every committed observable matched exact fixed-block full DEM replay",
+  "unique_physical_shots": 80000,
+  "valid_shot_id_range": [
+    0,
+    9999
+  ],
+  "zero_failure_cases": 8
+}
