@@ -231,6 +231,23 @@ def _native_identity(package: str, module_name: str) -> dict:
     return record
 
 
+def builtin_source_hashes(adapter: str) -> dict[str, str]:
+    """Fingerprint the model-building code used by a built-in decoder."""
+    if adapter not in _BUILTIN_NATIVE:
+        raise ValueError(f"No built-in scientific source record for {adapter!r}")
+    dependencies = []
+    if adapter in ("relay_bp", PAPER_RELAY):
+        dependencies.append(_BENCHMARK_ROOT / "dem.py")
+    if adapter == PAPER_RELAY:
+        dependencies.append(_BENCHMARK_ROOT / "adapters" / "relay.py")
+        dependencies.extend(
+            sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
+        )
+    return {
+        path.relative_to(_BENCHMARK_ROOT).as_posix(): file_digest(path) for path in dependencies
+    }
+
+
 def _factory_identity(case: DecoderCase) -> dict:
     factory = resolve_factory(case.adapter)
     try:
@@ -256,17 +273,7 @@ def _factory_identity(case: DecoderCase) -> dict:
     if case.adapter in _BUILTIN_NATIVE:
         package, module = _BUILTIN_NATIVE[case.adapter]
         record["native_builds"][package] = _native_identity(package, module)
-        dependencies = []
-        if case.adapter in ("relay_bp", PAPER_RELAY):
-            dependencies.append(_BENCHMARK_ROOT / "dem.py")
-        if case.adapter == PAPER_RELAY:
-            dependencies.append(_BENCHMARK_ROOT / "adapters" / "relay.py")
-            dependencies.extend(
-                sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
-            )
-        record["source_hashes"] = {
-            path.relative_to(_BENCHMARK_ROOT).as_posix(): file_digest(path) for path in dependencies
-        }
+        record["source_hashes"] = builtin_source_hashes(case.adapter)
     else:
         # Verify local/package code without including a checkout or install path.
         # External code loaded by the factory from outside its package remains

@@ -1,21 +1,21 @@
 # Relay paper BB144 Z memory
 
-The pinned BB144 circuit uses 12 rounds and preserves all 12 Z observables.
-Both Relay F64 views use the paper's raw-DEM CheckMatrices route. The
-endpoint numerator counts shots with any observable mismatch. The plot
-passes the block rate and `values=12` to the source's Sinter transform.
-Nonconvergence and its union with logical mismatch are separate counts.
-[Reference and provenance](reference/README.md)
+The pinned BB144 circuit uses 12 rounds and 12 ordered Z observables. Both
+Relay views use the raw-DEM CheckMatrices route. Endpoint errors count
+shots with any observable mismatch. Figures use the source Sinter
+transform with `values=12`. The analysis reports Relay nonconvergence
+and its union with mismatches separately. [Reference and provenance](reference/README.md)
+
+The [canonical sweep](configs/relay_bb144.yaml) covers five probabilities
+and 10 reference arms.
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  bash reproduction/bb_code/run.sh reproduction/bb_code/configs/pilot.yaml
-conda run --no-capture-output -n qec-decoder-sim \
-  python reproduction/bb_code/analyze.py \
-  --run-dir reproduction/bb_code/outputs/bb_code_pilot \
-  --output-dir reproduction/bb_code/outputs/pilot_report
+qec-benchmark preflight reproduction/bb_code/configs/relay_bb144.yaml --p .005
+qec-benchmark run reproduction/bb_code/configs/relay_bb144.yaml --p .005
+python reproduction/bb_code/analyze.py \
+  --dataset reproduction/bb_code/outputs/relay_bb_z_uniform \
+  --output-dir reproduction/bb_code/outputs/comparison
 ```
 
-The pilot uses p=0.005 and 256 physical shots, giving 512 rows across both
-views. `configs/standard_bb72.yaml` exercises the separate standard Gong
-BB72 provider. The Relay author CSV supplies primary BB144 counts.
+[Standard BB72](configs/standard_bb72.yaml) is a separate Gong-provider
+pilot. The Relay publication reference applies to BB144.

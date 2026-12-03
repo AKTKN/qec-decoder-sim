@@ -1,4 +1,4 @@
-"""Validate fixed-budget reproduction runs, compare counts and render an rsmf figure."""
+"""Compare benchmark datasets and historical runs to pinned paper counts."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import json
 import math
 import re
 import subprocess
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -389,7 +389,16 @@ def _row_identity(reference: Reference) -> dict:
 
 
 def _bind_plan(plan: dict, config: Path, run_manifest: dict, refs: dict[str, Reference]) -> dict:
-    spec = ExperimentSpec.from_yaml(config)
+    archived = ExperimentSpec.from_yaml(config)
+    budget = run_manifest["configuration"]["sampling"]["shots_per_point"]
+    seed = run_manifest["configuration"]["sampling"]["root_seed"]
+    if type(budget) is not int or not 1 <= budget < 2**63:
+        raise ValueError("Invalid fixed budget in the committed run")
+    if type(seed) is not int or not 0 <= seed < 2**64:
+        raise ValueError("Invalid sampling seed in the committed run")
+    spec = replace(
+        archived, sampling=replace(archived.sampling, shots_per_point=budget, root_seed=seed)
+    )
     if (
         spec.name != plan["experiment_id"]
         or run_manifest["science_id"] != spec.science_id
@@ -402,13 +411,13 @@ def _bind_plan(plan: dict, config: Path, run_manifest: dict, refs: dict[str, Ref
         raise ValueError(f"Run science or analysis identity differs for {plan['experiment_id']}")
     [provider_spec] = spec.points
     family = plan["family"]
-    budget = spec.sampling.shots_per_point
+    archived_budget = archived.sampling.shots_per_point
     plans_by_case = {item["case_id"]: item for item in plan["cases"]}
     if (
         len(plans_by_case) != len(plan["cases"])
         or set(plans_by_case) != {item.id for item in spec.cases}
-        or budget != plan["physical_shots"]
-        or budget * len(spec.cases) != plan["decoder_rows"]
+        or archived_budget != plan["physical_shots"]
+        or archived_budget * len(spec.cases) != plan["decoder_rows"]
         or (provider_spec.distance, provider_spec.rounds, provider_spec.p)
         != (plan["distance"], plan["rounds"], float(plan["p"]))
         or provider_spec.k != WIDTH[family]
@@ -427,9 +436,7 @@ def _bind_plan(plan: dict, config: Path, run_manifest: dict, refs: dict[str, Ref
                 for field in ("published_shots", "published_errors", "published_discards")
             )
             != (reference.shots, reference.errors, reference.discards)
-            or entry["fixed_shots"] != budget
-            or (plan["kind"] == "pilot" and budget >= reference.shots)
-            or (plan["kind"] != "pilot" and budget != reference.shots)
+            or entry["fixed_shots"] != archived_budget
             or (plan["kind"] == "production" and not reference.primary)
             or (plan["kind"] == "extended" and reference.primary)
         ):
@@ -500,6 +507,8 @@ def summarize_run(
             "config": plan["config"],
             "config_sha256": _sha256(config),
             "sample_set_id": sample_id,
+            "committed_fixed_budget": budget,
+            "root_seed": spec.sampling.root_seed,
             "progress_generation": progress["generation"],
             "artifact_sha256": point["artifacts"],
             "source_hashes": manifest["source_hashes"],
@@ -677,7 +686,11 @@ def make_figure(family: str, published: list[dict], simulated: list[dict], kind:
                 markerfacecolor="white",
                 linestyle="none",
                 markersize=4.2,
-                label="Pilot" if kind == "pilot" else "Fixed-budget simulation",
+                label={
+                    "pilot": "Pilot",
+                    "dataset_pilot": "Dataset pilot",
+                    "dataset": "Dataset simulation",
+                }.get(kind, "Fixed-budget simulation"),
             )
         )
     if len(distances) > 1:
@@ -942,11 +955,14 @@ def _emit_report(
     return metadata
 
 
-def _read_count_tables(directory: Path, checksums: dict) -> dict[str, list[dict]]:
-    if set(checksums) != REPORT_TABLES.keys():
+def _read_count_tables(
+    directory: Path, checksums: dict, report_tables: dict | None = None
+) -> dict[str, list[dict]]:
+    report_tables = REPORT_TABLES if report_tables is None else report_tables
+    if set(checksums) != report_tables.keys():
         raise ValueError("Incomplete count file inventory")
     tables = {}
-    for name, fields in REPORT_TABLES.items():
+    for name, fields in report_tables.items():
         path = directory / name
         if _sha256(path) != checksums[name]:
             raise ValueError(f"Count file checksum mismatch: {name}")
@@ -1012,13 +1028,28 @@ def _exported_arms(
             or run["decoder_cases"] != [case.to_dict() for case in spec.cases]
         ):
             raise ValueError(f"Exported configuration or analysis identity differs for {name}")
+        effective = replace(
+            spec,
+            sampling=replace(
+                spec.sampling,
+                shots_per_point=run.get("committed_fixed_budget", spec.sampling.shots_per_point),
+                root_seed=run.get("root_seed", spec.sampling.root_seed),
+            ),
+        )
         binding = _bind_plan(
-            plan, config, {"science_id": run["science_id"], "configuration": spec.to_dict()}, refs
+            plan,
+            config,
+            {"science_id": run["science_id"], "configuration": effective.to_dict()},
+            refs,
         )
         _check_environment(run, spec.cases)
         identity = {key: run[key] for key in ("experiment_id", "kind", "run_id", "revision")}
         for reference in binding["references"].values():
-            arms[name, reference.reference_id] = reference, spec.sampling.shots_per_point, identity
+            arms[name, reference.reference_id] = (
+                reference,
+                effective.sampling.shots_per_point,
+                identity,
+            )
         seen_names.add(name)
         seen_ids.add(run_id)
     return arms
@@ -1067,6 +1098,10 @@ def _import_simulation(table: list[dict], arms: dict) -> list[dict]:
 def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> dict:
     """Revalidate a trusted compact export against the local source and plan."""
     metadata = _read_json(directory / "plot_metadata.json")
+    if metadata.get("schema_version") == 2:
+        from .dataset_report import redraw as redraw_dataset
+
+        return redraw_dataset(family, directory, output, root=root)
     kind = metadata["scope"]
     if (
         kind not in SCOPES
@@ -1111,6 +1146,7 @@ def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> 
 def main(family: str, argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--dataset", type=Path, help="Durable schema-v3 dataset directory.")
     inputs.add_argument(
         "--run-dir",
         type=Path,
@@ -1125,15 +1161,51 @@ def main(family: str, argv: list[str] | None = None) -> int:
     inputs.add_argument("--counts-dir", type=Path, help="Redraw a verified compact counts export.")
     parser.add_argument("--counts-only", action="store_true", help="Export counts without TeX.")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--distance", type=int)
+    parser.add_argument("--p")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--case-id")
+    parser.add_argument("--interval", choices=("wilson", "clopper_pearson"))
+    parser.add_argument("--allow-incomplete", action="store_true")
+    parser.add_argument("--pilot", action="store_true", help="Label a bounded dataset pilot.")
+    parser.add_argument(
+        "--audit", action="store_true", help="Stream and recount committed dataset rows."
+    )
     args = parser.parse_args(argv)
+    dataset_filters = (args.distance, args.p, args.seed, args.case_id, args.interval)
+    if args.dataset is None and (
+        any(value is not None for value in dataset_filters)
+        or args.allow_incomplete
+        or args.pilot
+        or args.audit
+    ):
+        parser.error("Selection, interval, pilot and recount arguments require --dataset")
     if args.counts_dir is not None and args.counts_only:
         parser.error("--counts-dir redraw renders figures and cannot use --counts-only")
     try:
-        evidence = (
-            redraw(family, args.counts_dir, args.output_dir)
-            if args.counts_dir is not None
-            else report(family, args.run_dir or [], args.output_dir, counts_only=args.counts_only)
-        )
+        if args.dataset is not None:
+            from .dataset_report import report as report_dataset
+
+            evidence = report_dataset(
+                family,
+                args.dataset,
+                args.output_dir,
+                method=args.interval or "wilson",
+                distance=args.distance,
+                p=args.p,
+                seed=args.seed,
+                case_id=args.case_id,
+                counts_only=args.counts_only,
+                allow_incomplete=args.allow_incomplete,
+                pilot=args.pilot,
+                audit=args.audit,
+            )
+        elif args.counts_dir is not None:
+            evidence = redraw(family, args.counts_dir, args.output_dir)
+        else:
+            evidence = report(
+                family, args.run_dir or [], args.output_dir, counts_only=args.counts_only
+            )
     except (OSError, ValueError, RuntimeError, KeyError, subprocess.CalledProcessError) as exc:
         parser.exit(2, f"reproduction analysis: {exc}\n")
     artifacts = "counts and provenance" if args.counts_only else "PDF and PNG"

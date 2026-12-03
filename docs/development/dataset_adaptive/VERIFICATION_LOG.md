@@ -170,3 +170,33 @@ with `QEC_P=.001:.002`, a 16-shot fixed cap, and two CPUs. Exit 0 with
 CLI recounted all 32 rows, and both points recorded spawned imports from
 the installed package with compact default logging. Evidence files are
 `D04-bootstrap*.log` and `D04-installed-*`. This test used a local fixture.
+
+D04 was pushed and read back at `9da0d2c5d7aef1f243999ee254558ffd6ff984fe`.
+
+## D05 · 2026-12-04 JST
+
+```bash
+python -m pytest tests/reproduction tests/benchmark/test_{dataset_identity,dataset_config,paper_config,paper_relay}.py -q -rs --tb=short
+python -m reproduction.common.references verify --role counts --role circuit
+python -m reproduction.common.plan
+```
+
+Exit 0, 115 passed in 21.97 s with unchanged audited source and test
+inputs (`D05-final.json`). The canonical inventory reports 15 surface,
+117 color, and 10 BB144 arms and retains all 37 original primary reference
+arms. All ten pinned Relay circuits and tracked reference counts verified.
+The historical plan, fixed configs, source data, native requirements and
+accepted reports were compared against stable `main`.
+
+An actual color run at d=3, r=12, p=.003 used 13 accepted shots and
+observed 3 mismatches. Its shot-cap policy completed with requested
+precision unmet. The pinned reference remained 1,050 mismatches in
+5,882 shots. Counts-only with audit and a portable redraw both exited 0
+and produced PDF and PNG (`D05-smoke-counts/`, `D05-smoke-figure/`).
+The independent 10-test analysis gate separately exercised unequal budgets
+through the dataset and legacy CLIs, actual rsmf redraw, stale-generation
+and forged-manifest rejection, incomplete data and ambiguous seed
+variants, Wilson and Clopper–Pearson, and the source BB observable
+transform. The analyzer binds audited generations and checks the pinned
+model-building sources. An initial lint run flagged a set construction.
+The final lint and diff checks passed.

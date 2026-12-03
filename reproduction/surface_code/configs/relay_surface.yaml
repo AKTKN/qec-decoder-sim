@@ -1,0 +1,58 @@
+schema_version: 3
+experiment:
+  name: relay_surface_z_uniform
+  circuit:
+    provider: builtin.relay_paper_memory
+    provider_version: 1
+    parameters:
+      family: surface
+      p_values: [0.001, 0.002, 0.003, 0.004, 0.005]
+      rounds: 11
+      memory_basis: Z
+      noise_profile: relay.uniform_circuit.v1
+      artifact_manifest: ../reference/sources.json
+sampling:
+  backend: dem
+  root_seed: 20261203
+  max_shots: 100000000
+  max_errors: 1600
+  target_relative_ci_half_width: 0.05
+  confidence_level: 0.95
+  error_metric: logical_mismatch
+decoders:
+  - id: pymatching
+    adapter: pymatching
+    views: [z_only]
+    parameters:
+      enable_correlations: false
+  - id: relay_bp
+    adapter: paper_relay_check_matrices
+    views: [xyz, z_only]
+    parameters:
+      input_dem: raw
+      alpha: 1.0
+      gamma0: 0.65
+      gamma_dist_interval: [-0.25453802248, 0.98518104204]
+      pre_iter: 80
+      num_sets: 300
+      set_max_iter: 60
+      stop_nconv: 5
+    mode_overrides:
+      z_only:
+        input_dem: decomposed
+execution:
+  cpus: 96
+  memory_limit: auto
+  logging:
+    level: summary
+storage:
+  path: ../outputs/relay_surface_z_uniform
+  format: parquet
+  scratch_directory: auto
+  checkpoint_interval: 5m
+  compaction: auto
+  save_detectors: false
+analysis:
+  metric: sinter_piece_error_per_round
+  confidence_level: 0.95
+  interval: wilson
