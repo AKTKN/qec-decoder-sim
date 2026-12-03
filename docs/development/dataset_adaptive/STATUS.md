@@ -12,9 +12,9 @@
 
 | Phase | Status |
 | --- | --- |
-| D00 | Baseline and independent design review passed |
-| D01 | Config and identity implementation next |
-| D02 | Pending |
+| D00 | Passed and published at `3b790febbd4152b2aa8f16f16159642ef8160363` |
+| D01 | Config, identity and independent review passed |
+| D02 | Transactions, stopping counts and logging next |
 | D03 | Pending |
 | D04 | Pending |
 | D05 | Pending |

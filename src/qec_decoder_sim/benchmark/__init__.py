@@ -22,6 +22,8 @@ from .providers import CircuitArtifact, CircuitProvider, DetectorInfo, Observabl
 
 if TYPE_CHECKING:
     from .api import RunResult, ShotResult, open_run, run
+    from .dataset.config import DatasetSpec
+    from .dataset.policy import StoppingPolicy
 
 __all__ = [
     "AnalysisSpec",
@@ -29,6 +31,7 @@ __all__ = [
     "CircuitProvider",
     "CircuitSpec",
     "CorrectionWeightSpec",
+    "DatasetSpec",
     "Decoder",
     "DecoderBatch",
     "DecoderDescriptor",
@@ -47,6 +50,7 @@ __all__ = [
     "SampleBlock",
     "SamplingIdentity",
     "ShotResult",
+    "StoppingPolicy",
     "ViewSpec",
     "build_circuit",
     "compile_decoder",
@@ -62,4 +66,12 @@ def __getattr__(name):
         from . import api
 
         return getattr(api, name)
+    if name == "DatasetSpec":
+        from .dataset.config import DatasetSpec
+
+        return DatasetSpec
+    if name == "StoppingPolicy":
+        from .dataset.policy import StoppingPolicy
+
+        return StoppingPolicy
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

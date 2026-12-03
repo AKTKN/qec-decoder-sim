@@ -44,3 +44,38 @@ LDPC and tqdm test overlay, and a separate official Chromobius 1.1.1
 comparison extension. The independent Stim probe selected `stim._stim_sse2`
 with binary SHA-256
 `97494a730aa9c2bbc8aae4053cd1beb21aca5f076f4ae95e440733baa8fa2d89`.
+
+D00 was pushed and read back at `3b790febbd4152b2aa8f16f16159642ef8160363`.
+A separate immutable source export of stable main produced a 28-row interrupted
+legacy test checkpoint (run ID
+`bd8eb968f1c511342bcce1a6bc9a24301758f3b23cb051b7d3971c647d5b9edf`).
+D02 uses this same checkpoint to test compatibility.
+
+## D01 · 2026-12-04 JST
+
+The config gate resolved 117 color points and prepared all ten pinned Relay
+circuit assets. The root repeated the combined config, identity, and
+reference tests with the audited worktree source in `qec-decoder-sim`:
+
+```bash
+python -m pytest tests/benchmark/test_dataset_config.py tests/benchmark/test_dataset_identity.py \
+  tests/benchmark/test_config.py tests/benchmark/test_paper_config.py \
+  tests/reproduction/test_references.py tests/reproduction/test_plan.py -q -rs --tb=short
+```
+
+Exit 0, 113 passed with identical audited source hashes before and after.
+Ruff and `git diff --check` passed. Evidence is in `D01-root.json` and
+`D01-config-float-review.json`. A preliminary evidence-reader snippet
+failed on the recorded manifest's list shape. The corrected checks verified
+both test exit codes and both before/after identities.
+
+Independent review exercised a real Relay case with and without a
+co-selected decoder requiring a decomposed DEM. Full case and point IDs
+were stable across that selection and a cap change. Review found a slug
+validation mismatch, unreported float underflow in YAML, missing native
+wrapper fingerprints, and orphaned case stages after a hard kill. The
+fixes align parser and repository rules, validate the v3 numeric lexeme,
+hash the native package's Python code, and clean interrupted stages under
+the point lock. Regressions cover wrapper identity changes, injected 12-hex
+collisions, incompatible sampler fingerprints, and real concurrent root
+initialization. Accepted reports and pinned reference files have no diffs.
