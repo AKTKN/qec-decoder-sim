@@ -350,3 +350,11 @@ def test_dispatch_loader_preserves_legacy_float_loading(tmp_path, version):
     path = tmp_path / "legacy.yaml"
     path.write_text(f"schema_version: {version}\np_values: [1.0e-10000]\n")
     assert load_config_yaml(path)["p_values"] == [0.0]
+
+
+def test_paper_bb_rejects_single_bit_analysis(tmp_path):
+    config, manifest = _paper_configuration(tmp_path, "bb144")
+    config["analysis"] = {"metric": "logical_bit_parity_per_round"}
+
+    with pytest.raises(ValueError, match="requires a single observable"):
+        DatasetSpec.from_mapping(config, base_dir=manifest.parent.parent / "configs")

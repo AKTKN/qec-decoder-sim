@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import psutil
@@ -40,6 +41,11 @@ from .repository import (
     store_path,
 )
 
+if TYPE_CHECKING:
+    import pyarrow as pa
+
+    from .reader import DatasetBatch, DatasetShot
+
 
 @dataclass(frozen=True, slots=True)
 class PointOutcome:
@@ -70,6 +76,24 @@ class DatasetRunResult:
     @property
     def decoder_rows(self) -> int:
         return sum(point.decoder_rows for point in self.points)
+
+    def summary(self, **filters) -> pa.Table:
+        """Read a typed summary of the current committed dataset."""
+        from .reader import open_dataset
+
+        return open_dataset(self.path).summary(**filters)
+
+    def iter_batches(self, *, rows_per_batch: int = 4096, **filters) -> Iterator[DatasetBatch]:
+        """Read the current committed batches for the supplied dataset filters."""
+        from .reader import open_dataset
+
+        return open_dataset(self.path).iter_batches(rows_per_batch=rows_per_batch, **filters)
+
+    def iter_shots(self, *, rows_per_batch: int = 4096, **filters) -> Iterator[DatasetShot]:
+        """Read the current committed shots for the supplied dataset filters."""
+        from .reader import open_dataset
+
+        return open_dataset(self.path).iter_shots(rows_per_batch=rows_per_batch, **filters)
 
 
 def _select(spec, distances, p_values, decoders, modes, constructions, policy):

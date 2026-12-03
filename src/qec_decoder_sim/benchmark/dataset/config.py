@@ -201,8 +201,10 @@ class DatasetSpec:
         logging = parse_logging(execution.pop("logging", {}))
         display = _mapping(root.get("analysis", {}), "analysis", optional=_ANALYSIS_FIELDS)
         analysis = DatasetAnalysisSpec(**{"metric": _METRICS[provider], **display})
-        if provider == BB_PROVIDER and analysis.metric == "logical_bit_parity_per_round":
-            raise ValueError("Gong BB block analysis requires a block or Sinter transform")
+        if analysis.metric == "logical_bit_parity_per_round" and any(
+            isinstance(point, CircuitSpec) and point.k != 1 for point in points
+        ):
+            raise ValueError("Logical bit parity analysis requires a single observable")
         return cls(
             name=experiment["name"],
             generator=provider,

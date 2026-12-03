@@ -213,6 +213,8 @@ def fake_cluster(tmp_path):
                     "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
                     "RAYON_NUM_THREADS")}}), file=handle, flush=True)
         if module.endswith(".deployment"):
+            if int(os.environ.get("FAKE_VERIFY_STATUS", "0")) != 0:
+                sys.exit(int(os.environ["FAKE_VERIFY_STATUS"]))
             print("a" * 40)
         elif running:
             if "FAKE_WAIT" in os.environ:
@@ -266,7 +268,7 @@ def test_launcher_fake_qsub_passes_args_env_and_exit_code(fake_cluster, selector
     assert check["args"] == ["verify", "--checkout", env["PBS_O_WORKDIR"], "--log-identity"]
     assert run["module"] == "qec_decoder_sim.benchmark"
     assert run["args"] == ["run", config, "--revision", "a" * 40] + (
-        ["--cpus", override] if override else []
+        [f"--cpus={override}"] if override else []
     )
     assert run["pid"] == int(Path(env["FAKE_JOB_PID"]).read_text())
     assert all(call["cwd"] == env["PBS_O_WORKDIR"] for call in (check, run))
@@ -332,3 +334,107 @@ def test_launcher_exec_delivers_scheduler_sigterm(fake_cluster):
         if process.poll() is None:
             process.kill()
             process.communicate(timeout=5)
+
+
+def test_dataset_launcher_keeps_directives_and_passes_pbs_overrides(fake_cluster, tmp_path):
+    assert LAUNCHER.read_text().splitlines()[:6] == [
+        "#!/usr/bin/env bash",
+        "#PBS -N qec_benchmark",
+        "#PBS -l select=1:ncpus=96",
+        "#PBS -l walltime=24:00:00",
+        "#PBS -o logs/qec_simulation.o",
+        "#PBS -e logs/qec_simulation.e",
+    ]
+    env, config = fake_cluster
+    marker = tmp_path / "shell-expansion"
+    literal = f"$(touch {marker})"
+    env.update(
+        QEC_DISTANCE="5:19",
+        QEC_P=f"0.001:2e-3:{literal}",
+        QEC_MAX_SHOTS="1000000000",
+        QEC_MAX_ERRORS="none",
+        QEC_TARGET_RELATIVE_CI_HALF_WIDTH="0.035",
+        QEC_MEMORY_LIMIT="90GiB",
+        QEC_LOG_LEVEL="summary",
+    )
+    completed = subprocess.run(
+        ["qsub", "-v", f"CONFIG_FILE={config}", str(LAUNCHER)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert not marker.exists()
+    deployment, benchmark = [
+        json.loads(line) for line in Path(env["FAKE_TRACE"]).read_text().splitlines()
+    ]
+    assert deployment["args"][0] == "verify"
+    assert benchmark["args"] == [
+        "run",
+        config,
+        "--revision",
+        "a" * 40,
+        "--distance=5",
+        "--distance=19",
+        "--p=0.001",
+        "--p=2e-3",
+        f"--p={literal}",
+        "--max-shots=1000000000",
+        "--max-errors=none",
+        "--target-relative-ci-half-width=0.035",
+        "--memory-limit=90GiB",
+        "--log-level=summary",
+    ]
+
+
+@pytest.mark.parametrize("value", ["", "5:", ":5", "5::19", "5\n7", "5\r7"])
+def test_dataset_launcher_refuses_invalid_selector_lists(fake_cluster, value):
+    env, config = fake_cluster
+    env["QEC_DISTANCE"] = value
+    completed = subprocess.run(
+        ["qsub", "-v", f"CONFIG_FILE={config}", str(LAUNCHER)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert completed.returncode != 0
+    assert "QEC_DISTANCE" in completed.stderr
+    assert not Path(env["FAKE_ACTIVATION"]).exists()
+    assert not Path(env["FAKE_TRACE"]).exists()
+
+
+def test_dataset_launcher_requires_verified_wheel_before_run(fake_cluster):
+    env, config = fake_cluster
+    env.update(QEC_DISTANCE="5", FAKE_VERIFY_STATUS="74")
+    completed = subprocess.run(
+        ["qsub", "-v", f"CONFIG_FILE={config}", str(LAUNCHER)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert completed.returncode == 74
+    [check] = [json.loads(line) for line in Path(env["FAKE_TRACE"]).read_text().splitlines()]
+    assert check["module"] == "qec_decoder_sim.benchmark.deployment"
+
+
+def test_launcher_passes_a_dash_prefixed_config_as_a_path(fake_cluster):
+    env, _ = fake_cluster
+    config = "--dataset.yaml"
+    (Path(env["PBS_O_WORKDIR"]) / config).write_text("schema_version: 3\n")
+    completed = subprocess.run(
+        ["qsub", "-v", f"CONFIG_FILE={config}", str(LAUNCHER)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert completed.returncode == 0, completed.stderr
+    _, benchmark = [json.loads(line) for line in Path(env["FAKE_TRACE"]).read_text().splitlines()]
+    assert benchmark["args"] == ["run", f"./{config}", "--revision", "a" * 40]

@@ -24,6 +24,13 @@ if TYPE_CHECKING:
     from .api import RunResult, ShotResult, open_run, run
     from .dataset.config import DatasetSpec
     from .dataset.policy import StoppingPolicy
+    from .dataset.reader import (
+        DatasetBatch,
+        DatasetCaseSnapshot,
+        DatasetResult,
+        DatasetShot,
+        open_dataset,
+    )
     from .dataset.runner import DatasetRunResult, preflight_dataset, run_dataset
 
 __all__ = [
@@ -32,7 +39,11 @@ __all__ = [
     "CircuitProvider",
     "CircuitSpec",
     "CorrectionWeightSpec",
+    "DatasetBatch",
+    "DatasetCaseSnapshot",
+    "DatasetResult",
     "DatasetRunResult",
+    "DatasetShot",
     "DatasetSpec",
     "Decoder",
     "DecoderBatch",
@@ -57,6 +68,7 @@ __all__ = [
     "build_circuit",
     "compile_decoder",
     "decoder_requirements",
+    "open_dataset",
     "open_run",
     "preflight_dataset",
     "prepare_circuit",
@@ -82,4 +94,14 @@ def __getattr__(name):
         from .dataset import runner
 
         return getattr(runner, name)
+    if name in {
+        "DatasetBatch",
+        "DatasetCaseSnapshot",
+        "DatasetResult",
+        "DatasetShot",
+        "open_dataset",
+    }:
+        from .dataset import reader
+
+        return getattr(reader, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

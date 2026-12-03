@@ -7,7 +7,11 @@ from collections.abc import Mapping
 _TRANSITIONS = {
     "__init__.py": (
         "f69d3d5fd51c60b827134c64b7a8703c74cb92f4e33f19623b7636e820c15e15",
-        "b5ef84e1394357a4c77761f26f76390c1df0ddf940f51fba6e5e6a04d49c8ccd",
+        "af746d1ba0e1130b6e506c14bd71453a43159d12b613d4ec70054a2cf14c17fa",
+    ),
+    "__main__.py": (
+        "6cd426f77b3edb832a678c1e3d6efe89c9a67ee454bc5eb28b04080fbe1a6c31",
+        "52d8d91f7dacb00cac6a5da4c159838bd484a3fd6c834ecea17fe6d47d9eb875",
     ),
     "api.py": (
         "09209cb3061b7b5f52acdffad3207353a17b95e15567c934bd9e0cc9b2fc494e",
