@@ -205,3 +205,23 @@ shared raw-DEM shots per physical point, including separate direct
 PyMatching predictions. Review found no blocking defect. The initial
 research probe confirmed all Relay result fields with exact raw DEMs and
 observed about 111 MiB peak process RSS. The original native pins suffice.
+
+## P04 four-arm serial execution · 2026-12-03 JST
+
+The gate ran from the repository root in `qec-decoder-sim` with
+`PYTHONPATH="$PWD/src"`. The command was `python -m pytest
+tests/benchmark/test_serial.py tests/benchmark/test_statistics.py -q -rs
+--tb=short`. It started at 19:39:09 JST, exited 0, and reported 6 passed,
+0 failed and 0 skipped. The unchanged `P04-verified.json` manifest SHA-256
+is `d4b29f200f83a28ca6001d5ce4d1283a4acf256b92ca95138baebd827ee3dcac`.
+Targeted Ruff exited 0.
+
+All four native arms received views of the same physical shots spanning two
+independent sampling blocks. IDs, truth, predictions, original prior costs
+and Relay metadata matched the direct native checks. Partitioned serial tasks
+gave equal endpoint counts. Tests cover multiple observables, zero failures,
+and inclusion of unconverged shots. The independent reviewer reproduced a
+shape broadcast when an external decoder changed its descriptor during
+decoding. The executor now snapshots its schema when it constructs the
+decoder and validates each output against that snapshot. A regression test
+requires rejection before copy or aggregation.

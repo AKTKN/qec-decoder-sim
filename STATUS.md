@@ -5,20 +5,20 @@
 | Field | Value |
 | --- | --- |
 | State | IN_PROGRESS |
-| Current phase | P03 |
+| Current phase | P04 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P03 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P02 `e6c8d5a6a6128e85d11858989b13d10aa5cc1992` |
+| Last verified source identity | P04 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last published phase SHA | P03 `b45118a8f59277df53ad878a548b4a51abf9a93d` |
 | Active run / immutable science revision | None |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish P03, then run the four-arm serial reference gate.
+Publish P04, then verify spawn scheduling, calibration, and byte bounds.
 
 ## Phase ledger
 
@@ -27,8 +27,8 @@ Publish P03, then run the four-arm serial reference gate.
 | P00 | PUBLISHED | Independent review completed | `9ab9af927bdd94604ead5c9e263753bd6171557e` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P01 | PUBLISHED | Independent review completed | `385e2d138397ae6bfb681152898ac67aa55cc017` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P02 | PUBLISHED | Independent review completed | `e6c8d5a6a6128e85d11858989b13d10aa5cc1992` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P03 | VERIFIED | Independent review completed | Pending publication | — |
-| P04 | NOT_STARTED | — | — | — |
+| P03 | PUBLISHED | Independent review completed | `b45118a8f59277df53ad878a548b4a51abf9a93d` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
+| P04 | VERIFIED | Independent review completed | Pending publication | — |
 | P05 | NOT_STARTED | — | — | — |
 | P06 | NOT_STARTED | — | — | — |
 | P07 | NOT_STARTED | — | — | — |
@@ -38,6 +38,10 @@ Publish P03, then run the four-arm serial reference gate.
 
 | Task ID | Agent / parent | Writable paths | Dependency | State / evidence |
 | --- | --- | --- | --- | --- |
+| P04 | Root | serial.py, statistics.py and tests | P02 and P03 | Verified six tests |
+| P05-W | Worker implementer / root | runtime/workers.py and worker tests | P04 | Design prepared |
+| P05-RC | Resource implementer / root | runtime/resources.py, tuning.py and tests | P04 | Design prepared |
+| P06-C | Codec implementer / root | storage/codec.py and codec tests | P05 | Isolated draft |
 | P02-P | Provider implementer / root | prepare.py, providers/, dem.py and provider tests | P01 | 42 tests passed; writer closed |
 | P02-S | Root | sampling.py and sampling tests | P01 | 46-test combined gate passed |
 | P03-PM | PyMatching implementer / root | adapters/pymatching.py and native tests | P01 | 7 native tests passed; writer closed |
