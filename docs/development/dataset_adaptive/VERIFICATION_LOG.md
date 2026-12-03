@@ -338,3 +338,43 @@ correct key. The final simulation hashes, published inputs and historical
 reports were compared with their frozen or stable-main counterparts.
 PBS compute-node and shared-storage checks remain at the
 `READY_FOR_CLUSTER_PILOT` gate.
+
+## Main integration · 2026-12-04 JST
+
+Merged the published dataset tip `511af7d2db982096b83f529ab88c6db5e1763817`
+and PBS submission tip `a859ffe2bfe3d954cf41167e5ea5fbc3867d9ba4` into
+`main`, preserving both histories. Deployment checkout
+`d7051273a81d44eb6af568b1eb2a67569f9f03c9` contains both features. The
+handoff resolution keeps the dataset commands and explains how to select
+a YAML in the editable PBS script.
+
+Git comparisons verified that the deployment's package, tracked launcher,
+dependency requirements, and reproduction inputs match the D07 release
+`97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc`. The original accepted reports,
+decoder adapters, circuit providers and pinned references matched the prior
+main baseline. Shell syntax passed for both launch scripts and all 12
+documented Bash blocks. Reference verification passed for the pinned counts
+and ten cached Relay circuits.
+
+`bash scripts/cluster/bootstrap.sh --verify-only` passed on the integrated
+checkout with `pip check`. The existing wheel and native build receipts
+verified, including wheel SHA-256
+`0dab116229fcfb20929e7bc6322034b312d50f532b043d5c594be9a1b1238d0d`.
+From outside the source tree, with `PYTHONPATH` unset, a local PBS fixture
+ran the editable submission script using a YAML path containing a space.
+The script invoked the verified launcher and selected two schema-v3
+Chromobius cases at d=3, p=.003 and p=.005. Both reached a 16-shot fixed cap.
+The installed CLI recounted 32 committed rows. Both stores recorded
+spawned-worker imports from the installed wheel and used compact logging.
+
+The full first-party suite ran in `qec-decoder-sim` with the merged worktree
+source, the existing isolated legacy test overlay, and the stock Chromobius
+comparison extension. `python -m pytest tests -q -rs --tb=short` exited 0
+with 594 passes, one conditional skip for the missing-Chromobius import path,
+and the expected bit-flip-model warning in 183.47 seconds. The audited input
+snapshot contained 354 files and matched before and after the run.
+The `pytest.json` report SHA-256 is
+`39fd4ca8d3e75e11675073e45cc54d46d94f49c618990e3267888b088741f71c`.
+
+Evidence is under `build/dataset-pbs-main-evidence/` in the original clone.
+Actual compute-node PBS execution remains a separate pilot gate.

@@ -1,6 +1,6 @@
 # Repository status
 
-## Stable main integration
+## Original stable-main integration
 
 The stable baseline contains the three completed workstreams in their
 original order. The previous `origin/main` at
@@ -21,7 +21,7 @@ adapters cover PyMatching, Relay-BP, and Chromobius with the
 [supported pairings](README.md). Reproduction workflows add pinned reference
 circuits and counts, PBS resource detection, and analysis configurations.
 
-## Integration verification
+## Baseline integration verification
 
 The tested application and experiment inputs match the R06 tip above.
 Integration refreshes documentation and removes five obsolete generated
@@ -60,7 +60,7 @@ Earlier implementation and verification records remain in the
 [surface verification ledger](docs/development/VERIFICATION_LOG.md),
 [extension status](docs/development/code_family_extension/STATUS.md), and
 [cluster reproduction status](docs/development/cluster_reproduction/STATUS.md).
-The production reproduction configuration is anchored to scientific
+The fixed-budget R06 reproduction configuration is anchored to scientific
 execution revision `e07599674f8458418d9e87c494633ddc29fcf223`.
 
 ## Cluster and dataset status
@@ -68,14 +68,15 @@ execution revision `e07599674f8458418d9e87c494633ddc29fcf223`.
 The stable-main workflow retains its historical R06 gate and pilot
 evidence. See the [original R06 handoff](https://github.com/AKTKN/qec-decoder-sim/blob/bba3215e4c0eb17b684d3967e0506cf480b34cab/docs/development/cluster_reproduction/CLUSTER_HANDOFF.md).
 
-Workstream D has passed the local verification gates on
-`feat/dataset-adaptive-sampling` and is `READY_FOR_CLUSTER_PILOT`.
-Executable release `97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc`
-has a verified wheel and preserves the D06 pilot simulation inputs.
-The feature branch includes the canonical sweep configs, dataset reader,
-adaptive continuation, compact logs, and reference analysis with independent
-simulation budgets. The [dataset verification ledger](docs/development/dataset_adaptive/VERIFICATION_LOG.md)
-records the passing native suite, installed pilots, and portable comparisons.
+Workstream D and the configurable PBS submission script are integrated on
+`main`. The pinned deployment checkout is `d7051273a81d44eb6af568b1eb2a67569f9f03c9`. The
+installed wheel built from `97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc` verifies against that checkout.
+Dataset sweeps support adaptive continuation, compact logs, and reference
+comparisons using each simulation's committed counts.
+
+The status is `READY_FOR_CLUSTER_PILOT`. The
+[dataset verification ledger](docs/development/dataset_adaptive/VERIFICATION_LOG.md)
+records the merge validation, installed pilots and portable comparisons.
 
 Actual PBS allocation, compute-node execution, and shared-filesystem
 checkpoint behavior are the remaining cluster pilot checks. Follow the

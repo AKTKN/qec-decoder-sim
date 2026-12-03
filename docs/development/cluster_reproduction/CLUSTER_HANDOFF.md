@@ -35,7 +35,7 @@ qec_worktree=$(
     https://github.com/AKTKN/qec-decoder-sim|git@github.com:AKTKN/qec-decoder-sim|ssh://git@github.com/AKTKN/qec-decoder-sim) ;;
     *) printf 'Unexpected origin %s\n' "$qec_origin" >&2; exit 1 ;;
   esac
-  qec_frozen=97a7dc5d2f438ec1463e7d31be2ee63473d8ddfc
+  qec_frozen=d7051273a81d44eb6af568b1eb2a67569f9f03c9
   qec_ref=refs/heads/main
   [[ "$qec_frozen" =~ ^[0-9a-f]{40}$ ]]
   git -C "$qec_clone" fetch --no-tags origin "$qec_ref" >&2
