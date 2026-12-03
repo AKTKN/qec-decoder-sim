@@ -1,0 +1,13 @@
+{
+  "aggregate_cases": 48,
+  "decoder_rows": 480000,
+  "physical_points": 12,
+  "revision": "6ecf31ba42ccc15a081518e6b0f8f09a9f978b73",
+  "shots_per_case": 10000,
+  "truth_verification": "Every stored observable matched exact fixed-block full DEM replay",
+  "unique_physical_shots": 120000,
+  "valid_shot_id_range": [
+    0,
+    9999
+  ]
+}

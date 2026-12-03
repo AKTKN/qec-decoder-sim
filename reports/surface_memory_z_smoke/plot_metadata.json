@@ -1,0 +1,29 @@
+{
+  "analysis_source_sha256": "5596c66d5e18484988248b697d3908c3196a810a26522fe5a00d09e9218da6db",
+  "formats": {
+    "pdf": {
+      "name": "logical_error_per_round.pdf",
+      "sha256": "cd10c4ccf7e61821b4449348c397cac22373f3502a0696a6b82526b3b55ccd37"
+    },
+    "png": {
+      "name": "logical_error_per_round.png",
+      "sha256": "2c981f78d7ed82b5c60aa296077cb3b7dce1f50ff0552cf5eaffe1f12d45b75d"
+    }
+  },
+  "formatter": {
+    "aspect_ratio": 0.76,
+    "documentclass": "\\documentclass[twocolumn,10pt]{revtex4-2}",
+    "wide": true
+  },
+  "interval": {
+    "confidence_level": 0.95,
+    "method": "two-sided Clopper-Pearson exact binomial"
+  },
+  "matplotlib": "3.11.2",
+  "parity_transform": "q = (1 - (1 - 2*k/n)**(1/rounds))/2, rounds=d",
+  "png_dpi": 200,
+  "rsmf": "0.2.1",
+  "scipy": "1.18.1",
+  "summary_sha256": "5821639f2f4cb72419cb3c53ec952fa1f96d76fac411b72d58dcbb25c4646a12",
+  "zero_failure_marker": "Downward limit at the transformed upper interval endpoint."
+}

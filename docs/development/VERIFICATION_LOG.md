@@ -307,3 +307,49 @@ orderly exit 130 after 96 durable rows and a successful resume at a different
 CPU budget to 1,536 unique rows. The science identity and every preexisting
 payload were preserved. The final baseline YAML freezes 10,000 shots per
 point, seed 20261203, and the agreed native settings. Its CPU budget is eight.
+
+## P08 fixed experiment and rsmf report · 2026-12-03 JST
+
+The coordinator executed published source revision
+`6ecf31ba42ccc15a081518e6b0f8f09a9f978b73`. The run ID is
+`ebcd6708607f8a23c8480b819c652ab3c0f729faa62b4336775a16cec73b76eb`.
+It started at 19:51:53 JST, ran under the named Conda environment with
+`PYTHONPATH="$PWD/src"` and single-threaded native pool settings, and
+exited 0 in 273.71 seconds. The coordinator and seven workers ran within the
+eight-CPU budget. The run had zero pool restarts. Its final generation 2
+contains four Parquet segments from 1,523 task deliveries. The observed
+maximum worker RSS was 209,883,136 bytes. Peak reserved IPC result bytes
+were 3,196,416, and peak accounted writer bytes were 66,993,232.
+
+| Actual command from the repository root in `qec-decoder-sim` | Exit | Verification |
+| --- | ---: | --- |
+| `bash examples/surface_memory_z/run.sh examples/surface_memory_z/baseline_10k.yaml --revision 6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` | 0 | All 480,000 decoder rows committed. |
+| `python examples/surface_memory_z/analyze.py --run-dir results/surface_memory_z_smoke --output-dir reports/surface_memory_z_smoke` | 0 | Checked all 120,000 valid physical inputs across 12 points, exactly 10,000 rows with IDs 0–9,999 for each of 48 cases, and all truth bits against the fixed raw Stim DEM replay. Generated the 48-row CSV and actual rsmf PDF and PNG. |
+| `python examples/surface_memory_z/analyze.py --counts reports/surface_memory_z_smoke/summary.csv --output-dir build/surface_memory_z_redraw` | 0 | The independent redraw command succeeded. `cmp` confirmed identical PNG bytes. |
+| `python -u build/verification/P08-R/audit.py results/surface_memory_z_smoke reports/surface_memory_z_smoke 6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` | 0 | Independent direct Parquet and native replay audit verified all counts and 96 native spot checks, including original costs and applicable metadata. Exact beta-quantile intervals and parity-transformed values matched the CSV. |
+| `python -u build/verification/P08-R/artists.py reports/surface_memory_z_smoke` | 0 | Verified panel order, legends, 29 observed intervals, and 19 disconnected zero-failure limits. PDF rasterization matched the PNG pixel for pixel. |
+
+The root and independent reviewer inspected the visible 1,377 × 1,061 PNG
+and confirmed the panel assignments, shared axes, distance legend and
+interval markers. The run retained the 19 cases with no observed logical
+errors and all 14 nonconverged Relay rows (13 in xyz and one in z-only).
+Counts and statistics use all valid trials. Full per-case results and the
+caption are in the [report](../../reports/surface_memory_z_smoke/README.md).
+
+| Evidence | SHA-256 |
+| --- | --- |
+| `P08-run.json` tested-source manifest | `c20dc775dc278fbcbd1a1bf9c9b476a874737f5d6f70e37cd94849e361293caa` |
+| `P08-analysis.json` tested-source manifest | `2d5b01e7b00f41dc12bc2c198b207efd4aa19a3d4aa76d146dabdac4923fcd37` |
+| `P08-redraw.json` tested-source manifest | `e37e93fda0dda525292290f532c36f96a5b26f33167bdfffb9c9d6d5f66066a2` |
+| `P08-R-independent-audit.json` evidence file | `38948f709088a512bc26f2cab551725dc5692f3990dab1d3bcd4b85e0618e27d` |
+| `P08-R-independent-artists.json` evidence file | `661f9cbc7ec02e6e75c3765ba1ef841481e932485842ae8a25e1d7cae9d6f618` |
+| Summary CSV | `5821639f2f4cb72419cb3c53ec952fa1f96d76fac411b72d58dcbb25c4646a12` |
+| Vector PDF | `cd10c4ccf7e61821b4449348c397cac22373f3502a0696a6b82526b3b55ccd37` |
+| Rendered PNG | `2c981f78d7ed82b5c60aa296077cb3b7dce1f50ff0552cf5eaffe1f12d45b75d` |
+
+All source-manifest checks were unchanged with no missing paths. The report
+inventory records raw Parquet checksums and environment and execution
+provenance. User review of the actual figure remains pending.
+
+The report's CSV keeps the analyzer's CRLF record terminators in Git. The
+path-specific attribute preserves the verified CSV bytes across checkouts.

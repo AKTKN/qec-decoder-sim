@@ -1,0 +1,173 @@
+cases:
+- adapter: pymatching
+  decoder: pymatching
+  id: pymatching:xyz
+  metadata: []
+  mode: xyz
+  parameters:
+    enable_correlations: true
+- adapter: pymatching
+  decoder: pymatching
+  id: pymatching:z_only
+  metadata: []
+  mode: z_only
+  parameters:
+    enable_correlations: false
+- adapter: relay_bp
+  decoder: relay_bp
+  id: relay_bp:xyz
+  metadata:
+  - relay_bp.iterations
+  - relay_bp.converged
+  mode: xyz
+  parameters:
+    alpha: null
+    alpha_iteration_scaling_factor: 1.0
+    data_scale_value: null
+    explicit_gammas: null
+    gamma0: 0.1
+    gamma_dist_interval:
+    - -0.24
+    - 0.66
+    implementation: RelayDecoderF64
+    logging: false
+    max_data_value: null
+    min_log_prior_ratio: null
+    num_sets: 300
+    pre_iter: 80
+    seed: 0
+    set_max_iter: 60
+    stop_nconv: 1
+    stopping_criterion: nconv
+- adapter: relay_bp
+  decoder: relay_bp
+  id: relay_bp:z_only
+  metadata:
+  - relay_bp.iterations
+  - relay_bp.converged
+  mode: z_only
+  parameters:
+    alpha: null
+    alpha_iteration_scaling_factor: 1.0
+    data_scale_value: null
+    explicit_gammas: null
+    gamma0: 0.1
+    gamma_dist_interval:
+    - -0.24
+    - 0.66
+    implementation: RelayDecoderF64
+    logging: false
+    max_data_value: null
+    min_log_prior_ratio: null
+    num_sets: 300
+    pre_iter: 80
+    seed: 0
+    set_max_iter: 60
+    stop_nconv: 1
+    stopping_criterion: nconv
+generator: stim.surface_code.rotated_memory_z
+name: surface_memory_z_baseline
+points:
+- distance: 5
+  noise:
+    after_clifford_depolarization: 0.0008
+    after_reset_flip_probability: 0.0008
+    before_measure_flip_probability: 0.0008
+    before_round_data_depolarization: 0.0008
+  p: 0.0008
+  rounds: 5
+- distance: 5
+  noise:
+    after_clifford_depolarization: 0.001
+    after_reset_flip_probability: 0.001
+    before_measure_flip_probability: 0.001
+    before_round_data_depolarization: 0.001
+  p: 0.001
+  rounds: 5
+- distance: 5
+  noise:
+    after_clifford_depolarization: 0.002
+    after_reset_flip_probability: 0.002
+    before_measure_flip_probability: 0.002
+    before_round_data_depolarization: 0.002
+  p: 0.002
+  rounds: 5
+- distance: 5
+  noise:
+    after_clifford_depolarization: 0.003
+    after_reset_flip_probability: 0.003
+    before_measure_flip_probability: 0.003
+    before_round_data_depolarization: 0.003
+  p: 0.003
+  rounds: 5
+- distance: 7
+  noise:
+    after_clifford_depolarization: 0.0008
+    after_reset_flip_probability: 0.0008
+    before_measure_flip_probability: 0.0008
+    before_round_data_depolarization: 0.0008
+  p: 0.0008
+  rounds: 7
+- distance: 7
+  noise:
+    after_clifford_depolarization: 0.001
+    after_reset_flip_probability: 0.001
+    before_measure_flip_probability: 0.001
+    before_round_data_depolarization: 0.001
+  p: 0.001
+  rounds: 7
+- distance: 7
+  noise:
+    after_clifford_depolarization: 0.002
+    after_reset_flip_probability: 0.002
+    before_measure_flip_probability: 0.002
+    before_round_data_depolarization: 0.002
+  p: 0.002
+  rounds: 7
+- distance: 7
+  noise:
+    after_clifford_depolarization: 0.003
+    after_reset_flip_probability: 0.003
+    before_measure_flip_probability: 0.003
+    before_round_data_depolarization: 0.003
+  p: 0.003
+  rounds: 7
+- distance: 9
+  noise:
+    after_clifford_depolarization: 0.0008
+    after_reset_flip_probability: 0.0008
+    before_measure_flip_probability: 0.0008
+    before_round_data_depolarization: 0.0008
+  p: 0.0008
+  rounds: 9
+- distance: 9
+  noise:
+    after_clifford_depolarization: 0.001
+    after_reset_flip_probability: 0.001
+    before_measure_flip_probability: 0.001
+    before_round_data_depolarization: 0.001
+  p: 0.001
+  rounds: 9
+- distance: 9
+  noise:
+    after_clifford_depolarization: 0.002
+    after_reset_flip_probability: 0.002
+    before_measure_flip_probability: 0.002
+    before_round_data_depolarization: 0.002
+  p: 0.002
+  rounds: 9
+- distance: 9
+  noise:
+    after_clifford_depolarization: 0.003
+    after_reset_flip_probability: 0.003
+    before_measure_flip_probability: 0.003
+    before_round_data_depolarization: 0.003
+  p: 0.003
+  rounds: 9
+sampling:
+  backend: dem
+  block_size: 256
+  root_seed: 20261203
+  seed_scheme_version: 1
+  shots_per_point: 10000
+schema_version: 1

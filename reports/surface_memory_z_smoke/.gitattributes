@@ -1,0 +1,2 @@
+# Keep the audited CSV's record terminators and byte checksum.
+summary.csv -text whitespace=cr-at-eol

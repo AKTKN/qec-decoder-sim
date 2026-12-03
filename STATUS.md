@@ -4,21 +4,21 @@
 
 | Field | Value |
 | --- | --- |
-| State | IN_PROGRESS |
-| Current phase | P07 |
+| State | VERIFYING_FIXED_EXPERIMENT |
+| Current phase | P08 |
 | Repository / worktree | `AKTKN/qec-decoder-sim`, primary worktree |
 | Base HEAD / branch | `cea5670142301cf832a17da05586929034068dd0`, `feat/benchmark-platform-v1` |
 | Publication remote / branch | `origin`, `feat/benchmark-platform-v1` |
 | Conda environment | `qec-decoder-sim`, Python 3.12.16 and pinned native wheels installed |
 | Codex IDE / runtime / delegation | VS Code extension 26.1117.41037, bundled app server 0.171.0-alpha.13, flat and nested delegation verified |
-| Last verified source identity | P07 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
-| Last published phase SHA | P06 `5600462f8421183989a4c1d807039c5a1bc8fe2c` |
-| Active run / immutable science revision | None |
+| Last verified source identity | P08 content manifest in [verification ledger](docs/development/VERIFICATION_LOG.md) |
+| Last published phase SHA | P07 `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` |
+| Active run / immutable science revision | `results/surface_memory_z_smoke`, run ID `ebcd6708607f8a23c8480b819c652ab3c0f729faa62b4336775a16cec73b76eb`, revision `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73`, coordinator PID 58624 exited 0 |
 | User acceptance | Not requested; not granted |
 
 ## Next concrete action
 
-Publish the verified release candidate. Then execute the fixed 10,000-shot baseline and audit its result and figure.
+Publish the verified [fixed-run report](reports/surface_memory_z_smoke/README.md). The experiment and independent audit are complete.
 
 ## Phase ledger
 
@@ -31,8 +31,8 @@ Publish the verified release candidate. Then execute the fixed 10,000-shot basel
 | P04 | PUBLISHED | Independent review completed | `2b73f3924cc5c1e701deb975d27bf00437cbc8e4` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P05 | PUBLISHED | Independent review completed | `235d16f60836b5e26b56ed21c0de24a192e01570` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
 | P06 | PUBLISHED | Independent review completed | `5600462f8421183989a4c1d807039c5a1bc8fe2c` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
-| P07 | VERIFIED | Independent review completed | Pending publication | — |
-| P08 | NOT_STARTED | — | — | — |
+| P07 | PUBLISHED | Independent review completed | `6ecf31ba42ccc15a081518e6b0f8f09a9f978b73` | Same SHA observed on `origin/feat/benchmark-platform-v1` |
+| P08 | VERIFIED | Independent review completed | Pending publication | — |
 
 ## Active delegation and ownership
 

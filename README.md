@@ -69,6 +69,9 @@ An external adapter can be registered as `module:factory`. It receives a
 Use immutable dependencies when resuming a run. Source identity includes
 the factory and its import package.
 
+The [fixed-run report](reports/surface_memory_z_smoke/README.md) includes the
+rsmf figure, verified counts, provenance, and rerun commands.
+
 ## Development
 
 - [Current status](STATUS.md) records the phase, verification, and next action.

@@ -1,0 +1,132 @@
+{
+  "checkpoint_generation": 2,
+  "cpu_budget": 8,
+  "created_at": "2026-12-03T10:51:57.556097+00:00",
+  "execution_revision": "6ecf31ba42ccc15a081518e6b0f8f09a9f978b73",
+  "execution_wall_seconds": 267.3838412870027,
+  "file_sha256": {
+    "progress.json": "fb42c681c7431046199e52fb6a373f1986bd30ba66a8c1e710ff9767f47ddeca",
+    "resolved_config.yaml": "0935f57bbd7f156fc25bc2fe105295993ba2e69a77ca52fd157201a5b8396888",
+    "run_manifest.json": "17428da57edc653f919d05f8110a53173234fb53f0376a65e35fc814949a7b6c",
+    "runtime_events.jsonl": "8ab115499ab40fd274571493b7a2d27e0546b9b1e08a7fa7ce989244a0b75afa",
+    "runtime_plan.json": "b071a691941bd1f1af34d622da7e1a1f9458dbce5914d6ba205419d83a4ff02e",
+    "summary.json": "a6f1db122c384d1925d0914905dfc14d5b3ae4019c3adcdafe11beae048045b4"
+  },
+  "memory_budget_bytes": [
+    2147483648
+  ],
+  "peak_reserved_result_bytes": 3196416,
+  "peak_worker_rss_bytes": 209883136,
+  "peak_writer_buffer_accounted_bytes": 66993232,
+  "point_wall_seconds": [
+    {
+      "distance": 5,
+      "p": 0.0008,
+      "seconds": 2.586213
+    },
+    {
+      "distance": 5,
+      "p": 0.001,
+      "seconds": 2.304552
+    },
+    {
+      "distance": 5,
+      "p": 0.002,
+      "seconds": 2.724881
+    },
+    {
+      "distance": 5,
+      "p": 0.003,
+      "seconds": 3.825247
+    },
+    {
+      "distance": 7,
+      "p": 0.0008,
+      "seconds": 4.609057
+    },
+    {
+      "distance": 7,
+      "p": 0.001,
+      "seconds": 6.83536
+    },
+    {
+      "distance": 7,
+      "p": 0.002,
+      "seconds": 10.846525
+    },
+    {
+      "distance": 7,
+      "p": 0.003,
+      "seconds": 21.040014
+    },
+    {
+      "distance": 9,
+      "p": 0.0008,
+      "seconds": 12.108794
+    },
+    {
+      "distance": 9,
+      "p": 0.001,
+      "seconds": 15.634442
+    },
+    {
+      "distance": 9,
+      "p": 0.002,
+      "seconds": 47.384429
+    },
+    {
+      "distance": 9,
+      "p": 0.003,
+      "seconds": 137.047181
+    }
+  ],
+  "pool_restarts": 0,
+  "rows": 480000,
+  "run_id": "ebcd6708607f8a23c8480b819c652ab3c0f729faa62b4336775a16cec73b76eb",
+  "science_id": "49c0e3c64be538489e5c72721b62bc699eb104c3ce06e9531ef6f17de3d119c8",
+  "segments": [
+    {
+      "name": "segment-da393b8985c24777b27e369272ac8e04.parquet",
+      "rows": 136720,
+      "schema": "948424107477663bcf403863355c173f5892cd7dcc8078199ca62e4dd538b4e6",
+      "sha256": "d13b9414dafa01408fa80b91a8b6a0b68f0b87eb2c7e39417b34028240ee265a",
+      "size": 663528
+    },
+    {
+      "name": "segment-1da88c8d63334f78ba1157d80b71804a.parquet",
+      "rows": 136720,
+      "schema": "5819ca4d2bbd99f30d9df72f503548c29dcfca896a99f97bd919c04f349f9bb2",
+      "sha256": "f90d47005a00fa818bfe60d1c9a2f60f84913bcc009dc25888d0e487368674e0",
+      "size": 692932
+    },
+    {
+      "name": "segment-f6a81cc4fec2487cb57c0977e1e96186.parquet",
+      "rows": 103280,
+      "schema": "948424107477663bcf403863355c173f5892cd7dcc8078199ca62e4dd538b4e6",
+      "sha256": "b84345602cdf192f9227fb4e4c31e62632c3dad056791055aca2ced7d26e8ae9",
+      "size": 1023172
+    },
+    {
+      "name": "segment-44fd9d5e1c9a41d7bf8b9f88e802c6a2.parquet",
+      "rows": 103280,
+      "schema": "5819ca4d2bbd99f30d9df72f503548c29dcfca896a99f97bd919c04f349f9bb2",
+      "sha256": "01b47ef7c15922e967007a4fd1655db0ee1eab373974edd9e211b7a729bf8086",
+      "size": 1098566
+    }
+  ],
+  "segments_per_schema": {
+    "5819ca4d2bbd99f30d9df72f503548c29dcfca896a99f97bd919c04f349f9bb2": 2,
+    "948424107477663bcf403863355c173f5892cd7dcc8078199ca62e4dd538b4e6": 2
+  },
+  "spawn_workers": 7,
+  "storage_policy": {
+    "checkpoint_seconds": 600.0,
+    "filesystem": "ext4",
+    "row_group_bytes": 4194304,
+    "scratch_available_bytes": 832880013312,
+    "scratch_filesystem": "ext4",
+    "segment_bytes": 134217728,
+    "writer_bytes": 67108864
+  },
+  "task_deliveries": 1523
+}
