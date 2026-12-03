@@ -30,3 +30,8 @@ If a source update changes one of these scientific properties, either retain the
   keeps the existing artifact names and sampling identity. Legacy external
   factories retain access to the optional decomposition unless the factory
   declares its own `DecoderRequirements`.
+
+- E02 packages only the pinned superdense generator's dependency closure
+  under a private module. The historical generator path serves legacy
+  callers. The E00 comparison verifies byte-identical full circuit and raw
+  DEM results on the 16 common uniform-CX cases.

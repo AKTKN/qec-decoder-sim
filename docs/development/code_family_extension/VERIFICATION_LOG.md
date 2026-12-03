@@ -94,3 +94,22 @@ without constructing its unavailable decomposition. Both view choices
 produced the same canonical sample identity. Independent review added
 preflight checks for mismatched logical counts and claimed color coordinates,
 and made strict DEM extraction and the recorded repeat policy explicit.
+
+E01 publication readback matched `5c9298b66252124dd53c9386cca190f0b81868db`.
+
+## E02 pinned superdense provider · 2026-12-03 JST
+
+`python -m pytest tests/benchmark/test_superdense_color.py -q -rs --tb=short`
+with checkout `PYTHONPATH` in `qec-decoder-sim` exited 0. All 23 tests
+passed with no skips. Unchanged tested-source manifest SHA-256
+`75311753ba5ece4251d689118249a99349fc37902e3b6bb91496143e44fb2574`
+is recorded in `build/verification/E02-gate.json`. Targeted Ruff passed.
+
+The private generator includes the 24-file dependency closure of the pinned
+superdense recipe. Its Apache license and source manifest are package data.
+Independent review checked all upstream Git blob hashes, local vendored
+hashes, and the exact Apache license. The gate checked all 16 circuits,
+strict full/Z-only DEMs, common measurement replay, declared basis/color
+labels, repeated body counts, and noiseless circuits. The wrong X-only view
+retains an undetectable logical term whose source is traced with Stim.
+A native decomposition error at distance 5 is retained when requested.

@@ -1,0 +1,226 @@
+{
+  "commit": "c407dd3c8cbac1ace62dcf39d42b7df364461673",
+  "files": [
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "e64791f27e59799e5c1498a3f6d2fdfc83005664",
+      "upstream_path": "src/clorco/color_code/_superdense_planar_color_code_circuits.py",
+      "vendored_path": "_superdense_planar_color_code_circuits.py",
+      "vendored_sha256": "0b2eb17f5012863ce3657d6a8c83236585d04c18c98b75bea0210912e00d5068"
+    },
+    {
+      "patches": [
+        "private_import_paths",
+        "scope_exports_to_circuit_dependencies"
+      ],
+      "upstream_git_blob": "983e6924e134addc7a1eb04607ecc3f1b6d13a73",
+      "upstream_path": "src/gen/__init__.py",
+      "vendored_path": "gen/__init__.py",
+      "vendored_sha256": "00ec75fef4cdddc628ba14b037c0602763285d798b3b4ab0d91f3574387e94fc"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "26a41949901d65cfeb2184ebe7b522c8486b497b",
+      "upstream_path": "src/gen/_core/__init__.py",
+      "vendored_path": "gen/_core/__init__.py",
+      "vendored_sha256": "14d74a35ec3f2465761335a345583a3aa4546d9ef054131dc1d0d834e35e3848"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "e0f38db21cf7d44059408818062d3226df829e24",
+      "upstream_path": "src/gen/_core/_builder.py",
+      "vendored_path": "gen/_core/_builder.py",
+      "vendored_sha256": "fb88dbf9ba85ba8cf82fc0c26695d1e818c73c3d57cbb53e90b6e1e65f671cdb"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "9537359149419830dde05a8f04c60a160dc968f9",
+      "upstream_path": "src/gen/_core/_keyed_pauli_string.py",
+      "vendored_path": "gen/_core/_keyed_pauli_string.py",
+      "vendored_sha256": "402ffae84f24f060bf02e834ff34cbcf1be662c0f1a4b93486b9b3cbec874d11"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "26c859d564e45dd98bb87545b2e669d989104c3a",
+      "upstream_path": "src/gen/_core/_measurement_tracker.py",
+      "vendored_path": "gen/_core/_measurement_tracker.py",
+      "vendored_sha256": "9f09c7d9aa0f123dbb768ccb545eea92ec9db79c1836a7dc88344d32b153cd93"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "bf7f962b72d169cc04e1b62895fbdb3b87159feb",
+      "upstream_path": "src/gen/_core/_noise.py",
+      "vendored_path": "gen/_core/_noise.py",
+      "vendored_sha256": "436595b1d90e8447e24ca0361c091f084beada1e053943c8be4d0c077595c996"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "53c09a0c6e8a7d03cfa3afd96a8e159f3edc6b7c",
+      "upstream_path": "src/gen/_core/_patch.py",
+      "vendored_path": "gen/_core/_patch.py",
+      "vendored_sha256": "182b3dd86b93ce81211d34d6f0681d39ba1e8cee9ab071710f54cd012644e2da"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "1d24333bf54c0dba4e30f8f0a6e5123899c58f91",
+      "upstream_path": "src/gen/_core/_pauli_string.py",
+      "vendored_path": "gen/_core/_pauli_string.py",
+      "vendored_sha256": "3399afa94dd3d5523f2740d38c2af154322c22659fa7cab7396eaf38dc0738db"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "d411b7e81e9131bf464d0d4d6d568c941726afd0",
+      "upstream_path": "src/gen/_core/_stabilizer_code.py",
+      "vendored_path": "gen/_core/_stabilizer_code.py",
+      "vendored_sha256": "82908b263ab2565171051f3b15b56d0481121c195239f315859a66253684b8db"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "bb0ae9543f02255db3c92adc82faead37af9ffe0",
+      "upstream_path": "src/gen/_core/_tile.py",
+      "vendored_path": "gen/_core/_tile.py",
+      "vendored_sha256": "417e91e835919511c58cebc56b96ddfcbf4d43769225ade25d1f980bcbedc89a"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "f62e4f3fd731d3fe22b144f7bb3b0430aa0c91fc",
+      "upstream_path": "src/gen/_core/_util.py",
+      "vendored_path": "gen/_core/_util.py",
+      "vendored_sha256": "a2a9ef8d869da660989c2f036e4fbb9697a93e6c279e0dcdda63d4f4d537281f"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "ffdd6cb08a598e46f22151adcd100ec989cae7d9",
+      "upstream_path": "src/gen/_flows/__init__.py",
+      "vendored_path": "gen/_flows/__init__.py",
+      "vendored_sha256": "7c574092b870422c82c310788c039d5e3e4cef6b36e029d04873dd522d3b3b6b"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "a7acd4e44bd874b5fdc96667a0d024d9e9e0d2ec",
+      "upstream_path": "src/gen/_flows/_chunk.py",
+      "vendored_path": "gen/_flows/_chunk.py",
+      "vendored_sha256": "bf35d9fa6e1e6393ea0f1378304d840013180b40a15579e89b8d26966ebd4643"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "55179aeb90917e74ee1c09afad19494d51ec1893",
+      "upstream_path": "src/gen/_flows/_chunk_interface.py",
+      "vendored_path": "gen/_flows/_chunk_interface.py",
+      "vendored_sha256": "930ea9349ee26a2de819846128128e752c4ba312348b2ec5c9abeeedcf9ab306"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "d1f811bdd2c0c2709f8d07484cfcc73c0cc8a183",
+      "upstream_path": "src/gen/_flows/_chunk_loop.py",
+      "vendored_path": "gen/_flows/_chunk_loop.py",
+      "vendored_sha256": "87d3c53d6ab1801120b55adeb865e4696617ff548eefb8e5b246e8407f1e90f5"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "3f87bf9e40cc5aab3e87984065acf7bcba18dc5d",
+      "upstream_path": "src/gen/_flows/_chunk_reflow.py",
+      "vendored_path": "gen/_flows/_chunk_reflow.py",
+      "vendored_sha256": "a6da1477386a3370a6835c9323b66f15f87e053e10b975c96c7dcde3726203b2"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "e77545afb07c3e0e79b4c75e552376b5805d4369",
+      "upstream_path": "src/gen/_flows/_circuit_util.py",
+      "vendored_path": "gen/_flows/_circuit_util.py",
+      "vendored_sha256": "804f49ab02b6a9dad98d4ba90154331094240c07fdc0fea418cd9d18e7a55550"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "48bd90f9ada1b814cc1d55ed02079f703f7c5403",
+      "upstream_path": "src/gen/_flows/_flow.py",
+      "vendored_path": "gen/_flows/_flow.py",
+      "vendored_sha256": "09b842ec9da274ba12c1b0e0ac0c5976a653d2daef0c5ba57b311be1e149e6c5"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "9a4815736701c8661f6ea56aad0b16466c0bd5a7",
+      "upstream_path": "src/gen/_flows/_flow_util.py",
+      "vendored_path": "gen/_flows/_flow_util.py",
+      "vendored_sha256": "abf63b40f1ec02b912253c29a306109d5b3ce91178aef1e0c0001edbdbdf7fcc"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "8c8f6cc2bc976e9d457a4a14fb9cce888019ce3c",
+      "upstream_path": "src/gen/_flows/_test_util.py",
+      "vendored_path": "gen/_flows/_test_util.py",
+      "vendored_sha256": "c4e15e0bee499634b9620c879fe13e355f75b812fa99be2f475cc4e53cb28ec5"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "be9a23adac7fdae169a342a52722c45ccb050267",
+      "upstream_path": "src/gen/_util.py",
+      "vendored_path": "gen/_util.py",
+      "vendored_sha256": "14361a32c4e253bc55914dff8855077210364ce81179227a6ffdd9edde2ed91e"
+    },
+    {
+      "patches": [
+        "private_import_paths",
+        "escape_literal_trailing_spaces_in_debug_html"
+      ],
+      "upstream_git_blob": "4efecf28bff09d71dcc1d168d464af414cdb4f57",
+      "upstream_path": "src/gen/_viz_circuit_html.py",
+      "vendored_path": "gen/_viz_circuit_html.py",
+      "vendored_sha256": "2f5ccdaa12ddb0c3f7158afb0f05b5d1253344938c1875c75d197b89a2de49d4"
+    },
+    {
+      "patches": [
+        "private_import_paths"
+      ],
+      "upstream_git_blob": "d85e4bfffb7cae82cad0218a1c95dc6f1a291f96",
+      "upstream_path": "src/gen/_viz_patch_svg.py",
+      "vendored_path": "gen/_viz_patch_svg.py",
+      "vendored_sha256": "83eccf749f9b84d821a933c5db500f6c57975192229bb7f2ee1f71a1a41258ed"
+    }
+  ],
+  "license": "Apache-2.0",
+  "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "repository": "https://github.com/quantumlib/chromobius"
+}
