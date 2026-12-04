@@ -34,3 +34,41 @@ def test_decode_context_keeps_distinct_global_shot_ids():
         validate_detector_batch([[0]], 1, context=context)
     with pytest.raises(ValueError):
         validate_detector_batch([[2], [0]], 1, context=context)
+
+
+def test_syndrome_role_stats_and_stopping_use_declared_columns():
+    from qec_decoder_sim.benchmark.dataset.policy import StoppingPolicy
+    from qec_decoder_sim.benchmark.models import DecoderBatch, EvaluatedBatch
+    from qec_decoder_sim.benchmark.statistics import count_batch, stopping_decision
+
+    estimates = np.array([[False], [True], [False]])
+    metadata = {
+        "fixture.check": np.array([True, True, False]),
+        "fixture.native": np.array([False, True, False]),
+    }
+    batch = EvaluatedBatch(
+        "sample",
+        "case",
+        0,
+        DecoderBatch(estimates, np.zeros(3), metadata),
+        np.zeros_like(estimates),
+    )
+    policy = StoppingPolicy(
+        10,
+        max_errors=2,
+        error_metric="logical_or_syndrome_inconsistent",
+        version=2,
+    )
+    bindings = {"syndrome_consistent": "fixture.check", "native_converged": "fixture.native"}
+    counts = count_batch(batch, roles=bindings)
+    assert (counts.k, counts.syndrome_inconsistent_count, counts.native_nonconverged_count) == (
+        1,
+        1,
+        2,
+    )
+    assert counts.logical_or_syndrome_inconsistent_count == 2
+    assert counts.nonconverged_count is None
+    decision = stopping_decision(counts, policy)
+    assert decision.metric_errors == 2 and decision.stop_reason == "max_errors"
+    with pytest.raises(ValueError, match="syndrome_inconsistent"):
+        stopping_decision(count_batch(batch, roles={}), policy)

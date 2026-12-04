@@ -38,7 +38,7 @@ from .identity import (
 _STORE_VERSION = 1
 _SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 _NONCE = re.compile(r"[0-9a-f]{32}")
-_STORE_LABEL = re.compile(r"d[0-9]+_r[0-9]+_p[0-9epm]+--[0-9a-f]{12}")
+_STORE_LABEL = re.compile(r"(?:d[0-9]+_r[0-9]+_p[0-9epm]+|point)--[0-9a-f]{12}")
 _CASE_STAGING = re.compile(r"\.case-init-[0-9a-f]{32}")
 _BASE_ARTIFACTS = frozenset(("circuit.stim", "circuit_metadata.json", "sampling.raw.dem"))
 _CASE_REQUIRED = frozenset(("detector_map.json", "view.raw.dem"))
@@ -195,6 +195,8 @@ def initialize_dataset(path: Path, name: str, revision: str | None = None) -> di
 
 
 def _store_name(point: Mapping[str, Any], digest: str) -> str:
+    if "input_kind" in point:
+        return f"point--{id_prefix(digest)}"
     distance, rounds, p = (point.get(key) for key in ("distance", "rounds", "p"))
     if any(type(value) is not int or value < 1 for value in (distance, rounds)):
         raise ValueError("Invalid distance or rounds in point identity")
@@ -243,14 +245,22 @@ def _verify_artifacts(path: Path, artifacts: Mapping[str, str]) -> None:
 def _check_point(point: object) -> None:
     if not isinstance(point, dict):
         raise TypeError("expected a resolved point mapping")
-    for field in ("provider", "construction", "memory_basis"):
-        if not isinstance(point.get(field), str) or not point[field]:
-            raise ValueError(f"Malformed point identity field {field}")
-    if type(point.get("provider_version")) is not int or not isinstance(
-        point.get("parameters"), dict
-    ):
-        raise ValueError("Malformed point provider identity")
-    n, k = point.get("n"), point.get("k")
+    kind = point.get("input_kind")
+    if kind is None:
+        for field in ("provider", "construction", "memory_basis"):
+            if not isinstance(point.get(field), str) or not point[field]:
+                raise ValueError(f"Malformed point identity field {field}")
+        if type(point.get("provider_version")) is not int:
+            raise ValueError("Malformed point provider identity")
+        k = point.get("k")
+    else:
+        if kind not in ("circuit", "dem"):
+            raise ValueError("Unknown prepared input kind")
+        full_digest(point.get("source_id"), "source_id")
+        k = point.get("num_observables")
+    if not isinstance(point.get("parameters"), dict):
+        raise ValueError("Malformed point provider parameters")
+    n = point.get("n")
     if n is not None and (type(n) is not int or n < 1):
         raise ValueError("Malformed code size in point identity")
     observables = point.get("observables")
@@ -288,7 +298,13 @@ def _check_point_identity(path: Path, dataset_record: Mapping[str, Any], record:
             raise TypeError("expected a physical point mapping with provenance")
         point = physical["point"]
         _check_point(point)
-        artifacts = _validate_artifacts(physical["artifacts"], _BASE_ARTIFACTS, frozenset())
+        kind = point.get("input_kind")
+        if kind is None:
+            required = _BASE_ARTIFACTS
+        else:
+            filename = "circuit.stim" if kind == "circuit" else "source.dem"
+            required = frozenset((filename, "source.json", "sampling.raw.dem"))
+        artifacts = _validate_artifacts(physical["artifacts"], required, frozenset())
         physical_id = full_digest(record["physical_point_id"], "physical_point_id")
         if physical_id != identity_digest("physical-point", physical):
             raise ValueError("Physical point digest does not match the stored model")
@@ -446,7 +462,8 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
         isinstance(material[key], dict) for key in ("parameters", "descriptor", "implementation")
     ):
         raise ValueError("Malformed resolved decoder case")
-    if material["mode"] not in ("xyz", "z_only") or not isinstance(material["adapter"], str):
+    modes = ("xyz", "z_only", "x_only", "y_only") if material["implementation"].get("version") == 2 else ("xyz", "z_only")
+    if material["mode"] not in modes or not isinstance(material["adapter"], str):
         raise ValueError("Malformed decoder adapter or mode")
     if "preprocessing" in view or "matrix_model_hash" in view:
         spec = _matrix_spec(view.get("preprocessing"), "stored matrix preprocessing")

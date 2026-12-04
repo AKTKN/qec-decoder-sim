@@ -126,7 +126,17 @@ def preflight_dataset(
 ) -> dict:
     """Prepare only selected points and inspect compatible checkpoints without writing."""
     selected = _select(spec, distances, p_values, decoders, modes, constructions, policy)
-    allocation = discover_resources()
+    return _preflight_prepared(
+        selected, lambda point: prepare_dataset_point(selected, point),
+        revision=revision, configured_points=len(spec.points),
+    )
+
+
+def _preflight_prepared(
+    selected, prepare, *, revision=None, allocation=None, configured_points=None
+) -> dict:
+    """Inspect prepared points and compatible checkpoints without writing."""
+    allocation = allocation or discover_resources()
     root = selected.storage.path
     try:
         dataset = read_dataset(root)
@@ -139,7 +149,7 @@ def preflight_dataset(
     records = []
     with threadpool_limits(limits=1):
         for point in selected.points:
-            prepared = prepare_dataset_point(selected, point)
+            prepared = prepare(point)
             path = store_path(root, prepared.identity)
             states = _preflight_states(path, dataset, prepared)
             decisions = []
@@ -196,7 +206,7 @@ def preflight_dataset(
         "dataset": selected.name,
         "output_path": str(root),
         "revision": revision,
-        "configured_points": len(spec.points),
+        "configured_points": len(selected.points) if configured_points is None else configured_points,
         "selected_points": len(selected.points),
         "durable_filesystem": _filesystem(parent),
         "available_output_bytes": psutil.disk_usage(parent).free,
@@ -247,16 +257,32 @@ def run_dataset(
 ) -> DatasetRunResult:
     """Run only the selected cases, extending compatible committed prefixes."""
     selected = _select(spec, distances, p_values, decoders, modes, constructions, policy)
+    return _run_prepared(
+        selected, lambda point: prepare_dataset_point(selected, point),
+        configured_points=len(spec.points), configured_cases=len(spec.cases),
+        revision=revision, on_progress=on_progress, on_summary=on_summary,
+        stop_requested=stop_requested,
+    )
+
+
+def _run_prepared(
+    selected, prepare, *, configured_points: int, configured_cases: int,
+    revision=None, on_progress=None, on_summary=None, stop_requested=None, receipt=None,
+) -> DatasetRunResult:
+    """Run one prepared-point stream through the durable dataset transaction."""
     stop = stop_requested or (lambda: False)
     allocation = discover_resources()
     root = None
-    job = {"revision": revision, "job_id": os.environ.get("PBS_JOBID") or uuid4().hex}
+    job = {
+        "revision": revision, "job_id": os.environ.get("PBS_JOBID") or uuid4().hex,
+        **(receipt or {}),
+    }
     outcomes = []
     with threadpool_limits(limits=1):
         for point in selected.points:
             if stop():
                 break
-            prepared = prepare_dataset_point(selected, point)
+            prepared = prepare(point)
             if root is None:
                 root = initialize_dataset(selected.storage.path, selected.name, revision)
             path = store_path(selected.storage.path, prepared.identity)
@@ -281,9 +307,9 @@ def run_dataset(
         root["dataset_id"] if root else None,
         tuple(outcomes),
         len(selected.points),
-        len(spec.points),
+        configured_points,
         len(selected.cases),
-        len(spec.cases),
+        configured_cases,
         stop(),
     )
 
@@ -307,7 +333,9 @@ def _run_point(
     on_progress: Callable[[dict], None] | None,
     on_summary: Callable[[dict], None] | None,
 ) -> PointOutcome:
-    snapshot = replace(spec, points=(prepared.plan.prepared.point,)).to_dict()
+    snapshot = prepared.config_snapshot
+    if snapshot is None:
+        snapshot = replace(spec, points=(prepared.plan.prepared.point,)).to_dict()
     manifest = initialize_store(path, dataset, prepared.identity, snapshot, job["revision"])
     progress = load_progress(path, dataset=True) if (path / "progress.json").exists() else None
     point_id = manifest["point_store_id"]
@@ -350,7 +378,7 @@ def _run_point(
     store.configure(registrations, provenance=job)
     case_ids = tuple(sorted({item.decoder_case_id for item in prepared.cases.values()}))
     point = prepared.identity.point
-    labels = {"distance": point["distance"], "p": point["p"], "point_store_id": point_id}
+    labels = {"distance": point.get("distance"), "p": point.get("p"), "point_store_id": point_id}
     recorder = RuntimeRecorder(path, spec.logging, on_progress, summary_notify=on_summary)
     recorder({"event": "point_start", **labels, **job, "already_complete": not active})
 

@@ -19,6 +19,7 @@ import stim
 from ..adapters import _MatrixCache, _with_matrix_model, decoder_requirements, resolve_factory
 from ..config import (
     CHROMOBIUS_STOCK,
+    CircuitSpec,
     GENERATOR,
     MATRIX_RELAY,
     PAPER_PROVIDER,
@@ -145,8 +146,47 @@ def sampler_fingerprint() -> dict:
 
 def build_point_identity(plan: PointPlan) -> PointIdentity:
     prepared = plan.prepared
-    spec = prepared.point
-    metadata_record = json.loads(canonical_json(prepared.artifact.metadata()))
+    return _builtin_identity(
+        plan, prepared.point, prepared.circuit.encode(), prepared.artifact.metadata()
+    )
+
+
+def build_source_point_identity(plan: PointPlan, source) -> PointIdentity:
+    """Use the established builtin identity and a tagged identity for generic sources."""
+    source_record = source.record
+    if source_record["source_kind"] == "builtin":
+        snapshot = source_record["builtin_point"]
+        provider = source_record["provider"]
+        spec = (
+            PhysicalPoint(**snapshot) if provider == GENERATOR else
+            CircuitSpec(provider, snapshot["parameters"], snapshot["provider_version"])
+        )
+        return _builtin_identity(plan, spec, source.payload, source_record["builtin_metadata"])
+
+    point = {
+        key: source_record.get(key)
+        for key in (
+            "provider", "provider_version", "construction", "distance", "rounds", "p",
+            "n", "code_k", "memory_basis", "noise_profile",
+        )
+    }
+    point.update(
+        input_kind=source.input_kind,
+        source_id=source.source_id,
+        parameters=source_record["parameters"],
+        num_observables=source.num_observables,
+        observables=source_record["observables"],
+    )
+    filename = "circuit.stim" if source.input_kind == "circuit" else "source.dem"
+    return _point_identity(plan, point, source_record["provenance"], {
+        filename: source.payload,
+        "source.json": canonical_json(source_record),
+        "sampling.raw.dem": plan.sampling_model.raw_dem.encode(),
+    })
+
+
+def _builtin_identity(plan: PointPlan, spec, circuit: bytes, metadata: Mapping) -> PointIdentity:
+    metadata_record = json.loads(canonical_json(metadata))
     if isinstance(spec, PhysicalPoint):
         point = {
             "provider": GENERATOR,
@@ -157,7 +197,7 @@ def build_point_identity(plan: PointPlan) -> PointIdentity:
             "rounds": spec.rounds,
             "p": spec.p,
             "n": spec.distance**2,
-            "k": prepared.sampling_model.num_observables,
+            "k": plan.sampling_model.num_observables,
             "memory_basis": "Z",
             "noise_profile": None,
         }
@@ -166,13 +206,17 @@ def build_point_identity(plan: PointPlan) -> PointIdentity:
     point["observables"] = metadata_record["observables"]
     metadata_record["preparation"] = {"canonical_raw_sampling": _RAW_MODEL_RECIPE}
     files = {
-        "circuit.stim": prepared.circuit.encode(),
+        "circuit.stim": circuit,
         "circuit_metadata.json": canonical_json(metadata_record),
-        "sampling.raw.dem": prepared.sampling_model.raw_dem.encode(),
+        "sampling.raw.dem": plan.sampling_model.raw_dem.encode(),
     }
+    return _point_identity(plan, point, metadata_record["provenance"], files)
+
+
+def _point_identity(plan: PointPlan, point: dict, provenance: dict, files: dict) -> PointIdentity:
     physical = {
         "point": point,
-        "provenance": metadata_record["provenance"],
+        "provenance": provenance,
         "artifacts": {name: content_digest(content) for name, content in files.items()},
     }
     physical_id = identity_digest("physical-point", physical)
@@ -251,20 +295,10 @@ def builtin_source_hashes(adapter: str) -> dict[str, str]:
     """Fingerprint the model-building code used by a built-in decoder."""
     if adapter not in _BUILTIN_NATIVE:
         raise ValueError(f"No built-in scientific source record for {adapter!r}")
-    dependencies = []
-    if adapter in ("relay_bp", PAPER_RELAY):
-        dependencies.append(_BENCHMARK_ROOT / "dem.py")
-    if adapter in (PAPER_RELAY, MATRIX_RELAY):
-        dependencies.append(_BENCHMARK_ROOT / "adapters" / "relay.py")
-    if adapter == PAPER_RELAY:
-        dependencies.extend(
-            sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
-        )
-    if adapter == CHROMOBIUS_STOCK:
-        dependencies.append(_BENCHMARK_ROOT / "adapters" / "chromobius.py")
-    return {
-        path.relative_to(_BENCHMARK_ROOT).as_posix(): file_digest(path) for path in dependencies
-    }
+    from ...decoders._legacy import moved_source_hashes, verified_legacy_source
+
+    legacy = verified_legacy_source(adapter, resolve_factory(adapter))
+    return moved_source_hashes(adapter) if legacy is None else legacy["source_hashes"]
 
 
 def _factory_identity(case: DecoderCase) -> dict:
@@ -292,7 +326,13 @@ def _factory_identity(case: DecoderCase) -> dict:
     if case.adapter in _BUILTIN_NATIVE:
         package, module = _BUILTIN_NATIVE[case.adapter]
         record["native_builds"][package] = _native_identity(package, module)
-        record["source_hashes"] = builtin_source_hashes(case.adapter)
+        from ...decoders._legacy import moved_source_hashes, verified_legacy_source
+
+        legacy = verified_legacy_source(case.adapter, factory)
+        if legacy is None:
+            record["source_hashes"] = moved_source_hashes(case.adapter)
+        else:
+            record.update(legacy)
     else:
         # Verify local/package code without including a checkout or install path.
         # External code loaded by the factory from outside its package remains
@@ -350,7 +390,8 @@ def build_case_identity(
     }
     if view.decomposed_dem is not None:
         files["view.decomposed.dem"] = view.decomposed_dem.encode()
-    projection = plan.prepared.z_circuit if view.mode == "z_only" else None
+    resolved = plan.prepared_cases[case.id].resolved if plan.prepared_cases is not None else None
+    projection = plan.prepared.z_circuit if resolved is None and view.mode == "z_only" else None
     if projection is not None:
         files["projection.stim"] = projection.encode()
     weight = model.manifest() if model is not None else getattr(decoder, "weight_artifact", None)
@@ -359,9 +400,9 @@ def build_case_identity(
         if content_digest(files["weight.json"]) != descriptor.correction_weight.model_hash:
             raise ValueError(f"Original-prior artifact does not match its model for {case.id}")
     hashes = {name: content_digest(content) for name, content in files.items()}
-    provider = getattr(plan.prepared.point, "provider", GENERATOR)
     projection_policy = None
     if projection is not None:
+        provider = getattr(plan.prepared.point, "provider", GENERATOR)
         projection_policy = (
             _PAPER_PROJECTION_POLICY if provider == PAPER_PROVIDER else _PROJECTION_POLICY
         )
@@ -369,7 +410,9 @@ def build_case_identity(
         "decoder": case.decoder,
         "adapter": case.adapter,
         "mode": case.mode,
-        "parameters": _case_parameters(case),
+        "parameters": (
+            _case_parameters(case) if resolved is None else resolved.to_dict()["parameters"]
+        ),
         "descriptor": json.loads(canonical_json(asdict(descriptor))),
         "view": {
             "model_hash": view.model_hash,
@@ -383,7 +426,13 @@ def build_case_identity(
             "projection_policy": projection_policy,
             "preprocessing_route": weight["route"] if case.adapter == PAPER_RELAY else None,
         },
-        "implementation": _factory_identity(case),
+        "implementation": _factory_identity(case) if resolved is None else {
+            "version": 2,
+            "protocol_version": resolved.protocol_version,
+            "profile": resolved.profile,
+            "rng": asdict(resolved.randomness),
+            "receipt": resolved.to_dict()["implementation"],
+        },
         "artifacts": hashes,
     }
     if model is not None:

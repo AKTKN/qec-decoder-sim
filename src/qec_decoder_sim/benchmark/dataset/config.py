@@ -69,7 +69,7 @@ class _SchemaYamlLoader(_UniqueKeyLoader):
                 and key.value == "schema_version"
                 and isinstance(value, yaml.ScalarNode)
                 and value.tag == "tag:yaml.org,2002:int"
-                and self.construct_yaml_int(value) == 3
+                and self.construct_yaml_int(value) in (3, 4)
                 for key, value in root.value
             )
         return None if root is None else self.construct_document(root)
@@ -116,7 +116,8 @@ class DatasetAnalysisSpec:
     interval: str = "wilson"
 
     def __post_init__(self) -> None:
-        checked = AnalysisSpec(self.metric, self.confidence_level)
+        metric = "logical_block_survival_per_round" if self.metric == "logical_endpoint" else self.metric
+        checked = AnalysisSpec(metric, self.confidence_level)
         object.__setattr__(self, "confidence_level", checked.confidence_level)
         if self.interval not in ("wilson", "clopper_pearson"):
             raise ValueError("analysis.interval must be wilson or clopper_pearson")

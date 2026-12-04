@@ -30,12 +30,20 @@ class PreparedDatasetPoint:
     cases: dict[str, CaseIdentity]
     layouts: dict[str, BatchLayout]
     matrix_resources: dict[str, tuple[int, int]]
+    config_snapshot: dict | None = None
 
     def runtime(
         self, spec: DatasetSpec, allocation: ResourceSnapshot, active: tuple[str, ...]
     ) -> tuple[PointPlan, RuntimePlan, int]:
         active_set = set(active)
-        plan = replace(self.plan, cases=tuple(c for c in self.plan.cases if c.id in active_set))
+        cases = tuple(c for c in self.plan.cases if c.id in active_set)
+        prepared_cases = self.plan.prepared_cases
+        plan = replace(
+            self.plan, cases=cases,
+            prepared_cases=(
+                None if prepared_cases is None else {c.id: prepared_cases[c.id] for c in cases}
+            ),
+        )
         profiles = tuple(
             replace(
                 profile,

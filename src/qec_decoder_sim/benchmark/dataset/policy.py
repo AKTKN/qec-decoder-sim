@@ -10,6 +10,7 @@ from ..config import _bytes, _int, _mapping, _number
 
 LOGICAL_MISMATCH = "logical_mismatch"
 LOGICAL_OR_NONCONVERGED = "logical_or_nonconverged"
+LOGICAL_OR_SYNDROME_INCONSISTENT = "logical_or_syndrome_inconsistent"
 MAX_SHOTS = 2**63 - 1
 
 
@@ -39,10 +40,13 @@ class StoppingPolicy:
         if level != 0.95:
             raise ValueError("sampling.confidence_level must be 0.95")
         object.__setattr__(self, "confidence_level", level)
-        if self.error_metric not in (LOGICAL_MISMATCH, LOGICAL_OR_NONCONVERGED):
-            raise ValueError(f"Unsupported sampling.error_metric {self.error_metric!r}")
-        if type(self.version) is not int or self.version != 1:
+        if type(self.version) is not int or self.version not in (1, 2):
             raise ValueError("Unsupported stopping policy version")
+        secondary = (
+            LOGICAL_OR_NONCONVERGED if self.version == 1 else LOGICAL_OR_SYNDROME_INCONSISTENT
+        )
+        if self.error_metric not in (LOGICAL_MISMATCH, secondary):
+            raise ValueError(f"Unsupported sampling.error_metric {self.error_metric!r}")
 
     def to_dict(self) -> dict[str, int | float | str | None]:
         return asdict(self)

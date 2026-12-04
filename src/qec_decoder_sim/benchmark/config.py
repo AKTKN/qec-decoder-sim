@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
-import math
 import re
 from collections.abc import Iterator, Mapping
 from dataclasses import asdict, dataclass, field
@@ -14,6 +11,30 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
+from ..decoder_api._parameters import (
+    _bool,
+    _digest,
+    _freeze,
+    _FrozenMapping,  # noqa: F401 (historical pickle path)
+    _int,
+    _mapping,
+    _number,
+    _plain,
+    _sequence,
+)
+from ..decoders.profiles import (
+    CHROMOBIUS_STOCK,
+    MATRIX_RELAY,
+    PAPER_RELAY,
+    RELAY_ADAPTERS,
+    RELAY_DEFAULTS,
+    RELAY_METADATA,
+)
+from ..decoders.profiles import paper_relay_parameters as _paper_relay
+from ..decoders.profiles import relay_parameters as _relay
+from ..decoders.profiles import (
+    validate_matrix_relay_preprocessing as _validate_matrix_relay_preprocessing,
+)
 from ..dem_manager import DemMatrixSpec
 
 if TYPE_CHECKING:
@@ -23,9 +44,6 @@ GENERATOR = "stim.surface_code.rotated_memory_z"
 COLOR_PROVIDER = "builtin.superdense_color_memory"
 BB_PROVIDER = "builtin.gong_bb_memory"
 PAPER_PROVIDER = "builtin.relay_paper_memory"
-PAPER_RELAY = "paper_relay_check_matrices"
-MATRIX_RELAY = "relay_bp_matrix"
-CHROMOBIUS_STOCK = "chromobius_stock"
 COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
 BB_PROFILE = "gong.ibm_circuit_noise.v1"
 PAPER_PROFILE = "relay.uniform_circuit.v1"
@@ -39,82 +57,8 @@ NOISE_KNOBS = (
     "after_reset_flip_probability",
 )
 MODES = ("xyz", "z_only")
-RELAY_METADATA = ("relay_bp.iterations", "relay_bp.converged")
-RELAY_ADAPTERS = ("relay_bp", PAPER_RELAY, MATRIX_RELAY)
-RELAY_DEFAULTS = {
-    "implementation": "RelayDecoderF64",
-    "alpha": None,
-    "alpha_iteration_scaling_factor": 1.0,
-    "gamma0": 0.1,
-    "data_scale_value": None,
-    "max_data_value": None,
-    "pre_iter": 80,
-    "num_sets": 300,
-    "set_max_iter": 60,
-    "gamma_dist_interval": (-0.24, 0.66),
-    "explicit_gammas": None,
-    "stop_nconv": 1,
-    "stopping_criterion": "nconv",
-    "logging": False,
-    "seed": 0,
-    "min_log_prior_ratio": None,
-}
 _METADATA_NAME = r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+"
 _FACTORY_PATH = r"(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*:[A-Za-z_]\w*"
-
-
-@dataclass(frozen=True, slots=True, eq=False)
-class _FrozenMapping(Mapping[str, Any]):
-    """Small immutable and pickleable mapping for resolved scientific parameters."""
-
-    _items: tuple[tuple[str, Any], ...]
-
-    def __getitem__(self, key: str) -> Any:
-        for name, value in self._items:
-            if key == name:
-                return value
-        raise KeyError(key)
-
-    def __iter__(self) -> Iterator[str]:
-        return (key for key, _ in self._items)
-
-    def __len__(self) -> int:
-        return len(self._items)
-
-
-def _freeze(value: Any, field: str, ancestors: frozenset[int] = frozenset()) -> Any:
-    if isinstance(value, (Mapping, list, tuple)):
-        if id(value) in ancestors:
-            raise ValueError(f"{field} contains a recursive value")
-        ancestors = ancestors | {id(value)}
-    if isinstance(value, Mapping):
-        if any(type(key) is not str for key in value):
-            raise ValueError(f"{field} keys must be strings")
-        return _FrozenMapping(
-            tuple((key, _freeze(item, f"{field}.{key}", ancestors)) for key, item in value.items())
-        )
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze(item, f"{field}[{i}]", ancestors) for i, item in enumerate(value))
-    if value is None or type(value) in (str, bool, int):
-        return value
-    if type(value) is float and math.isfinite(value):
-        return value
-    raise ValueError(f"{field} must contain finite JSON-compatible values")
-
-
-def _plain(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {key: _plain(item) for key, item in value.items()}
-    if isinstance(value, tuple):
-        return [_plain(item) for item in value]
-    if isinstance(value, Path):
-        return str(value)
-    return value
-
-
-def _digest(value: Mapping[str, Any]) -> str:
-    text = json.dumps(_plain(value), sort_keys=True, separators=(",", ":"), allow_nan=False)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -525,30 +469,9 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return result
 
 
-def _mapping(
-    value: Any, field: str, *, required: tuple[str, ...] = (), optional: tuple[str, ...] | None = ()
-) -> Mapping[str, Any]:
-    if not isinstance(value, Mapping) or any(type(key) is not str for key in value):
-        raise ValueError(f"{field} must be a mapping with string keys")
-    missing = set(required) - value.keys()
-    if missing:
-        raise ValueError(f"{field} is missing required keys: {', '.join(sorted(missing))}")
-    if optional is not None:
-        unknown = value.keys() - set(required) - set(optional)
-        if unknown:
-            raise ValueError(f"{field} has unknown keys: {', '.join(sorted(unknown))}")
-    return value
-
-
 def _string(value: Any, field: str) -> str:
     if type(value) is not str or not value.strip():
         raise ValueError(f"{field} must be a nonempty string")
-    return value
-
-
-def _sequence(value: Any, field: str, *, empty: bool = False) -> list[Any] | tuple[Any, ...]:
-    if not isinstance(value, (list, tuple)) or (not empty and not value):
-        raise ValueError(f"{field} must be {'a' if empty else 'a nonempty'} sequence")
     return value
 
 
@@ -557,32 +480,11 @@ def _unique(values: tuple[Any, ...], field: str) -> None:
         raise ValueError(f"{field} contains duplicates")
 
 
-def _int(value: Any, field: str, *, low: int = 1, high: int | None = None) -> int:
-    if type(value) is not int or value < low or (high is not None and value > high):
-        limits = f"in [{low}, {high}]" if high is not None else f">= {low}"
-        raise ValueError(f"{field} must be an integer {limits}")
-    return value
-
-
-def _number(value: Any, field: str) -> float:
-    if type(value) is int and abs(value) <= 2**53:
-        return float(value)
-    if type(value) is float and math.isfinite(value):
-        return 0.0 if value == 0 else value
-    raise ValueError(f"{field} must be a finite number")
-
-
 def _probability(value: Any, field: str) -> float:
     result = _number(value, field)
     if not 0 <= result < 0.5:
         raise ValueError(f"{field} must be in [0, 0.5)")
     return result
-
-
-def _bool(value: Any, field: str) -> bool:
-    if type(value) is not bool:
-        raise ValueError(f"{field} must be a boolean")
-    return value
 
 
 def _points(experiment: Mapping[str, Any]) -> tuple[PhysicalPoint, ...]:
@@ -735,13 +637,6 @@ def _matrix_spec(value: Any, field: str) -> DemMatrixSpec:
         raise ValueError(f"{field}: {error}") from error
 
 
-def _validate_matrix_relay_preprocessing(spec: DemMatrixSpec | None) -> None:
-    if spec is None:
-        raise ValueError(f"{MATRIX_RELAY} requires explicit matrix preprocessing")
-    if spec.input_dem != "raw":
-        raise ValueError(f"{MATRIX_RELAY} requires input_dem='raw'")
-
-
 def _cases(
     decoders: Any, modes: tuple[str, ...] | None, *, allow_preprocessing: bool = False
 ) -> tuple[DecoderCase, ...]:
@@ -836,56 +731,6 @@ def _cases(
                 )
             )
     return tuple(cases)
-
-
-def _relay(parameters: Mapping[str, Any], field: str) -> dict[str, Any]:
-    resolved = {**RELAY_DEFAULTS, **parameters}
-    for key in ("implementation", "stopping_criterion"):
-        if resolved[key] != RELAY_DEFAULTS[key]:
-            raise ValueError(f"{field}.{key} must be {RELAY_DEFAULTS[key]!r}")
-    if _bool(resolved["logging"], f"{field}.logging"):
-        raise ValueError(f"{field}.logging must be false")
-    for key in ("data_scale_value", "max_data_value", "min_log_prior_ratio", "explicit_gammas"):
-        if resolved[key] is not None:
-            raise ValueError(f"{field}.{key} must be null in schema version 1")
-    if resolved["alpha"] is not None:
-        resolved["alpha"] = _number(resolved["alpha"], f"{field}.alpha")
-    for key in ("alpha_iteration_scaling_factor", "gamma0"):
-        resolved[key] = _number(resolved[key], f"{field}.{key}")
-    minimums = {
-        "pre_iter": 1,
-        "num_sets": 0,
-        "stop_nconv": 1,
-    }
-    for key, minimum in minimums.items():
-        resolved[key] = _int(resolved[key], f"{field}.{key}", low=minimum, high=2**32 - 1)
-    resolved["set_max_iter"] = _int(
-        resolved["set_max_iter"],
-        f"{field}.set_max_iter",
-        low=int(resolved["num_sets"] > 0),
-        high=2**32 - 1,
-    )
-    iterations = resolved["pre_iter"] + resolved["num_sets"] * resolved["set_max_iter"]
-    if iterations >= 2**32:
-        raise ValueError(f"{field} total iteration budget must fit uint32")
-    resolved["seed"] = _int(resolved["seed"], f"{field}.seed", low=0, high=2**64 - 1)
-    interval = _sequence(resolved["gamma_dist_interval"], f"{field}.gamma_dist_interval")
-    if len(interval) != 2:
-        raise ValueError(f"{field}.gamma_dist_interval must be an increasing pair of numbers")
-    low, high = (_number(value, f"{field}.gamma_dist_interval") for value in interval)
-    if low >= high or not math.isfinite(high - low):
-        raise ValueError(f"{field}.gamma_dist_interval must be increasing with finite width")
-    resolved["gamma_dist_interval"] = (low, high)
-    return resolved
-
-
-def _paper_relay(parameters: Mapping[str, Any], field: str) -> dict[str, Any]:
-    checked = _mapping(parameters, field, required=("input_dem",), optional=tuple(RELAY_DEFAULTS))
-    input_dem = checked["input_dem"]
-    if input_dem not in ("raw", "decomposed"):
-        raise ValueError(f"{field}.input_dem must be 'raw' or 'decomposed'")
-    native = _relay({key: value for key, value in checked.items() if key != "input_dem"}, field)
-    return {"input_dem": input_dem, **native}
 
 
 def _sampling(value: Any) -> SamplingSpec:

@@ -5,28 +5,49 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from time import perf_counter
+from typing import TYPE_CHECKING
 
 import numpy as np
 import stim
 
 from .adapters import _MatrixCache, create_decoder
 from .config import DecoderCase, ExperimentSpec, SamplingSpec
-from .models import DecoderBatch, DecoderDescriptor, EvaluatedBatch, SamplingIdentity
-from .prepare import PreparedPoint, prepare_point
+from .models import DecoderBatch, DecoderDescriptor, EvaluatedBatch, PreparedView, SamplingIdentity
+from .prepare import PreparedPoint, SamplingModel, prepare_point
 from .sampling import DemSampler, sample_set_id, unpack_detectors
+
+if TYPE_CHECKING:
+    from ..decoder_api import ResourceEstimate
+    from ..decoders import ResolvedDecoderSpec
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedCase:
+    """A resolved decoder and its authenticated immutable input."""
+
+    view: PreparedView
+    resolved: ResolvedDecoderSpec
+    resources: ResourceEstimate
 
 
 @dataclass(frozen=True, slots=True)
 class PointPlan:
-    prepared: PreparedPoint
+    prepared: PreparedPoint | SamplingModel
     sampling: SamplingSpec
     cases: tuple[DecoderCase, ...]
     dataset_semantics: bool = False
+    prepared_cases: Mapping[str, PreparedCase] | None = None
+
+    @property
+    def sampling_model(self) -> SamplingModel:
+        if isinstance(self.prepared, SamplingModel):
+            return self.prepared
+        return self.prepared.sampling_model
 
     @property
     def sampling_identity(self) -> SamplingIdentity:
         return SamplingIdentity(
-            self.prepared.sample_model_hash,
+            self.sampling_model.model_hash,
             self.sampling.root_seed,
             stim.__version__,
             self.sampling.backend,
@@ -57,14 +78,30 @@ class PointExecutor:
         expected_descriptors: Mapping[str, DecoderDescriptor] | None = None,
     ) -> None:
         self.plan = plan
-        self.sampling_model = plan.prepared.sampling_model
+        self.sampling_model = plan.sampling_model
         self.sampler = DemSampler(
             self.sampling_model.raw_dem,
             plan.sampling_identity,
             plan.sampling.shots_per_point,
             cache_bytes=cache_bytes,
         )
-        if plan.dataset_semantics:
+        self.resolved = (
+            {case.id: plan.prepared_cases[case.id] for case in plan.cases}
+            if plan.prepared_cases is not None else None
+        )
+        if self.resolved is not None:
+            from ..decoder_api import ResourceContext
+            from ..decoders import compile_resolved_decoder
+
+            self.views = {ident: prepared.view for ident, prepared in self.resolved.items()}
+            self.decoders = {
+                ident: compile_resolved_decoder(
+                    prepared.resolved, prepared.view,
+                    resources=ResourceContext(max_workspace_bytes=prepared.resources.retained_bytes),
+                )
+                for ident, prepared in self.resolved.items()
+            }
+        elif plan.dataset_semantics:
             from .dataset.identity import view_for_case
 
             matrix_cache: _MatrixCache = {}
@@ -73,7 +110,10 @@ class PointExecutor:
             }
         else:
             self.views = {case.id: plan.prepared.views[case.mode] for case in plan.cases}
-        self.decoders = {case.id: create_decoder(case, self.views[case.id]) for case in plan.cases}
+        if self.resolved is None:
+            self.decoders = {
+                case.id: create_decoder(case, self.views[case.id]) for case in plan.cases
+            }
         self._descriptors = {ident: decoder.descriptor for ident, decoder in self.decoders.items()}
         if expected_descriptors is not None and self._descriptors != dict(expected_descriptors):
             raise ValueError("worker decoder descriptors differ from preflight")
@@ -129,7 +169,15 @@ class PointExecutor:
                     packed = block.packed_detectors[offset:end]
                     detectors = unpack_detectors(packed, self.sampling_model.num_detectors)
                     projected = np.take(detectors, self.detector_indices[ident], axis=1)
-                    output = decoder.decode_batch(projected)
+                    resolved = self.resolved[ident].resolved if self.resolved is not None else None
+                    if resolved is not None and resolved.protocol_version == 2:
+                        from ..decoder_api import DecodeContext
+
+                        ids = np.arange(block.shot_start + offset, block.shot_start + end, dtype=np.int64)
+                        context = DecodeContext(self.sampler.sample_set_id, ids, resolved.randomness)
+                        output = decoder.decode_batch(projected, context)
+                    else:
+                        output = decoder.decode_batch(projected)
                     output.validate(
                         self._descriptors[ident].metadata_schema,
                         num_observables=num_observables,

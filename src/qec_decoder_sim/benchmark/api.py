@@ -234,6 +234,11 @@ def _source_hashes(cases) -> dict[str, str]:
         file.relative_to(root).as_posix(): _sha256(file.read_bytes())
         for file in sorted(root.rglob("*.py"))
     }
+    for package in ("decoder_api", "decoders"):
+        directory = root.parent / package
+        for file in sorted(directory.rglob("*.py")):
+            if file.name != "mero.py":
+                hashes[file.relative_to(root.parent).as_posix()] = _sha256(file.read_bytes())
     for case in cases:
         if ":" not in case.adapter or case.adapter in hashes:
             continue

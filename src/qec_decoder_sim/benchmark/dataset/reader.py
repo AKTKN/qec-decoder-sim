@@ -116,6 +116,17 @@ SUMMARY_SCHEMA = pa.schema(
 )
 
 
+_ROLE_COLUMNS = (
+    "syndrome_inconsistent_count",
+    "logical_or_syndrome_inconsistent_count",
+    "native_nonconverged_count",
+)
+_PLATFORM_SUMMARY_SCHEMA = pa.schema(
+    [*SUMMARY_SCHEMA, *(pa.field(name, pa.int64()) for name in _ROLE_COLUMNS)],
+    metadata={b"qec_decoder_sim.dataset_summary_version": b"2"},
+)
+
+
 def _validate_filters(filters: Mapping[str, Any]) -> dict:
     if unknown := filters.keys() - _POINT_FILTERS - _CASE_FILTERS:
         raise ValueError(f"Unknown dataset filters: {sorted(unknown)}")
@@ -133,8 +144,8 @@ def _validate_filters(filters: Mapping[str, Any]) -> dict:
             value = _point_probability(value, key)
         else:
             value = _string(value, key)
-            if key == "mode" and value not in MODES:
-                raise ValueError(f"mode must be one of {MODES}")
+            if key == "mode" and value not in (*MODES, "x_only", "y_only"):
+                raise ValueError(f"Unknown detector view {value!r}")
         values[key] = value
     return values
 
@@ -146,7 +157,7 @@ def _match_point(manifest: Mapping, query: Mapping) -> bool:
         **{key: manifest[key] for key in _POINT_IDS},
         "seed": manifest["sampling_identity"]["root_seed"],
     }
-    return all(keys[key] == value for key, value in query.items() if key in _POINT_FILTERS)
+    return all(keys.get(key) == value for key, value in query.items() if key in _POINT_FILTERS)
 
 
 def _match_case(state: DatasetCaseState, query: Mapping) -> bool:
@@ -202,15 +213,23 @@ def _display_ler(state: DatasetCaseState, point: Mapping) -> dict:
             tail = (1 - confidence) / 2
             low = 0.0 if k == 0 else float(betaincinv(k, n - k + 1, tail))
             high = 1.0 if k == n else float(betainccinv(k + 1, n - k, tail))
-        if metric == "logical_bit_parity_per_round" and point["k"] != 1:
+        rounds = point.get("rounds")
+        width = point.get("num_observables", point.get("k"))
+        if metric == "logical_endpoint":
+            reason = "Endpoint metric"
+        elif rounds is None:
+            reason = "Extraction rounds unavailable"
+        elif metric == "logical_bit_parity_per_round" and width != 1:
             reason = "Parity per-round normalization requires one observable"
         else:
-            per_rate = _round_rate(rate, point["rounds"], point["k"], metric)
+            per_rate = _round_rate(rate, rounds, width, metric)
             if metric == "logical_bit_parity_per_round" and high > 0.5:
                 reason = "Raw interval exceeds 0.5"
+                if state.record["implementation"].get("version") == 2:
+                    per_low = _round_rate(low, rounds, width, metric)
             else:
-                per_low = _round_rate(low, point["rounds"], point["k"], metric)
-                per_high = _round_rate(high, point["rounds"], point["k"], metric)
+                per_low = _round_rate(low, rounds, width, metric)
+                per_high = _round_rate(high, rounds, width, metric)
     return {
         "analysis_metric": metric,
         "interval_method": method,
@@ -347,12 +366,12 @@ class _StoreSnapshot:
             "dataset_id": self.dataset["dataset_id"],
             **{key: manifest[key] for key in _POINT_IDS},
             **{key: state.record[key] for key in ("decoder_case_id", "decoder", "adapter", "mode")},
-            **{key: point[key] for key in _POINT_FIELDS},
+            **{key: point.get(key) for key in _POINT_FIELDS},
             "aliases": list(state.aliases),
             "provider_version": point["provider_version"],
             "memory_basis": point["memory_basis"],
             "code_n": point.get("n"),
-            "code_k": point["k"],
+            "code_k": point.get("k", point.get("code_k")),
             "root_seed": manifest["sampling_identity"]["root_seed"],
             "shots": counts.n,
             "errors": counts.k,
@@ -379,6 +398,8 @@ class _StoreSnapshot:
             "progress_generation": progress["generation"],
             "progress_sha256": progress["progress_sha256"],
         }
+        if state.record["implementation"].get("version") == 2:
+            row.update({name: getattr(counts, name) for name in _ROLE_COLUMNS})
         return DatasetCaseSnapshot(manifest, state, row, self.path)
 
 
@@ -522,7 +543,8 @@ class DatasetResult:
 
 def _summary_table(cases: Iterator[DatasetCaseSnapshot]) -> pa.Table:
     rows = [case.row for case in cases]
-    table = pa.Table.from_pylist(rows, schema=SUMMARY_SCHEMA)
+    schema = _PLATFORM_SUMMARY_SCHEMA if any(_ROLE_COLUMNS[0] in row for row in rows) else SUMMARY_SCHEMA
+    table = pa.Table.from_pylist(rows, schema=schema)
     return table.sort_by(
         [
             ("provider", "ascending"),

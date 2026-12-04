@@ -76,10 +76,46 @@ class DatasetCaseState:
             "layout_sha256": self.layout.schema_key,
             "analysis": self.analysis,
             "policy": self.policy.to_dict(),
-            "counts": asdict(self.counts),
+            "counts": _count_fields(self.counts, self.record),
             "decision": asdict(self.decision),
             "policy_epochs": list(self.epochs),
         }
+
+
+_ROLE_COUNTS = (
+    "syndrome_inconsistent_count", "logical_or_syndrome_inconsistent_count",
+    "native_nonconverged_count",
+)
+
+
+def _count_fields(counts: CaseCounts, record: Mapping) -> dict:
+    fields = asdict(counts)
+    if record["implementation"].get("version") != 2:
+        for name in _ROLE_COUNTS:
+            del fields[name]
+    return fields
+
+
+def _roles(record: Mapping, layout: BatchLayout) -> dict[str, str] | None:
+    if record["implementation"].get("version") != 2:
+        return None
+    bindings = record["descriptor"].get("metadata_roles", ())
+    fields = {field.name: field for field in layout.metadata_schema.fields}
+    roles = {}
+    for role, name in bindings:
+        field = fields.get(name)
+        if (
+            role not in ("syndrome_consistent", "native_converged") or role in roles
+            or field is None or field.dtype != "bool" or field.trailing_shape or getattr(field, "nullable", False)
+        ):
+            raise ValueError(f"Invalid metadata role binding {role!r} to {name!r}")
+        roles[role] = name
+    return roles
+
+
+def _count_schema(record: Mapping, layout: BatchLayout) -> dict:
+    roles = _roles(record, layout)
+    return {"convergence": roles is None and _convergence(layout), "roles": roles}
 
 
 def _convergence(layout: BatchLayout) -> bool:
@@ -163,7 +199,7 @@ def _read_case_state(case_id: str, entry: Mapping) -> DatasetCaseState:
         fields = dict(entry["counts"])
         fields["per_observable"] = tuple(fields["per_observable"])
         counts = CaseCounts(**fields)
-        counts.validate(layout.num_observables, convergence=_convergence(layout))
+        counts.validate(layout.num_observables, **_count_schema(record, layout))
         decision = stopping_decision(counts, policy)
         if canonical_json(entry["decision"]) != canonical_json(asdict(decision)):
             raise ValueError("Committed stop state disagrees with policy and counts")
@@ -270,7 +306,7 @@ def audit_dataset_segments(
     validate_dataset_segments(path, progress, states)
     counts = {
         case_id: CaseCounts.empty(
-            state.layout.num_observables, convergence=_convergence(state.layout)
+            state.layout.num_observables, **_count_schema(state.record, state.layout)
         )
         for case_id, state in states.items()
     }
@@ -289,7 +325,8 @@ def audit_dataset_segments(
             if any(_intersection(span, previous) is not None for previous in observed[key]):
                 raise ValueError(f"Duplicate Parquet rows in segment {segment['name']}")
             observed[key] = _union([*observed[key], span])
-            counts[key[1]] += count_batch(batch)
+            state = states[key[1]]
+            counts[key[1]] += count_batch(batch, roles=_roles(state.record, state.layout))
         if _coverage_rows(observed) != segment["coverage"]:
             raise ValueError(f"Parquet rows disagree with declared coverage in {segment['name']}")
     if counts != {case_id: state.counts for case_id, state in states.items()}:
@@ -377,7 +414,7 @@ class DatasetStore(ParquetStore):
             previous = states.get(case_id)
             epoch_reason = None
             if previous is None:
-                counts = CaseCounts.empty(layout.num_observables, convergence=_convergence(layout))
+                counts = CaseCounts.empty(layout.num_observables, **_count_schema(record, layout))
                 aliases = (label,)
                 epochs = ()
                 epoch_reason = "registered"
@@ -444,8 +481,9 @@ class DatasetStore(ParquetStore):
                 raise ValueError(
                     "Accepted dataset rows must constitute the next active decision range"
                 )
-            counts = state.counts + count_batch(batch)
-            counts.validate(state.layout.num_observables, convergence=_convergence(state.layout))
+            schema = _count_schema(state.record, state.layout)
+            counts = state.counts + count_batch(batch, roles=schema["roles"])
+            counts.validate(state.layout.num_observables, **schema)
             staged[case_id] = replace(
                 state, counts=counts, decision=stopping_decision(counts, state.policy)
             )

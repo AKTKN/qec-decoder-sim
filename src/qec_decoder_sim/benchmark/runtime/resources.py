@@ -185,6 +185,8 @@ class CaseResources:
     batch_invariant: bool
     num_metadata_fields: int = 0
     writer_row_bytes: int = 0
+    construction_extra_bytes: int = 0
+    microbatch_capable: bool | None = None
 
     @property
     def result_bytes_per_shot(self) -> int:
@@ -196,6 +198,8 @@ class CaseResources:
 
     @property
     def supports_microbatch(self) -> bool:
+        if self.microbatch_capable is not None:
+            return self.microbatch_capable
         return self.batch_invariant and self.adapter != "pymatching"
 
 
@@ -213,9 +217,10 @@ def case_resources(
     import stim
 
     profiles = []
-    full_detectors = point.prepared.sampling_model.num_detectors
+    full_detectors = point.sampling_model.num_detectors
     for case in point.cases:
-        view = point.prepared.views[case.mode]
+        prepared = point.prepared_cases[case.id] if point.prepared_cases is not None else None
+        view = prepared.view if prepared is not None else point.prepared.views[case.mode]
         descriptor = descriptors[case.id]
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
@@ -223,7 +228,19 @@ def case_resources(
         matrix_resource = matrix_resources.get(case.id) if matrix_resources is not None else None
         if matrix_resource is not None:
             model += matrix_resource[0]
-        if case.adapter in RELAY_ADAPTERS:
+        construction_extra = 0
+        microbatch_capable = None
+        if prepared is not None:
+            estimate = prepared.resources
+            retained = estimate.retained_bytes if estimate.retained_bytes is not None else 64 * _MIB
+            construction_extra = max(0, (estimate.construction_peak_bytes or retained) - retained)
+            model += retained
+            scratch += (
+                estimate.temporary_bytes_per_shot
+                if estimate.temporary_bytes_per_shot is not None else _MIB
+            )
+            microbatch_capable = descriptor.batch_invariant
+        elif case.adapter in RELAY_ADAPTERS:
             mechanisms = (
                 matrix_resource[1]
                 if matrix_resource is not None
@@ -254,6 +271,8 @@ def case_resources(
                 max(1, scratch),
                 descriptor.batch_invariant,
                 len(descriptor.metadata_schema.fields),
+                construction_extra_bytes=construction_extra,
+                microbatch_capable=microbatch_capable,
             )
         )
     return tuple(profiles)
@@ -380,12 +399,14 @@ def plan_resources(
         else case.scratch_bytes_per_shot
         for case in task_profiles
     )
-    workers = max(0, min(cpus - 1, available // (worker_model_bytes + minimum_scratch)))
+    construction_peak = max(case.construction_extra_bytes for case in task_profiles)
+    increment = max(construction_peak, minimum_scratch)
+    workers = max(0, min(cpus - 1, available // (worker_model_bytes + increment)))
     if workers:
         scratch_limit = available // workers - worker_model_bytes
     else:
         scratch_limit = available - model_bytes - _CACHE_PER_WORKER
-    if scratch_limit < minimum_scratch:
+    if scratch_limit < increment:
         raise ValueError(
             "memory limit cannot fit the decoder models and requested native microbatch"
         )

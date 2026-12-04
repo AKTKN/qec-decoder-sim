@@ -1,1 +1,1 @@
-"""Apache-licensed source fragments for the paper Relay model."""
+"""Historical paths of the relocated paper Relay source fragments."""

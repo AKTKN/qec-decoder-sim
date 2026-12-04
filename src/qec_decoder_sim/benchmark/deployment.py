@@ -141,7 +141,7 @@ def _package_files(prefix: Path, source: dict[str, str]) -> tuple[metadata.Distr
     resources.update(
         name.removeprefix(_SOURCE_DIR)
         for name in source
-        if name.startswith(f"{_SOURCE_DIR}benchmark/adapters/_paper_relay_vendor/")
+        if name.startswith(f"{_SOURCE_DIR}decoders/adapters/_paper_relay_vendor/")
         and (Path(name).name.startswith("LICENSE") or Path(name).name == "SOURCES.json")
     )
     missing = (required | resources) - owned

@@ -67,7 +67,7 @@ where = ["src"]
 "qec_decoder_sim.benchmark" = ["legacy_dem_manager_sources.json"]
 "qec_decoder_sim.benchmark.providers" = ["GONG_LICENSE.txt"]
 "qec_decoder_sim.benchmark.providers._color_vendor" = ["LICENSE", "SOURCES.json"]
-"qec_decoder_sim.benchmark.adapters._paper_relay_vendor" = ["LICENSE*", "SOURCES.json"]
+"qec_decoder_sim.decoders.adapters._paper_relay_vendor" = ["LICENSE*", "SOURCES.json"]
 "qec_decoder_sim.dem_manager" = ["LICENSE.beliefmatching", "SOURCES.json"]
 
 [tool.ruff]
