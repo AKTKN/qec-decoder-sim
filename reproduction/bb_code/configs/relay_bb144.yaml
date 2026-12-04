@@ -14,7 +14,7 @@ experiment:
 sampling:
   backend: dem
   root_seed: 20261203
-  max_shots: 100000000
+  max_shots: 10000000
   max_errors: 1600
   target_relative_ci_half_width: 0.05
   confidence_level: 0.95

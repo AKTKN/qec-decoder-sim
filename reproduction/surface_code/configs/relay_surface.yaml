@@ -27,7 +27,7 @@ decoders:
       enable_correlations: false
   - id: relay_bp
     adapter: paper_relay_check_matrices
-    views: [xyz, z_only]
+    views: [z_only]
     parameters:
       input_dem: raw
       alpha: 1.0
