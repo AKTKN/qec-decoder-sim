@@ -28,7 +28,7 @@ _ALIASES = Path(__file__).parent / "extended_fixtures" / "aliases.dem"
 @pytest.fixture
 def tesseract():
     distribution = pytest.importorskip("tesseract_decoder")
-    assert version("tesseract-decoder") == "0.1.1.dev20261117025421"
+    assert version("tesseract-decoder") == "0.1.1.dev20261117025421+qec.1"
     assert distribution.tesseract.__file__ == distribution.__file__
     return distribution.tesseract
 
