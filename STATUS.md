@@ -136,3 +136,16 @@ and the [prepared campaign commands](docs/development/platform_integration/campa
 The offline deployment bundle and local PBS continuation checks passed.
 Actual compute-node scheduler validation awaits a working cluster login.
 Figure state is **AWAITING_USER_REVIEW**.
+
+## Extended decoder integration
+
+`feat/extended-decoders` adds PriorTilt, BeamSearch and Tesseract to the
+standard registry. The extended MERO campaign uses the shared raw matrix
+model and schema-4 dataset with all five decoders. The Tesseract case also
+verifies its matrix-linked DEM transport and error-index mapping.
+
+The extended offline release records the exact native wheels, installed
+files and platform requirements. Its bounded BB72 and BB144 verification,
+cluster preparation and PBS launch instructions are part of the paired
+MERO `feat/extended-decoder-campaign` handoff. See the [native audit](docs/development/extended_decoders/native_sources.md)
+and the [adapter contract](docs/development/extended_decoders/contracts.md).
