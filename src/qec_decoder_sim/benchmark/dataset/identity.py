@@ -19,13 +19,11 @@ import stim
 from ..adapters import _MatrixCache, _with_matrix_model, decoder_requirements, resolve_factory
 from ..config import (
     CHROMOBIUS_STOCK,
-    CircuitSpec,
     GENERATOR,
     MATRIX_RELAY,
     PAPER_PROVIDER,
     PAPER_RELAY,
     DecoderCase,
-    PhysicalPoint,
     _paper_relay,
     _relay,
 )
@@ -147,7 +145,7 @@ def sampler_fingerprint() -> dict:
 def build_point_identity(plan: PointPlan) -> PointIdentity:
     prepared = plan.prepared
     return _builtin_identity(
-        plan, prepared.point, prepared.circuit.encode(), prepared.artifact.metadata()
+        plan, prepared.point.to_dict(), prepared.circuit.encode(), prepared.artifact.metadata()
     )
 
 
@@ -155,13 +153,9 @@ def build_source_point_identity(plan: PointPlan, source) -> PointIdentity:
     """Use the established builtin identity and a tagged identity for generic sources."""
     source_record = source.record
     if source_record["source_kind"] == "builtin":
-        snapshot = source_record["builtin_point"]
-        provider = source_record["provider"]
-        spec = (
-            PhysicalPoint(**snapshot) if provider == GENERATOR else
-            CircuitSpec(provider, snapshot["parameters"], snapshot["provider_version"])
+        return _builtin_identity(
+            plan, source_record["builtin_point"], source.payload, source_record["builtin_metadata"]
         )
-        return _builtin_identity(plan, spec, source.payload, source_record["builtin_metadata"])
 
     point = {
         key: source_record.get(key)
@@ -185,24 +179,26 @@ def build_source_point_identity(plan: PointPlan, source) -> PointIdentity:
     })
 
 
-def _builtin_identity(plan: PointPlan, spec, circuit: bytes, metadata: Mapping) -> PointIdentity:
+def _builtin_identity(
+    plan: PointPlan, spec: Mapping, circuit: bytes, metadata: Mapping
+) -> PointIdentity:
     metadata_record = json.loads(canonical_json(metadata))
-    if isinstance(spec, PhysicalPoint):
+    if "provider" not in spec:
         point = {
             "provider": GENERATOR,
             "provider_version": 1,
-            "parameters": spec.to_dict(),
+            "parameters": dict(spec),
             "construction": "rotated_memory_z",
-            "distance": spec.distance,
-            "rounds": spec.rounds,
-            "p": spec.p,
-            "n": spec.distance**2,
+            "distance": spec["distance"],
+            "rounds": spec["rounds"],
+            "p": spec["p"],
+            "n": spec["distance"] ** 2,
             "k": plan.sampling_model.num_observables,
             "memory_basis": "Z",
             "noise_profile": None,
         }
     else:
-        point = {**spec.to_dict(), "memory_basis": spec.parameters["memory_basis"]}
+        point = {**spec, "memory_basis": spec["parameters"]["memory_basis"]}
     point["observables"] = metadata_record["observables"]
     metadata_record["preparation"] = {"canonical_raw_sampling": _RAW_MODEL_RECIPE}
     files = {

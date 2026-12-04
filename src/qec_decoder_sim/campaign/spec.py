@@ -9,6 +9,7 @@ from itertools import product
 from pathlib import Path
 
 from ..benchmark.config import (
+    PAPER_PROVIDER,
     ExecutionSpec,
     StorageSpec,
     _execution,
@@ -145,6 +146,14 @@ def _source_entries(items, base: Path) -> tuple[tuple[str, ...], tuple[SourceSel
             provider = _string(entry["provider"], f"{field}.provider")
             version = _int(entry["provider_version"], f"{field}.provider_version")
             for params in _expanded_parameters(entry, field):
+                if provider == PAPER_PROVIDER and "artifact_path" in params:
+                    params["artifact_path"] = str(
+                        _path(
+                            params["artifact_path"],
+                            base,
+                            f"{field}.parameters.artifact_path",
+                        )
+                    )
                 sources.append(
                     SourceSelection(
                         ident,
