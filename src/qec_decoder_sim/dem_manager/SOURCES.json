@@ -1,0 +1,18 @@
+{
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.beliefmatching",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "sources": [
+    {
+      "file": "beliefmatching.py",
+      "repository": "oscarhiggott/BeliefMatching",
+      "release": "0.2.0",
+      "commit": "4458c278bbec273c8c1a26411dadccc49222f8ef",
+      "upstream_path": "src/beliefmatching/belief_matching.py",
+      "upstream_sha256": "03229b09559f7059aa6bd7bd6ce80ee1190b41e702f49625ef511074ff42238f",
+      "upstream_git_blob": "74e9c7f49334da57736ef5d665eec7bfb3e6382d",
+      "upstream_license_path": "LICENSE",
+      "changes": "Extract the six-field DEM converter and remove the decoder imports. Rename the public function, modernize annotations, use sets when parsing components, and clarify the historical alias and partial decomposition behavior. Preserve sparse column order, original floating-point operation order, and writable outputs."
+    }
+  ]
+}

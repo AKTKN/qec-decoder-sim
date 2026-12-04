@@ -44,20 +44,14 @@ def detector_error_model_to_check_matrices(
     allow_undecomposed_hyperedges: bool = True,
     **converter_kwargs,
 ):
-    try:
-        from beliefmatching import detector_error_model_to_check_matrices as converter
-    except ImportError as exc:
-        raise ImportError(
-            "beliefmatching is required for DEM matrix extraction. "
-            "If import fails with an error like 'partially initialized module beliefmatching', "
-            "it is often due to a circular import between beliefmatching and ldpc (e.g. ldpc.sinter_decoders). "
-            "Try removing any local ldpc checkouts from PYTHONPATH/sys.path and using a released ldpc package, "
-            "then reinstall beliefmatching."
-        ) from exc
+    """Convert a circuit or DEM using the historical BeliefMatching matrix semantics."""
+    from qec_decoder_sim.dem_manager import beliefmatching_check_matrices
 
     if isinstance(model, stim.Circuit):
         model = model.detector_error_model(decompose_errors=decompose_errors)
-    return converter(model, allow_undecomposed_hyperedges=allow_undecomposed_hyperedges, **converter_kwargs)
+    return beliefmatching_check_matrices(
+        model, allow_undecomposed_hyperedges=allow_undecomposed_hyperedges, **converter_kwargs
+    )
 
 
 # === not robust === use filter_dem_by_basis instead

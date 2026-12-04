@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
+from ..dem_manager import DemMatrixSpec
+
 if TYPE_CHECKING:
     from .dataset.policy import LoggingSpec
 
@@ -22,6 +24,7 @@ COLOR_PROVIDER = "builtin.superdense_color_memory"
 BB_PROVIDER = "builtin.gong_bb_memory"
 PAPER_PROVIDER = "builtin.relay_paper_memory"
 PAPER_RELAY = "paper_relay_check_matrices"
+MATRIX_RELAY = "relay_bp_matrix"
 CHROMOBIUS_STOCK = "chromobius_stock"
 COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
 BB_PROFILE = "gong.ibm_circuit_noise.v1"
@@ -37,6 +40,7 @@ NOISE_KNOBS = (
 )
 MODES = ("xyz", "z_only")
 RELAY_METADATA = ("relay_bp.iterations", "relay_bp.converged")
+RELAY_ADAPTERS = ("relay_bp", PAPER_RELAY, MATRIX_RELAY)
 RELAY_DEFAULTS = {
     "implementation": "RelayDecoderF64",
     "alpha": None,
@@ -303,16 +307,23 @@ class DecoderCase:
     mode: str
     parameters: Mapping[str, Any]
     metadata: tuple[str, ...]
+    preprocessing: DemMatrixSpec | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters", _freeze(self.parameters, "parameters"))
         object.__setattr__(self, "metadata", tuple(self.metadata))
+        if self.preprocessing is not None and not isinstance(self.preprocessing, DemMatrixSpec):
+            raise TypeError("preprocessing must be a DemMatrixSpec")
+
+    def __setstate__(self, state: list) -> None:
+        # Frozen slotted dataclasses pickle positionally. Older cases omit preprocessing.
+        self.__init__(*state)
 
     def parameter_dict(self) -> dict[str, Any]:
         return _plain(self.parameters)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "id": self.id,
             "decoder": self.decoder,
             "adapter": self.adapter,
@@ -320,6 +331,9 @@ class DecoderCase:
             "parameters": self.parameter_dict(),
             "metadata": list(self.metadata),
         }
+        if self.preprocessing is not None:
+            result["preprocessing"] = self.preprocessing.to_dict()
+        return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,6 +414,10 @@ class ExperimentSpec:
     schema_version: int = 1
     analysis: AnalysisSpec | None = None
     logging: LoggingSpec | None = None
+
+    def __post_init__(self) -> None:
+        if any(case.preprocessing is not None for case in self.cases):
+            raise ValueError("Decoder preprocessing requires a schema-v3 dataset")
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> ExperimentSpec:
@@ -707,16 +725,38 @@ def _finish_v2(root, experiment, provider, points, base_dir) -> ExperimentSpec:
     )
 
 
-def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, ...]:
+def _matrix_spec(value: Any, field: str) -> DemMatrixSpec:
+    selection = _mapping(
+        value, field, optional=("version", "input_dem", "merge_policy", "observable_conflicts")
+    )
+    try:
+        return DemMatrixSpec(**selection)
+    except ValueError as error:
+        raise ValueError(f"{field}: {error}") from error
+
+
+def _validate_matrix_relay_preprocessing(spec: DemMatrixSpec | None) -> None:
+    if spec is None:
+        raise ValueError(f"{MATRIX_RELAY} requires explicit matrix preprocessing")
+    if spec.input_dem != "raw":
+        raise ValueError(f"{MATRIX_RELAY} requires input_dem='raw'")
+
+
+def _cases(
+    decoders: Any, modes: tuple[str, ...] | None, *, allow_preprocessing: bool = False
+) -> tuple[DecoderCase, ...]:
     cases = []
     ids = set()
+    optional = ("parameters", "mode_overrides", "metadata")
+    if allow_preprocessing:
+        optional += ("preprocessing",)
     for index, value in enumerate(_sequence(decoders, "decoders")):
         field = f"decoders[{index}]"
         decoder = _mapping(
             value,
             field,
             required=("id", "adapter") if modes is not None else ("id", "adapter", "views"),
-            optional=("parameters", "mode_overrides", "metadata"),
+            optional=optional,
         )
         ident = _string(decoder["id"], f"{field}.id")
         if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]*", ident):
@@ -725,11 +765,20 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             raise ValueError(f"Duplicate decoder id: {ident!r}")
         ids.add(ident)
         adapter = _string(decoder["adapter"], f"{field}.adapter")
-        builtin = adapter in ("pymatching", "relay_bp") or (
+        if adapter == MATRIX_RELAY and not allow_preprocessing:
+            raise ValueError(f"{field}.adapter {MATRIX_RELAY} requires schema_version 3")
+        builtin = adapter in ("pymatching", "relay_bp", MATRIX_RELAY) or (
             adapter in ("chromobius", CHROMOBIUS_STOCK, PAPER_RELAY) and modes is None
         )
         if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
+        preprocessing = None
+        if "preprocessing" in decoder:
+            if builtin and adapter != MATRIX_RELAY:
+                raise ValueError(f"{field}.preprocessing is unsupported by {adapter}")
+            preprocessing = _matrix_spec(decoder["preprocessing"], f"{field}.preprocessing")
+        if adapter == MATRIX_RELAY:
+            _validate_matrix_relay_preprocessing(preprocessing)
         requested = modes
         if requested is None:
             requested = tuple(
@@ -739,7 +788,7 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             _unique(requested, f"{field}.views")
             if set(requested) - set(MODES):
                 raise ValueError(f"{field}.views must use {', '.join(MODES)}")
-        default_metadata = RELAY_METADATA if adapter in ("relay_bp", PAPER_RELAY) else ()
+        default_metadata = RELAY_METADATA if adapter in RELAY_ADAPTERS else ()
         metadata = tuple(
             _string(name, f"{field}.metadata")
             for name in _sequence(
@@ -751,11 +800,12 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             raise ValueError(f"{field}.metadata entries must be namespaced")
         if builtin and set(metadata) != set(default_metadata):
             raise ValueError(f"{field}.metadata must be {list(default_metadata)!r} for {adapter}")
-        if adapter in ("relay_bp", PAPER_RELAY):
+        if adapter in RELAY_ADAPTERS:
             metadata = RELAY_METADATA
         allowed = {
             "pymatching": ("enable_correlations",),
             "relay_bp": tuple(RELAY_DEFAULTS),
+            MATRIX_RELAY: tuple(RELAY_DEFAULTS),
             PAPER_RELAY: (*RELAY_DEFAULTS, "input_dem"),
             "chromobius": (),
             CHROMOBIUS_STOCK: (),
@@ -776,11 +826,15 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
                 if enable != (mode == "xyz"):
                     raise ValueError(f"{mode_field}.enable_correlations must be {mode == 'xyz'}")
                 parameters = {"enable_correlations": enable}
-            elif adapter == "relay_bp":
+            elif adapter in ("relay_bp", MATRIX_RELAY):
                 parameters = _relay(parameters, f"{field} ({mode})")
             elif adapter == PAPER_RELAY:
                 parameters = _paper_relay(parameters, f"{field} ({mode})")
-            cases.append(DecoderCase(f"{ident}:{mode}", ident, adapter, mode, parameters, metadata))
+            cases.append(
+                DecoderCase(
+                    f"{ident}:{mode}", ident, adapter, mode, parameters, metadata, preprocessing
+                )
+            )
     return tuple(cases)
 
 

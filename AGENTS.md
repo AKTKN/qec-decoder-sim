@@ -22,6 +22,9 @@ changes to the active request and keep legacy entry points usable.
 The [dataset and adaptive sampling addendum](docs/development/dataset_adaptive/AGENTS_ADDENDUM.md)
 applies to workstream D. See its [status and evidence](docs/development/dataset_adaptive/STATUS.md).
 
+The [DEM manager addendum](docs/development/dem_manager/AGENTS_ADDENDUM.md) applies
+to DM00–DM07. See its [status and evidence](docs/development/dem_manager/STATUS.md).
+
 ## Repository and environment
 
 Inspect the checkout, remote, and dirty files before editing. Preserve user

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from ..config import CHROMOBIUS_STOCK, PAPER_RELAY, ExecutionSpec
+from ..config import CHROMOBIUS_STOCK, RELAY_ADAPTERS, ExecutionSpec
 from .pbs import pbs_limits
 
 if TYPE_CHECKING:
@@ -200,9 +200,16 @@ class CaseResources:
 
 
 def case_resources(
-    point: PointPlan, descriptors: Mapping[str, DecoderDescriptor]
+    point: PointPlan,
+    descriptors: Mapping[str, DecoderDescriptor],
+    *,
+    matrix_resources: Mapping[str, tuple[int, int]] | None = None,
 ) -> tuple[CaseResources, ...]:
-    """Conservative startup estimates based on the prepared DEMs and typed columns."""
+    """Estimate startup costs using DEMs, typed columns and prepared matrix sizes.
+
+    A matrix resource entry gives the retained model bytes and variable count.
+    Shared immutable model buffers are conservatively charged per case.
+    """
     import stim
 
     profiles = []
@@ -213,8 +220,15 @@ def case_resources(
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
         model = 6 * (len(view.raw_dem.encode()) + len((view.decomposed_dem or "").encode()))
-        if case.adapter in ("relay_bp", PAPER_RELAY):
-            mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
+        matrix_resource = matrix_resources.get(case.id) if matrix_resources is not None else None
+        if matrix_resource is not None:
+            model += matrix_resource[0]
+        if case.adapter in RELAY_ADAPTERS:
+            mechanisms = (
+                matrix_resource[1]
+                if matrix_resource is not None
+                else stim.DetectorErrorModel(view.raw_dem).num_errors
+            )
             # Detailed native results retain float64 posterior arrays until the
             # entire microbatch is extracted. Allow for working arrays and copies.
             scratch += 32 * mechanisms

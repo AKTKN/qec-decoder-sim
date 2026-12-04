@@ -27,9 +27,12 @@ _RELEASE_PATHS = (
 )
 _RELEASE_SUFFIXES = {".csv", ".json", ".py", ".sh", ".toml", ".txt", ".yaml", ".yml"}
 _REQUIRED_RESOURCES = (
+    "benchmark/legacy_dem_manager_sources.json",
     "benchmark/providers/GONG_LICENSE.txt",
     "benchmark/providers/_color_vendor/LICENSE",
     "benchmark/providers/_color_vendor/SOURCES.json",
+    "dem_manager/LICENSE.beliefmatching",
+    "dem_manager/SOURCES.json",
 )
 RELAY_RELEASE = "0.3.0"
 RELAY_RELEASE_COMMIT = "5eb5b8fc61b2169066962ef90e4a6826024b5565"

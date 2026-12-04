@@ -1,6 +1,9 @@
 """Audited source transitions for resuming stable-baseline fixed runs."""
 
+import hashlib
+import json
 from collections.abc import Mapping
+from importlib.resources import files
 
 # Stable main ab548e71034f02f7458d0dd035e20768a6c8b319 to the tested
 # dataset implementation. Values hash the preceding and upgraded bytes.
@@ -44,7 +47,7 @@ _TRANSITIONS = {
 }
 
 
-def compatible_source_hashes(previous: Mapping[str, str], current: Mapping[str, str]) -> bool:
+def _compatible_dataset_transition(previous: Mapping[str, str], current: Mapping[str, str]) -> bool:
     """Recognize only the tested control-plane changes and new dataset modules."""
     additions = current.keys() - previous.keys()
     if any(
@@ -56,3 +59,37 @@ def compatible_source_hashes(previous: Mapping[str, str], current: Mapping[str, 
         current.get(name) == digest or _TRANSITIONS.get(name) == (digest, current.get(name))
         for name, digest in previous.items()
     )
+
+
+def _snapshot_digest(sources: Mapping[str, str]) -> str:
+    canonical = json.dumps(dict(sources), sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def compatible_source_hashes(previous: Mapping[str, str], current: Mapping[str, str]) -> bool:
+    """Check published fixed-run source transitions after matching the full science record."""
+    if _compatible_dataset_transition(previous, current):
+        return True
+
+    external = {name: digest for name, digest in current.items() if ":" in name}
+    if external != {name: digest for name, digest in previous.items() if ":" in name}:
+        return False
+
+    # The compatibility inventory is package data, outside the benchmark .py
+    # snapshot that it authenticates. Each entry is a reviewed full source tree.
+    receipt = json.loads(
+        files(__package__).joinpath("legacy_dem_manager_sources.json").read_text(encoding="utf-8")
+    )
+    reviewed = receipt["reviewed_benchmark_snapshots"]
+    snapshot = _snapshot_digest(
+        {name: digest for name, digest in current.items() if ":" not in name}
+    )
+    if snapshot not in reviewed:
+        return False
+    predecessor = _snapshot_digest(
+        {name: digest for name, digest in previous.items() if ":" not in name}
+    )
+    if predecessor in reviewed[: reviewed.index(snapshot)]:
+        return True
+    baseline = {**receipt["baseline_benchmark_sources"], **external}
+    return _compatible_dataset_transition(previous, baseline)

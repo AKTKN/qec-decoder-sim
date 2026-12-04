@@ -109,3 +109,15 @@ use each case's committed settings and record differences from the published
 recipe.
 The deployment status is `READY_FOR_CLUSTER_PILOT`.
 [Verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#editable-reproduction-configurations--2026-12-04-jst)
+
+## DEM manager integration
+
+The DEM manager is integrated on `main`. It adds standalone sparse
+DEM conversion, v3 matrix preparation and an opt-in native Relay F64
+consumer. It preserves the accepted sampling and legacy decoder models.
+Eight baseline stores retained their original identities and committed
+prefixes during continuation. The release checks include a verified wheel,
+312 bounded native pilot rows, and two local simulated PBS launches.
+
+See the [integration handoff](docs/development/dem_manager/HANDOFF.md) and
+[verification status](docs/development/dem_manager/STATUS.md).

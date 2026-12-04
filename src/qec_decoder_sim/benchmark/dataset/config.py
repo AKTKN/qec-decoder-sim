@@ -209,7 +209,7 @@ class DatasetSpec:
             name=experiment["name"],
             generator=provider,
             points=points,
-            cases=_cases(root["decoders"], None),
+            cases=_cases(root["decoders"], None, allow_preprocessing=True),
             policy=policy,
             root_seed=sampling["root_seed"],
             execution=_execution(execution),

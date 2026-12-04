@@ -16,10 +16,11 @@ from typing import TYPE_CHECKING, Any
 
 import stim
 
-from ..adapters import decoder_requirements, resolve_factory
+from ..adapters import _MatrixCache, _with_matrix_model, decoder_requirements, resolve_factory
 from ..config import (
     CHROMOBIUS_STOCK,
     GENERATOR,
+    MATRIX_RELAY,
     PAPER_PROVIDER,
     PAPER_RELAY,
     DecoderCase,
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
 _FORMAT_VERSION = 1
 _FULL_DIGEST = re.compile(r"[0-9a-f]{64}")
 _BENCHMARK_ROOT = Path(__file__).resolve().parents[1]
+_MATRIX_CONVERTER_FILES = ("identity.py", "matrices.py", "mechanisms.py", "models.py")
 _CASE_KEYS = (
     "adapter",
     "mode",
@@ -48,6 +50,7 @@ _CASE_KEYS = (
 _BUILTIN_NATIVE = {
     "pymatching": ("pymatching", "pymatching._cpp_pymatching"),
     "relay_bp": ("relay-bp", "relay_bp._relay_bp"),
+    MATRIX_RELAY: ("relay-bp", "relay_bp._relay_bp"),
     PAPER_RELAY: ("relay-bp", "relay_bp._relay_bp"),
     "chromobius": ("chromobius", "chromobius"),
     CHROMOBIUS_STOCK: ("chromobius", "chromobius"),
@@ -185,23 +188,29 @@ def build_point_identity(plan: PointPlan) -> PointIdentity:
     )
 
 
-def view_for_case(plan: PointPlan, case: DecoderCase) -> PreparedView:
+def view_for_case(
+    plan: PointPlan, case: DecoderCase, *, matrix_cache: _MatrixCache | None = None
+) -> PreparedView:
     """Expose exactly the model derivatives this case requests to its factory."""
     view = plan.prepared.views[case.mode]
-    if view.decomposed_dem is None or decoder_requirements(case).decomposed:
-        return view
-    # Keep the existing view hashing convention and the hash from a raw-only
-    # preparation. A co-selected matching case may have required decomposition.
-    identity = json.dumps(
-        [
-            "stim-dem-view/v1",
-            view.mode,
-            view.detector_map,
-            content_digest(view.raw_dem.encode()),
-            None,
-        ]
+    needs = (
+        decoder_requirements(case)
+        if case.preprocessing is not None or view.decomposed_dem is not None
+        else None
     )
-    return replace(view, decomposed_dem=None, model_hash=content_digest(identity.encode()))
+    if view.decomposed_dem is not None and needs is not None and not needs.decomposed:
+        # Retain the existing raw-only identity when another case needs decomposition.
+        identity = json.dumps(
+            [
+                "stim-dem-view/v1",
+                view.mode,
+                view.detector_map,
+                content_digest(view.raw_dem.encode()),
+                None,
+            ]
+        )
+        view = replace(view, decomposed_dem=None, model_hash=content_digest(identity.encode()))
+    return _with_matrix_model(view, case.preprocessing, cache=matrix_cache)
 
 
 def _native_identity(package: str, module_name: str) -> dict:
@@ -245,8 +254,9 @@ def builtin_source_hashes(adapter: str) -> dict[str, str]:
     dependencies = []
     if adapter in ("relay_bp", PAPER_RELAY):
         dependencies.append(_BENCHMARK_ROOT / "dem.py")
-    if adapter == PAPER_RELAY:
+    if adapter in (PAPER_RELAY, MATRIX_RELAY):
         dependencies.append(_BENCHMARK_ROOT / "adapters" / "relay.py")
+    if adapter == PAPER_RELAY:
         dependencies.extend(
             sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
         )
@@ -304,14 +314,18 @@ def _factory_identity(case: DecoderCase) -> dict:
                 for dist in metadata.packages_distributions().get(module_root, ())
             }
         )
+    if case.preprocessing is not None:
+        for name in _MATRIX_CONVERTER_FILES:
+            path = _BENCHMARK_ROOT.parent / "dem_manager" / name
+            record["source_hashes"][f"dem_manager/{name}"] = file_digest(path)
     return record
 
 
 def _case_parameters(case: DecoderCase) -> dict:
     if case.adapter == PAPER_RELAY:
         parameters = _paper_relay(case.parameters, PAPER_RELAY)
-    elif case.adapter == "relay_bp":
-        parameters = _relay(case.parameters, "relay_bp")
+    elif case.adapter in ("relay_bp", MATRIX_RELAY):
+        parameters = _relay(case.parameters, case.adapter)
     elif case.adapter == "pymatching":
         parameters = {"enable_correlations": case.mode == "xyz", **case.parameter_dict()}
     else:
@@ -319,8 +333,16 @@ def _case_parameters(case: DecoderCase) -> dict:
     return json.loads(canonical_json(parameters))
 
 
-def build_case_identity(plan: PointPlan, case: DecoderCase, decoder: Decoder) -> CaseIdentity:
-    view = view_for_case(plan, case)
+def build_case_identity(
+    plan: PointPlan, case: DecoderCase, decoder: Decoder, *, view: PreparedView | None = None
+) -> CaseIdentity:
+    if view is None:
+        if case.preprocessing is not None:
+            raise ValueError("Matrix case identity requires the compiled decoder view")
+        view = view_for_case(plan, case)
+    model = view.matrix_model
+    if (model.spec if model is not None else None) != case.preprocessing:
+        raise ValueError(f"Prepared matrix model does not match preprocessing for {case.id}")
     descriptor = decoder.descriptor
     files = {
         "detector_map.json": canonical_json(view.detector_map),
@@ -331,7 +353,7 @@ def build_case_identity(plan: PointPlan, case: DecoderCase, decoder: Decoder) ->
     projection = plan.prepared.z_circuit if view.mode == "z_only" else None
     if projection is not None:
         files["projection.stim"] = projection.encode()
-    weight = getattr(decoder, "weight_artifact", None)
+    weight = model.manifest() if model is not None else getattr(decoder, "weight_artifact", None)
     if weight is not None:
         files["weight.json"] = canonical_json(weight)
         if content_digest(files["weight.json"]) != descriptor.correction_weight.model_hash:
@@ -364,5 +386,8 @@ def build_case_identity(plan: PointPlan, case: DecoderCase, decoder: Decoder) ->
         "implementation": _factory_identity(case),
         "artifacts": hashes,
     }
+    if model is not None:
+        record["view"]["preprocessing"] = model.spec.to_dict()
+        record["view"]["matrix_model_hash"] = model.model_hash
     case_id = identity_digest("decoder-case", case_science(record))
     return CaseIdentity(case_id, {**record, "decoder_case_id": case_id}, files)

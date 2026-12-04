@@ -1,0 +1,810 @@
+{
+  "capture_script_sha256": "7c14dbecb87fc50186be5c81d311f93bbf19b5c3ee068d83793941121df70eb2",
+  "environment": {
+    "chromobius": "1.1.1",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1",
+    "pymatching": "2.4.0",
+    "relay-bp": "0.3.0",
+    "scipy": "1.18.1",
+    "sinter": "1.16.0",
+    "stim": "1.16.0"
+  },
+  "fixtures": {
+    "official_wheels": {
+      "dataset_paper": {
+        "cases": {
+          "pymatching:z_only": {
+            "adapter": "pymatching",
+            "decoder_case_id": "1e9b70b528b62712a84ad6a5e1b0c743798ce9d17a67df0079b573387501534f",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "c6e82af47ceebf3511b08c2a167a00d6586718f3ab457cc33ed2ad301bb1368c",
+            "detector_map_sha256": "4241e629f535e72e34f14e3784301e27c2dd34cb0a62aecfbb4668293cbbb623",
+            "implementation_sha256": "e795176180bc444ce6de43c3092c73e938d5294892c6a0a8253db3d61ea7ceb5",
+            "logical_mismatches": 0,
+            "model_hash": "44ea0717930f251d40f9a8302908b534671a85925e0765c74623a95aacc1e3b4",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "2e9dbcf5ef0d1029d1eca80104f75aa98ba98fc30bac0a60be7d87084c308458",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "view_model_hash": "287799c9b79f0fe1f80188d80154c33d835904de4213adda16707c36b5726412",
+            "view_raw_sha256": "8930cc21287579dc560149c77df0cccbb39697ca21219d9f66fe03f5774adad1"
+          },
+          "relay_bp:xyz": {
+            "adapter": "paper_relay_check_matrices",
+            "decoder_case_id": "92c054c1e690fdb83c41d8fd4e675cb7f4b05882ff1f6e8006df77423e3553ee",
+            "dem_kind": "raw",
+            "descriptor_sha256": "3edfe99c8280559ff9032406f51bc7bcbca6743e1805ddc8d539316be5c36f26",
+            "detector_map_sha256": "268f94d3febb7a5a08bf3aaa86c0355fc269bc77789ee1af9ffc74b03d905190",
+            "implementation_sha256": "10f157f394e822f62785e2aadec459f5797c2b89c95b1ecc46df162b2f106715",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 79956,
+                "sha256": "9d1a2eefb6601e59f0751552250b503c08c9b95c3ddc9e0a72adab7e176c70d0",
+                "shape": [
+                  1320,
+                  24483
+                ]
+              },
+              "O": {
+                "nnz": 835,
+                "sha256": "76252d46c496bef076923293f28573f3d938c52c53c5c91da1c87e7bcab47a60",
+                "shape": [
+                  1,
+                  24483
+                ]
+              },
+              "original_priors_sha256": "ce52c6285a05c0785b1c39d93a99693f4c604bbd53c37b09324f8d46df97f7ee"
+            },
+            "model_hash": "1eeceec269c4a8bde95f00dd766e7777fee51e33cc404909eebbba35cc5bb9d4",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "cb34b9ea14eb77c4a3dfa46b61c77af8778ff9aed698dfaf4a564cf1561cd5af",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "relay_bp.converged": "646c2569d3dc149bcb70974c5174c2d150e75dd8dea6af7f97eed8f4239ff184",
+              "relay_bp.iterations": "3537773bd0fb962de29e2e7ece87157ffdfd43e90266a072974d6fe3a928336a",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "paper_decoder_priors_sha256": "ce52c6285a05c0785b1c39d93a99693f4c604bbd53c37b09324f8d46df97f7ee",
+            "paper_route": "merged_hyperedges",
+            "view_model_hash": "e464900c88bb756946ef9c04961d18d7146b4295257ad087d95435c9b1f136b1",
+            "view_raw_sha256": "7fe821bc9a528c20496b96bbb3fb4a16edd0f886dd94d1839a772d1c5d26a748"
+          },
+          "relay_bp:z_only": {
+            "adapter": "paper_relay_check_matrices",
+            "decoder_case_id": "ef320f9b9161252249b5fdb00019048ba7e503e6deae09ff8e5dcd33d7e66029",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "31dbdc79528aac9bffda2af1782339e0a0cff3c8c9b738ee7d03b5c7d5040b70",
+            "detector_map_sha256": "4241e629f535e72e34f14e3784301e27c2dd34cb0a62aecfbb4668293cbbb623",
+            "implementation_sha256": "10f157f394e822f62785e2aadec459f5797c2b89c95b1ecc46df162b2f106715",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 7118,
+                "sha256": "3ef41d338d77865d75fa2b754a308640092b59449a4125630eec9f24d1ce7a30",
+                "shape": [
+                  720,
+                  3631
+                ]
+              },
+              "O": {
+                "nnz": 72,
+                "sha256": "ac844e7bbd5316272b6e2d5fa795bb9b0f0ec62e2dab2d523d7e5f21ffbfc45c",
+                "shape": [
+                  1,
+                  3631
+                ]
+              },
+              "original_priors_sha256": "c08cddad807e93aa72f7398cd557c15ddb9133924c3a8c3bc9988abd97c4420f"
+            },
+            "model_hash": "6d21237eac495562ff95309155dfb0e9872201facb0d2981c6807f08ce4fdb96",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "aef877762ed0b8464756ba6e3418248ddabf4cdb948e93554122127ee010dd1a",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "relay_bp.converged": "646c2569d3dc149bcb70974c5174c2d150e75dd8dea6af7f97eed8f4239ff184",
+              "relay_bp.iterations": "bdd8553ab5f8371b3c3e52e344ca10e4e0eca0cc6a538bfb7490aed6f97fe81c",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "paper_decoder_priors_sha256": "c08cddad807e93aa72f7398cd557c15ddb9133924c3a8c3bc9988abd97c4420f",
+            "paper_route": "independent_graph_edges",
+            "view_model_hash": "287799c9b79f0fe1f80188d80154c33d835904de4213adda16707c36b5726412",
+            "view_raw_sha256": "8930cc21287579dc560149c77df0cccbb39697ca21219d9f66fe03f5774adad1"
+          }
+        },
+        "config_source": "reproduction/surface_code/configs/relay_surface.yaml",
+        "dataset_id": "bdc6b59a5cc997439fb98861e5b52138d9f3c76b5d9721e7c95232f8da963e14",
+        "schema": 3,
+        "stores": {
+          "22bf2132673ef78c8b43d5299c6d686ee78cce10d159ef9b29361d3fda8657d2": {
+            "physical_artifacts": {
+              "circuit.stim": "fe326f1a2851e80bc8c4ac82a8a5337303cfa7fb9c15078029b00d13d0fdb366",
+              "circuit_metadata.json": "7a4219fb0d4c8e14615f33fb8f72c71df1564bce36c2d65d6d0a8f8814879c17",
+              "sampling.raw.dem": "7fe821bc9a528c20496b96bbb3fb4a16edd0f886dd94d1839a772d1c5d26a748"
+            },
+            "physical_point_id": "07726de90a4ff695cf93f36ed8c8763a8acba8c9671377bb5dc7ce8a5be5aad0",
+            "sample": {
+              "actual_observables_sha256": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "full_packed_detectors_sha256": "ef45a265a2134ee374636bef2db2a10cfb28cf75e7e3d84cace333f4fac972ef",
+              "identity": {
+                "backend": "dem",
+                "block_size": 256,
+                "root_seed": 20261203,
+                "sample_model_hash": "785ca0afdf020fa927472e7d765ce9f58fe5bae71b8aba2df9d720b10c0f10b1",
+                "seed_scheme_version": 1,
+                "stim_version": "1.16.0"
+              },
+              "n": 7,
+              "sample_set_id": "b4781aa260f8d1bbf128d9ffc3c4285cee09e9e48401d1bf6b4e0d3a43d0fe4b",
+              "shots_with_nonzero_detector": 7
+            },
+            "sampler_fingerprint": {
+              "architecture": "avx2",
+              "architecture_detector_sha256": "08953c6832c769baf0eb0537d160d2868dfbd55cc878c0fb5b6edf3315f235cd",
+              "byteorder": "little",
+              "loader_sha256": "b0fa233a3f66c23ca893911752dd4ff873c346552891457c7377b5230aa82a97",
+              "machine": "x86_64",
+              "native_module": "stim._stim_sse2",
+              "native_sha256": "97494a730aa9c2bbc8aae4053cd1beb21aca5f076f4ae95e440733baa8fa2d89",
+              "stim_version": "1.16.0",
+              "system": "Linux"
+            }
+          }
+        }
+      },
+      "dataset_stock_color": {
+        "cases": {
+          "chromobius:xyz": {
+            "adapter": "chromobius_stock",
+            "decoder_case_id": "4de1a7df7ed1a0fa8e7b324074361008799e44212c44750b3848f15dfccb61a6",
+            "dem_kind": "raw",
+            "descriptor_sha256": "042e3eaf58a2daf2a85f160da8daa3d98cb7c3e3304571d173f4e263df1f2db4",
+            "detector_map_sha256": "433c9d32aa32c600721fb5c3d352ec5bd8068dd562550968157eba2e0f48f51f",
+            "implementation_sha256": "b7d476c4dd3133a2163fdab3953d3461def80ed5bebeb14243583f52b5b6b4c3",
+            "logical_mismatches": 4,
+            "model_hash": "b1ccf67eaf58036150cb6954997fd1f0628f1e5b26f45108c025dd2aa9e3d890",
+            "n": 17,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "correction_weight": "ad778cb514526220f58d1307b0a2387311bf20dad6e8a382b6ce36236c38d6a7",
+              "estimated_obs_value": "e760686913527c4d8553f889500d63ccf875c6327b0dc7fbd22093c281a9da3d",
+              "shot_id": "8cc00918c7cc181edc5915429ad2df64f68230cde42506d6d74a5545b7a9cf2a"
+            },
+            "view_model_hash": "4efa9e978d4230d69cc05d5106c34318c85e617ef5a2a9a4184f9e319dd6aeb3",
+            "view_raw_sha256": "793855e0db051cbeb4bb76efeeaef3b5dba588275850ed447c12d3427dd07789"
+          },
+          "chromobius:z_only": {
+            "adapter": "chromobius_stock",
+            "decoder_case_id": "e34b59141ea961912f4f36106c54686f8b77cc2ad9add5610f2b5e9baed6ec20",
+            "dem_kind": "raw",
+            "descriptor_sha256": "7e74dbe87a1aa041bafa4070d20d4da0c6dbeaf2158bed6d502585a561a06a47",
+            "detector_map_sha256": "0e55617c848b4b8baa7e00a600a06b6cd850a6ae2f0fdbc20a73b365088de082",
+            "implementation_sha256": "b7d476c4dd3133a2163fdab3953d3461def80ed5bebeb14243583f52b5b6b4c3",
+            "logical_mismatches": 4,
+            "model_hash": "e7e7198ed9d106f1d1ebe517246ee70fce7fadf652e191b8089613e69f8f723f",
+            "n": 17,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "correction_weight": "ab69504346c3747cdb7da02bd04f720bab36e36ccd7ee3fb8d20eedab32b89a3",
+              "estimated_obs_value": "e760686913527c4d8553f889500d63ccf875c6327b0dc7fbd22093c281a9da3d",
+              "shot_id": "8cc00918c7cc181edc5915429ad2df64f68230cde42506d6d74a5545b7a9cf2a"
+            },
+            "view_model_hash": "f6b0fbb6b7995effae5aadcfdb0f10d990ba6db853dad23d178c35281508ef82",
+            "view_raw_sha256": "a9ed0edc4583aaab9acdd1a11073174788c48dfddd16bb28130807398b8271f8"
+          }
+        },
+        "config_source": "reproduction/color_code/configs/chromobius.yaml",
+        "dataset_id": "bb91863961bb551019a5b1e06826ca2078cdd03f20cddf00f3ed5455e65610ab",
+        "schema": 3,
+        "stores": {
+          "46a6f3d120b0b5af370f4675b43e918072815781653341eeee3330b1fb9e1364": {
+            "physical_artifacts": {
+              "circuit.stim": "02f31be31870363f1324f65fa0b5ed9ce845f852c4771bc146630304a2f5849e",
+              "circuit_metadata.json": "8f48ca49c558d5b70dde1a23c1d61ab59d69d8aed4f8d51709560d95a5a5b46f",
+              "sampling.raw.dem": "793855e0db051cbeb4bb76efeeaef3b5dba588275850ed447c12d3427dd07789"
+            },
+            "physical_point_id": "64d9e2ff1c9d88726df1053e9a3d8b081f61f445bf7d9bdbe4d2bc0f1386dafb",
+            "sample": {
+              "actual_observables_sha256": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "full_packed_detectors_sha256": "ff7a740a8636a2c8d5b6d17136654137dec0925f32497883264f045a948c7c8b",
+              "identity": {
+                "backend": "dem",
+                "block_size": 256,
+                "root_seed": 20261203,
+                "sample_model_hash": "84643688931b9cd5467cfdf90639d81c2e4fc1088625ec0d6bee29fb218f70e9",
+                "seed_scheme_version": 1,
+                "stim_version": "1.16.0"
+              },
+              "n": 17,
+              "sample_set_id": "bb0f183a1bd2bdb863880bbd26cdad580da4f7a5c233fde9c67b33eebf7d8c8e",
+              "shots_with_nonzero_detector": 17
+            },
+            "sampler_fingerprint": {
+              "architecture": "avx2",
+              "architecture_detector_sha256": "08953c6832c769baf0eb0537d160d2868dfbd55cc878c0fb5b6edf3315f235cd",
+              "byteorder": "little",
+              "loader_sha256": "b0fa233a3f66c23ca893911752dd4ff873c346552891457c7377b5230aa82a97",
+              "machine": "x86_64",
+              "native_module": "stim._stim_sse2",
+              "native_sha256": "97494a730aa9c2bbc8aae4053cd1beb21aca5f076f4ae95e440733baa8fa2d89",
+              "stim_version": "1.16.0",
+              "system": "Linux"
+            }
+          }
+        }
+      },
+      "dataset_surface": {
+        "cases": {
+          "pymatching:xyz": {
+            "adapter": "pymatching",
+            "decoder_case_id": "b6f2bb5a53d4b6adb4ad3b15acc6cd33e7eb8fe83ef199cdf2af0c259aa7a829",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "d56f2f92b2216ae95218d1e6d1d821868c70abf494925e0832565d9bb6fc7c1c",
+            "detector_map_sha256": "466288d6a58bae07d6a9f3edc26b5ca8bbb9efadcbc91736736fafbaf95b6114",
+            "implementation_sha256": "e795176180bc444ce6de43c3092c73e938d5294892c6a0a8253db3d61ea7ceb5",
+            "logical_mismatches": 0,
+            "model_hash": "10310011399aa9c7782774d9785e1feb0e646b8b45db4dfe404f477265383266",
+            "n": 33,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "correction_weight": "c2685ae0e23ccd4de8a6ce92d86dce253d1942b6c7aa2dda7a9f8a4d92ce976b",
+              "estimated_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "shot_id": "7adfa2ace20ef840376c0bd8fdc123fe9cf18f610ca904396459ee3c4ec07612"
+            },
+            "view_model_hash": "dd659c9f24b3c0b14a8f9a22cd6a1b7a9582a1c2d5d9da74c214b1319ee20d32",
+            "view_raw_sha256": "9ab0c853eb6812a8949c65cb338343d1a811af684a132d716aea0fc86d3b1567"
+          },
+          "pymatching:z_only": {
+            "adapter": "pymatching",
+            "decoder_case_id": "6e4a16a0b79f901ce4538e07112496d0bd6f3543c49f770e26334dc2914ac5a7",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "a86f7ef416db74f3471a24b40a689f568df95f9b069a7492477a10e534ea7f49",
+            "detector_map_sha256": "d8a56fe48b4e00167c9d1bd853c9d49c34f321f292bf9551fb9f008e6d0b0a52",
+            "implementation_sha256": "e795176180bc444ce6de43c3092c73e938d5294892c6a0a8253db3d61ea7ceb5",
+            "logical_mismatches": 0,
+            "model_hash": "e370e912b2b065c080a3bdce0bd0950cc3a0941a2f48b36aa569497a1b555165",
+            "n": 33,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "correction_weight": "f39639d9307a13f8c21d8b973b8bd5c2a00a6191a0e99a102a456cc1fa5df61f",
+              "estimated_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "shot_id": "7adfa2ace20ef840376c0bd8fdc123fe9cf18f610ca904396459ee3c4ec07612"
+            },
+            "view_model_hash": "b1f973536daa29953b4b9cab8cc011f770585b04add7e7fae3bb81bfe88369e0",
+            "view_raw_sha256": "49bac7b7e1cbf12d1086620f487249eeb7e32f0909a345eaef10a303715c4fba"
+          },
+          "relay_bp:xyz": {
+            "adapter": "relay_bp",
+            "decoder_case_id": "51be82e2344220fdbdec53c2fddb3d7c02b7c3bc5535429b072d5b438b615aa7",
+            "dem_kind": "raw",
+            "descriptor_sha256": "50dfe4d3ca118ea2ee359a12d4c9f62bb11985e94eb098865076a9fbcb7b5655",
+            "detector_map_sha256": "466288d6a58bae07d6a9f3edc26b5ca8bbb9efadcbc91736736fafbaf95b6114",
+            "implementation_sha256": "4d4afeb66bc799b01623d3d8edc39e0a36691cc7d203d83f01dac9e6a5b23b4d",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 5004,
+                "sha256": "b30efa92b91617ebd837d9ebcc57df6cb0881fb9d791360b3c78d7f8e78e898e",
+                "shape": [
+                  120,
+                  1677
+                ]
+              },
+              "O": {
+                "nnz": 139,
+                "sha256": "8fd17d5bcec13586177425641640671a5deb334a8a71c80e5fc629c3de6a2360",
+                "shape": [
+                  1,
+                  1677
+                ]
+              },
+              "original_priors_sha256": "26edef729c3a915b46dfbf6f34b6346fa16623712f71350d9d644b32cfc62fd1"
+            },
+            "model_hash": "af0ed31e00cade2e325b16cf28e9d7f5b05cbdecdbfa6e3f373070e788018494",
+            "n": 33,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "correction_weight": "9f953767eb2721a82e9340b60bf8421c93737b8ea13c5c44bc4c37f81d6a3e49",
+              "estimated_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "relay_bp.converged": "9b380a3d54b4d6f74f5ce5a187ba37fa63007774e6a2d78fd925ec4578d9b8a2",
+              "relay_bp.iterations": "ceb697e74840701e8e4b2a0b4bc6955878b00ed60ee66188c0bc1c306ebfafee",
+              "shot_id": "7adfa2ace20ef840376c0bd8fdc123fe9cf18f610ca904396459ee3c4ec07612"
+            },
+            "view_model_hash": "efa6fd8868422c179f7e1e045f1d0b61a9e740e50a50bf12e963a2e2bd2f0761",
+            "view_raw_sha256": "9ab0c853eb6812a8949c65cb338343d1a811af684a132d716aea0fc86d3b1567"
+          },
+          "relay_bp:z_only": {
+            "adapter": "relay_bp",
+            "decoder_case_id": "593467fb50b019a8337b122123e195b4a3035ca846cc983baf4538d25111aad3",
+            "dem_kind": "raw",
+            "descriptor_sha256": "0ade529ccd5d8c58063c5f9a71913641177f87d05c17b1ae729d8c24812a7b30",
+            "detector_map_sha256": "d8a56fe48b4e00167c9d1bd853c9d49c34f321f292bf9551fb9f008e6d0b0a52",
+            "implementation_sha256": "4d4afeb66bc799b01623d3d8edc39e0a36691cc7d203d83f01dac9e6a5b23b4d",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 566,
+                "sha256": "aaa976e44a391f707265ef524b4e20106ceca19092e950667258d30bb86ac457",
+                "shape": [
+                  72,
+                  301
+                ]
+              },
+              "O": {
+                "nnz": 18,
+                "sha256": "74612fdc9e73ae92c9e95ddb2a7dbe4ef97cab5de001e85590ea3da9c45f871c",
+                "shape": [
+                  1,
+                  301
+                ]
+              },
+              "original_priors_sha256": "8c4b02647a61e6f52abf23fa7d6b0043f89aae5c1f1d54127a99852dc01b2996"
+            },
+            "model_hash": "e98b3c358ec643b36f7971781dd68241b4cd1413ce035c26a2583dfa2ff91d37",
+            "n": 33,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "correction_weight": "25c88800c42654d5302f05189dfd903a778cc697455fdea913f14f00a95744dc",
+              "estimated_obs_value": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "relay_bp.converged": "9b380a3d54b4d6f74f5ce5a187ba37fa63007774e6a2d78fd925ec4578d9b8a2",
+              "relay_bp.iterations": "7a7a97def33bf45e7ffd3c3997f7086821841143e1f87aa84320373a8d00c3fe",
+              "shot_id": "7adfa2ace20ef840376c0bd8fdc123fe9cf18f610ca904396459ee3c4ec07612"
+            },
+            "view_model_hash": "bb831a1cf43e4a11efeb680a7801b384974b67d020085240f86a0b60639feb15",
+            "view_raw_sha256": "49bac7b7e1cbf12d1086620f487249eeb7e32f0909a345eaef10a303715c4fba"
+          }
+        },
+        "config_source": "examples/surface_memory_z/small.yaml",
+        "dataset_id": "f736c562d3ba55e17cb65703084321a2008f330782069f0e8a5283716f09ece9",
+        "schema": 3,
+        "stores": {
+          "727c2305f6b0929ecc76c668397e8d1b383b2baf8541e1377a92139edc08ca5d": {
+            "physical_artifacts": {
+              "circuit.stim": "f1d0cee06c20282432759e74aacf50da25287f02b906c21efe95024a457f7eb7",
+              "circuit_metadata.json": "9476567ad0dc48f67dbaa2de2719c369ce59b92a66d33c982cdfc51d07fbf6ef",
+              "sampling.raw.dem": "9ab0c853eb6812a8949c65cb338343d1a811af684a132d716aea0fc86d3b1567"
+            },
+            "physical_point_id": "cd19a939f20b722b35d2ab1e4171fde586833179a6136fbc43a45ccb6adc3d15",
+            "sample": {
+              "actual_observables_sha256": "2367597d1997d615489db35aa4f9088d2ec921836754f2f4d5db2d799231a614",
+              "full_packed_detectors_sha256": "bf4761e313e66187e5266d0eef03c2968545a899c7a35c1a6dfdad751150a759",
+              "identity": {
+                "backend": "dem",
+                "block_size": 256,
+                "root_seed": 20261203,
+                "sample_model_hash": "1145d6cf839159239ae4b9345b592612ef726374a0da2ee59d4e5f7d3dd27ba9",
+                "seed_scheme_version": 1,
+                "stim_version": "1.16.0"
+              },
+              "n": 33,
+              "sample_set_id": "4bd4db703aa5c6cdf8b3ee37ab23fdb2b1b1e4c699083f6ee389cea945eeb94c",
+              "shots_with_nonzero_detector": 28
+            },
+            "sampler_fingerprint": {
+              "architecture": "avx2",
+              "architecture_detector_sha256": "08953c6832c769baf0eb0537d160d2868dfbd55cc878c0fb5b6edf3315f235cd",
+              "byteorder": "little",
+              "loader_sha256": "b0fa233a3f66c23ca893911752dd4ff873c346552891457c7377b5230aa82a97",
+              "machine": "x86_64",
+              "native_module": "stim._stim_sse2",
+              "native_sha256": "97494a730aa9c2bbc8aae4053cd1beb21aca5f076f4ae95e440733baa8fa2d89",
+              "stim_version": "1.16.0",
+              "system": "Linux"
+            }
+          }
+        }
+      },
+      "legacy_v1_surface": {
+        "cases": {
+          "pymatching:xyz": {
+            "adapter": "pymatching",
+            "decoder_case_id": "pymatching:xyz",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "d56f2f92b2216ae95218d1e6d1d821868c70abf494925e0832565d9bb6fc7c1c",
+            "logical_mismatches": 0,
+            "model_hash": "10310011399aa9c7782774d9785e1feb0e646b8b45db4dfe404f477265383266",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "7fedb8a997d235fbe611e34bb8a24f944a31430ac01ab5d7a9335ab30b8817b4",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "view_model_hash": "dd659c9f24b3c0b14a8f9a22cd6a1b7a9582a1c2d5d9da74c214b1319ee20d32"
+          },
+          "pymatching:z_only": {
+            "adapter": "pymatching",
+            "decoder_case_id": "pymatching:z_only",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "a86f7ef416db74f3471a24b40a689f568df95f9b069a7492477a10e534ea7f49",
+            "logical_mismatches": 0,
+            "model_hash": "e370e912b2b065c080a3bdce0bd0950cc3a0941a2f48b36aa569497a1b555165",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "193e1c2a115fe0938b81c19f3d87c529aadd102c772df43266861b142f57d29d",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "view_model_hash": "b1f973536daa29953b4b9cab8cc011f770585b04add7e7fae3bb81bfe88369e0"
+          },
+          "relay_bp:xyz": {
+            "adapter": "relay_bp",
+            "decoder_case_id": "relay_bp:xyz",
+            "dem_kind": "raw",
+            "descriptor_sha256": "50dfe4d3ca118ea2ee359a12d4c9f62bb11985e94eb098865076a9fbcb7b5655",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 5004,
+                "sha256": "b30efa92b91617ebd837d9ebcc57df6cb0881fb9d791360b3c78d7f8e78e898e",
+                "shape": [
+                  120,
+                  1677
+                ]
+              },
+              "O": {
+                "nnz": 139,
+                "sha256": "8fd17d5bcec13586177425641640671a5deb334a8a71c80e5fc629c3de6a2360",
+                "shape": [
+                  1,
+                  1677
+                ]
+              },
+              "original_priors_sha256": "26edef729c3a915b46dfbf6f34b6346fa16623712f71350d9d644b32cfc62fd1"
+            },
+            "model_hash": "af0ed31e00cade2e325b16cf28e9d7f5b05cbdecdbfa6e3f373070e788018494",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "ec4a61c67a6895f2b39619634bde4cac196626d313d83630738fe40d5847d35e",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "relay_bp.converged": "646c2569d3dc149bcb70974c5174c2d150e75dd8dea6af7f97eed8f4239ff184",
+              "relay_bp.iterations": "6b270571349f66cde626d2b36bb6989be4770cfb5bd56551011e7403f199e027",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "view_model_hash": "dd659c9f24b3c0b14a8f9a22cd6a1b7a9582a1c2d5d9da74c214b1319ee20d32"
+          },
+          "relay_bp:z_only": {
+            "adapter": "relay_bp",
+            "decoder_case_id": "relay_bp:z_only",
+            "dem_kind": "raw",
+            "descriptor_sha256": "0ade529ccd5d8c58063c5f9a71913641177f87d05c17b1ae729d8c24812a7b30",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 566,
+                "sha256": "aaa976e44a391f707265ef524b4e20106ceca19092e950667258d30bb86ac457",
+                "shape": [
+                  72,
+                  301
+                ]
+              },
+              "O": {
+                "nnz": 18,
+                "sha256": "74612fdc9e73ae92c9e95ddb2a7dbe4ef97cab5de001e85590ea3da9c45f871c",
+                "shape": [
+                  1,
+                  301
+                ]
+              },
+              "original_priors_sha256": "8c4b02647a61e6f52abf23fa7d6b0043f89aae5c1f1d54127a99852dc01b2996"
+            },
+            "model_hash": "e98b3c358ec643b36f7971781dd68241b4cd1413ce035c26a2583dfa2ff91d37",
+            "n": 7,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "correction_weight": "fc76d1f2d0a3f047b23f9b4c5c868d7441b68ac12f2f856681a3e443cfb504b8",
+              "estimated_obs_value": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+              "relay_bp.converged": "646c2569d3dc149bcb70974c5174c2d150e75dd8dea6af7f97eed8f4239ff184",
+              "relay_bp.iterations": "c8af58c3e9f725a08d5db518126f62137c3219f102eb2e660d4c3f6e43721473",
+              "shot_id": "c2a036f65ddd84f11fcd798192239021430e343817d857afcf91210bc17895a8"
+            },
+            "view_model_hash": "b1f973536daa29953b4b9cab8cc011f770585b04add7e7fae3bb81bfe88369e0"
+          }
+        },
+        "config_source": "examples/surface_memory_z/small.yaml",
+        "legacy_benchmark_source_inventory_sha256": "ba1227347a84d7c7217b690830faaf167c6c4f4c8cfb9f73d8aa6d199fb45d7c",
+        "native_builds": {
+          "pymatching": {
+            "binary_sha256": "1b4cd01a20e5ac543356880a115a3071a7f084ee5c70cf8183ceb7d8aa1455f9"
+          },
+          "relay-bp": {
+            "binary_sha256": "fa0c27b05cbe777764e0d87623f6dde8a44a1ea62313995e409c1b64b3e08453",
+            "release_channel": "pypi",
+            "source_commit": "5eb5b8fc61b2169066962ef90e4a6826024b5565"
+          }
+        },
+        "point_artifacts": {
+          "circuit.stim": "f1d0cee06c20282432759e74aacf50da25287f02b906c21efe95024a457f7eb7",
+          "pymatching.xyz.weight.json": "10310011399aa9c7782774d9785e1feb0e646b8b45db4dfe404f477265383266",
+          "pymatching.z_only.weight.json": "e370e912b2b065c080a3bdce0bd0950cc3a0941a2f48b36aa569497a1b555165",
+          "relay_bp.xyz.weight.json": "af0ed31e00cade2e325b16cf28e9d7f5b05cbdecdbfa6e3f373070e788018494",
+          "relay_bp.z_only.weight.json": "e98b3c358ec643b36f7971781dd68241b4cd1413ce035c26a2583dfa2ff91d37",
+          "xyz.decomposed.dem": "59b062b6e2515e6b02136ede19944fb2d14b923071395bb886da7ee5fec18c6c",
+          "xyz.detector_map.json": "ab1d4b8ad496a1009c53eedf85daaec62b3be345ef9ab244d3cd61391a3884a2",
+          "xyz.raw.dem": "9ab0c853eb6812a8949c65cb338343d1a811af684a132d716aea0fc86d3b1567",
+          "z_circuit.stim": "a6d74ad7454de3fe97e4b5d5a58700823a39f6580d4cdafae0610d05e9a512ec",
+          "z_only.decomposed.dem": "fdc893e5cf87ac6a5ed3f389a6fbe0ddd42f27fe96027b205efc5649f577ab71",
+          "z_only.detector_map.json": "695c2038bfed1aaeb5b93ef11aa647ccca9344cb00d706557c9019b77be082ab",
+          "z_only.raw.dem": "49bac7b7e1cbf12d1086620f487249eeb7e32f0909a345eaef10a303715c4fba"
+        },
+        "point_id": "37c318f9c740c308d3e0adbe4214725264f92721c1d3d56008797200f7fefc1c",
+        "run_id": "ccef87818eea21988d6882df8c3b1e343c4a8ea5065af4c6d80d25d359490b75",
+        "sample": {
+          "actual_observables_sha256": "30cb9bd557e4f7f655f873e5f8c4567d908d135d2b2055c2b377d0afe683713c",
+          "full_packed_detectors_sha256": "1b321e61aea45b612d37d8e69cfed646ac2d4447d2590e3b41e45e63854bf10a",
+          "identity": {
+            "backend": "dem",
+            "block_size": 256,
+            "root_seed": 20261203,
+            "sample_model_hash": "1145d6cf839159239ae4b9345b592612ef726374a0da2ee59d4e5f7d3dd27ba9",
+            "seed_scheme_version": 1,
+            "stim_version": "1.16.0"
+          },
+          "n": 7,
+          "sample_set_id": "4bd4db703aa5c6cdf8b3ee37ab23fdb2b1b1e4c699083f6ee389cea945eeb94c",
+          "shots_with_nonzero_detector": 5
+        },
+        "schema": 1,
+        "science_id": "fdc5d0191644d508e6a9c5586a991df4cfe562d4e65cb3cba55214544911e7d1"
+      },
+      "legacy_v2_paper": {
+        "cases": {
+          "pymatching:z_only": {
+            "adapter": "pymatching",
+            "decoder_case_id": "pymatching:z_only",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "678ccd4ab4eb21f1426310ad920433ba09783cc484866a9659b6b1c032df675a",
+            "logical_mismatches": 0,
+            "model_hash": "b7258d45e3abcfe6df09b1e0416a519a40790b21e36b37ce12394b2b1d9731b0",
+            "n": 3,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "correction_weight": "7194798fc11f91a7f637780eab5e046f89932c54f4688f943d2ff23c9a5c7e1f",
+              "estimated_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "shot_id": "7676154aca09312b5f0fdbbfff78e474a36404eeb21f0acb746569febaddf482"
+            },
+            "view_model_hash": "53693356c7d9b5fcc3f050f12430e555ea2afa095afebf0c76bbbf4ebaca94f1"
+          },
+          "relay_bp:xyz": {
+            "adapter": "paper_relay_check_matrices",
+            "decoder_case_id": "relay_bp:xyz",
+            "dem_kind": "raw",
+            "descriptor_sha256": "3abfbb8be6e3b131194bb5b4d7d47bf4765b606c328a5a0fde6c3a3205476a78",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 79956,
+                "sha256": "9d1a2eefb6601e59f0751552250b503c08c9b95c3ddc9e0a72adab7e176c70d0",
+                "shape": [
+                  1320,
+                  24483
+                ]
+              },
+              "O": {
+                "nnz": 835,
+                "sha256": "76252d46c496bef076923293f28573f3d938c52c53c5c91da1c87e7bcab47a60",
+                "shape": [
+                  1,
+                  24483
+                ]
+              },
+              "original_priors_sha256": "a5a32b8676a7fee7d87ceb4ac2d74f9f9142a919072995b1fbc3b6d6a74dd282"
+            },
+            "model_hash": "cf9c4f523c6d5ab618134981a26e441bfc88eb63e7632704d42c017219987306",
+            "n": 3,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "correction_weight": "ffce5ab7a9feaab6363e606f74b3e5d41c98cf43bba17a32437875b72e3382a8",
+              "estimated_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "relay_bp.converged": "142206dc1f6ca41164a2368461a53e302100314bb4d10bc7a0dc6d6094310fbc",
+              "relay_bp.iterations": "c1807bb3f4517cba03cabfc4ed8f205b0616fd9e941cbf6da70cb8d6ce7ad503",
+              "shot_id": "7676154aca09312b5f0fdbbfff78e474a36404eeb21f0acb746569febaddf482"
+            },
+            "paper_decoder_priors_sha256": "a5a32b8676a7fee7d87ceb4ac2d74f9f9142a919072995b1fbc3b6d6a74dd282",
+            "paper_route": "merged_hyperedges",
+            "view_model_hash": "2cf2fe1f8d174d6686ca364d6819e2c0ff5974785799eb7bef42bee8b517ddeb"
+          },
+          "relay_bp:z_only": {
+            "adapter": "paper_relay_check_matrices",
+            "decoder_case_id": "relay_bp:z_only",
+            "dem_kind": "decomposed",
+            "descriptor_sha256": "25364ea6f1b73bef6c160a5233bde6c2ed6125ab9eb92783f4af4d339fe50928",
+            "logical_mismatches": 0,
+            "matrices": {
+              "H": {
+                "nnz": 7118,
+                "sha256": "3ef41d338d77865d75fa2b754a308640092b59449a4125630eec9f24d1ce7a30",
+                "shape": [
+                  720,
+                  3631
+                ]
+              },
+              "O": {
+                "nnz": 72,
+                "sha256": "ac844e7bbd5316272b6e2d5fa795bb9b0f0ec62e2dab2d523d7e5f21ffbfc45c",
+                "shape": [
+                  1,
+                  3631
+                ]
+              },
+              "original_priors_sha256": "3e7c8762240bb94384d863aa0e5017de786b38c93bb95eb778c26e2a2293bdb4"
+            },
+            "model_hash": "65dbe2a800eb4dd51456706673dac8d097da970ddfbe1b9c220ed7d6fbcc0398",
+            "n": 3,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "correction_weight": "086fa222721b383a089c2a7edd8822f1d8c08a6458b5c72b6fab4af798c7192c",
+              "estimated_obs_value": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+              "relay_bp.converged": "142206dc1f6ca41164a2368461a53e302100314bb4d10bc7a0dc6d6094310fbc",
+              "relay_bp.iterations": "f788447e4ca3745e0118bca9ce0365000c34bdfd5c83ebbdc62ed67be1b3b192",
+              "shot_id": "7676154aca09312b5f0fdbbfff78e474a36404eeb21f0acb746569febaddf482"
+            },
+            "paper_decoder_priors_sha256": "3e7c8762240bb94384d863aa0e5017de786b38c93bb95eb778c26e2a2293bdb4",
+            "paper_route": "independent_graph_edges",
+            "view_model_hash": "53693356c7d9b5fcc3f050f12430e555ea2afa095afebf0c76bbbf4ebaca94f1"
+          }
+        },
+        "config_source": "reproduction/surface_code/configs/pilot.yaml",
+        "legacy_benchmark_source_inventory_sha256": "ba1227347a84d7c7217b690830faaf167c6c4f4c8cfb9f73d8aa6d199fb45d7c",
+        "native_builds": {
+          "pymatching": {
+            "binary_sha256": "1b4cd01a20e5ac543356880a115a3071a7f084ee5c70cf8183ceb7d8aa1455f9"
+          },
+          "relay-bp": {
+            "binary_sha256": "fa0c27b05cbe777764e0d87623f6dde8a44a1ea62313995e409c1b64b3e08453",
+            "release_channel": "pypi",
+            "source_commit": "5eb5b8fc61b2169066962ef90e4a6826024b5565"
+          }
+        },
+        "point_artifacts": {
+          "circuit.stim": "cb54f9f4e09bb9278c8e134f5f374f16ec7f36d6e1e7d38a5d3a110103840807",
+          "circuit_metadata.json": "ca6d42892ba9962d187bed3a85c3b2f8b2c939cee7061fc90a3a05df6efcb245",
+          "pymatching.z_only.weight.json": "b7258d45e3abcfe6df09b1e0416a519a40790b21e36b37ce12394b2b1d9731b0",
+          "relay_bp.xyz.weight.json": "cf9c4f523c6d5ab618134981a26e441bfc88eb63e7632704d42c017219987306",
+          "relay_bp.z_only.weight.json": "65dbe2a800eb4dd51456706673dac8d097da970ddfbe1b9c220ed7d6fbcc0398",
+          "sampling.raw.dem": "ec4e59bcd185404229536257b286a47969fbe00a974ac94b7b0ab3ae77a1859c",
+          "xyz.detector_map.json": "b641beb0cb975b3801ffc15315d05ae0adfd56431db0f0e29bee92c00f4c39db",
+          "z_circuit.stim": "b39fa4440ef9b12699b41e1f98b0d3774fcf2c84bc0a7cd030c7f12048c47df6",
+          "z_only.decomposed.dem": "ae73951932e23a101efc581681b6921c645c7d8e1778303d6fc7baa24b30ff7e",
+          "z_only.detector_map.json": "691e8625f4fb49fbf4bb46600f4a88666317309402ad797611142d3a9576f488",
+          "z_only.raw.dem": "4ac120711699bb5fc43bdd35595b4539a2fee9be84c8400757a95251efc75bdd"
+        },
+        "point_id": "dfe1c9995d0ba185a5311aaf981776391b882b22594aca2a2e0ad6a16ed6a18e",
+        "run_id": "90a555d01e6afd825160c4bf0f62c9ae7fb6afc33d119c4ef9c8fa52518a2465",
+        "sample": {
+          "actual_observables_sha256": "d5e0047f83a053382321a3082024690962faed6e49eddffd736cc32b38e32c13",
+          "full_packed_detectors_sha256": "8297528f8c4991e0bdd1725f01979cf3ad4f6606b69a2b4b1509aa2186a800ed",
+          "identity": {
+            "backend": "dem",
+            "block_size": 256,
+            "root_seed": 20261203,
+            "sample_model_hash": "b36942eeaba3c725fdc5bbd92619e843983a60ca7d28b219cd978c339df7e6f1",
+            "seed_scheme_version": 1,
+            "stim_version": "1.16.0"
+          },
+          "n": 3,
+          "sample_set_id": "aa289f07c42465829bd6c22c3a36697346f11a05ff9a3b1654c88bcd45bb9105",
+          "shots_with_nonzero_detector": 3
+        },
+        "schema": 2,
+        "science_id": "35cf3fabb9a187afba536130b96d7763f17ae241437e7867a1d5c415139d31f8"
+      }
+    },
+    "source_builds": {
+      "dataset_original_prior_color": {
+        "cases": {
+          "chromobius:xyz": {
+            "adapter": "chromobius",
+            "decoder_case_id": "33d6586e5cb7c17b711a326cd362adcd24ab9d38a20db10fbceb42c5b13556f4",
+            "dem_kind": "raw",
+            "descriptor_sha256": "adcc1229f53cbc719876aaddd3fa6ce9fc0634e564ca1e6d2b372d230f99e1a3",
+            "detector_map_sha256": "433c9d32aa32c600721fb5c3d352ec5bd8068dd562550968157eba2e0f48f51f",
+            "implementation_sha256": "6f29d9ce7483a028388226aebc8cae67d5fd987d795f6b1a2abb9f4b40b8c6d3",
+            "logical_mismatches": 4,
+            "model_hash": "dc8fb2c45bc2e6f72b10ea82dd73697cfbf65012e36b733b92f7f9487a2081bc",
+            "n": 17,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "correction_weight": "87dd0c11d0e2d8f00f7d15598174599fb02a64f7e14e0b42c80f0c4177346981",
+              "estimated_obs_value": "e760686913527c4d8553f889500d63ccf875c6327b0dc7fbd22093c281a9da3d",
+              "shot_id": "8cc00918c7cc181edc5915429ad2df64f68230cde42506d6d74a5545b7a9cf2a"
+            },
+            "view_model_hash": "4efa9e978d4230d69cc05d5106c34318c85e617ef5a2a9a4184f9e319dd6aeb3",
+            "view_raw_sha256": "793855e0db051cbeb4bb76efeeaef3b5dba588275850ed447c12d3427dd07789"
+          },
+          "chromobius:z_only": {
+            "adapter": "chromobius",
+            "decoder_case_id": "160989446497a29c71c9d0cb06e52397736765ede38139dc858262e4146def57",
+            "dem_kind": "raw",
+            "descriptor_sha256": "6a5dd2a3b4513e94e0a0321d5312439309996dc5e70a8e80c166eef0601af5b9",
+            "detector_map_sha256": "0e55617c848b4b8baa7e00a600a06b6cd850a6ae2f0fdbc20a73b365088de082",
+            "implementation_sha256": "6f29d9ce7483a028388226aebc8cae67d5fd987d795f6b1a2abb9f4b40b8c6d3",
+            "logical_mismatches": 4,
+            "model_hash": "642c200f740dc6663a14be5a25ca3e30c60cbbb641740e0817961de45d2977ba",
+            "n": 17,
+            "ordered_columns_sha256": {
+              "actual_obs_value": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "correction_weight": "33f51a68b556f7645f1af7767484cda3409934c6a1aecb776f2a3ce204139a3e",
+              "estimated_obs_value": "e760686913527c4d8553f889500d63ccf875c6327b0dc7fbd22093c281a9da3d",
+              "shot_id": "8cc00918c7cc181edc5915429ad2df64f68230cde42506d6d74a5545b7a9cf2a"
+            },
+            "view_model_hash": "f6b0fbb6b7995effae5aadcfdb0f10d990ba6db853dad23d178c35281508ef82",
+            "view_raw_sha256": "a9ed0edc4583aaab9acdd1a11073174788c48dfddd16bb28130807398b8271f8"
+          }
+        },
+        "config_source": "reproduction/color_code/configs/chromobius.yaml",
+        "dataset_id": "3b2f36012afaa3ced019c467a424caf358937926bda5204830925eaaf807557c",
+        "schema": 3,
+        "stores": {
+          "46a6f3d120b0b5af370f4675b43e918072815781653341eeee3330b1fb9e1364": {
+            "physical_artifacts": {
+              "circuit.stim": "02f31be31870363f1324f65fa0b5ed9ce845f852c4771bc146630304a2f5849e",
+              "circuit_metadata.json": "8f48ca49c558d5b70dde1a23c1d61ab59d69d8aed4f8d51709560d95a5a5b46f",
+              "sampling.raw.dem": "793855e0db051cbeb4bb76efeeaef3b5dba588275850ed447c12d3427dd07789"
+            },
+            "physical_point_id": "64d9e2ff1c9d88726df1053e9a3d8b081f61f445bf7d9bdbe4d2bc0f1386dafb",
+            "sample": {
+              "actual_observables_sha256": "460fbd4360325c46c1c0c5cd578298aff7a7c3455939a95b71e9d58b5d194a7c",
+              "full_packed_detectors_sha256": "ff7a740a8636a2c8d5b6d17136654137dec0925f32497883264f045a948c7c8b",
+              "identity": {
+                "backend": "dem",
+                "block_size": 256,
+                "root_seed": 20261203,
+                "sample_model_hash": "84643688931b9cd5467cfdf90639d81c2e4fc1088625ec0d6bee29fb218f70e9",
+                "seed_scheme_version": 1,
+                "stim_version": "1.16.0"
+              },
+              "n": 17,
+              "sample_set_id": "bb0f183a1bd2bdb863880bbd26cdad580da4f7a5c233fde9c67b33eebf7d8c8e",
+              "shots_with_nonzero_detector": 17
+            },
+            "sampler_fingerprint": {
+              "architecture": "avx2",
+              "architecture_detector_sha256": "08953c6832c769baf0eb0537d160d2868dfbd55cc878c0fb5b6edf3315f235cd",
+              "byteorder": "little",
+              "loader_sha256": "b0fa233a3f66c23ca893911752dd4ff873c346552891457c7377b5230aa82a97",
+              "machine": "x86_64",
+              "native_module": "stim._stim_sse2",
+              "native_sha256": "97494a730aa9c2bbc8aae4053cd1beb21aca5f076f4ae95e440733baa8fa2d89",
+              "stim_version": "1.16.0",
+              "system": "Linux"
+            }
+          }
+        }
+      },
+      "legacy_v1_surface": {
+        "native_builds": {
+          "pymatching": {
+            "binary_sha256": "1b4cd01a20e5ac543356880a115a3071a7f084ee5c70cf8183ceb7d8aa1455f9"
+          },
+          "relay-bp": {
+            "binary_sha256": "4e78897aca4562bd7909aace85af4e572e2d55c787dac5f204336a263448e8b5"
+          }
+        },
+        "run_id": "d03dbfb4d88d919cfc79d850dfeb8b1c63640772bcd09daf785b2fab8bd579a9",
+        "same_point_sample_cases_and_rows_as_official_wheels": true
+      },
+      "legacy_v2_paper": {
+        "native_builds": {
+          "pymatching": {
+            "binary_sha256": "1b4cd01a20e5ac543356880a115a3071a7f084ee5c70cf8183ceb7d8aa1455f9"
+          },
+          "relay-bp": {
+            "binary_sha256": "4e78897aca4562bd7909aace85af4e572e2d55c787dac5f204336a263448e8b5"
+          }
+        },
+        "run_id": "23b198392f48e09f90318ae023374df2eef0bbaec10d904f55225ba43e692744",
+        "same_point_sample_cases_and_rows_as_official_wheels": true
+      }
+    }
+  },
+  "source_revision": "cf17aaa89325b271b71d936b2982d4ad294d4046"
+}
