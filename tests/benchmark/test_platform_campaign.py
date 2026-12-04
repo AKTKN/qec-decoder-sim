@@ -1,6 +1,7 @@
 """Prepared campaign relocation, continuation and scheduler behavior."""
 
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -101,6 +102,11 @@ def test_campaign_relocation_and_resume_preserve_prefix(tmp_path, monkeypatch):
     assert copied.sha256 == plan.sha256 and copied.points == plan.points
     layout = preflight_campaign(copied, runtime=profile)
     assert layout["max_additional_decoder_rows"] == 259
+    installation = layout["installation"]
+    [decoder] = installation["decoders"]
+    assert decoder["adapter"] == "pymatching"
+    assert set(decoder["module_origins"]) >= {"pymatching._cpp_pymatching"}
+    assert Path(installation["sampler"]["native_origin"]).is_file()
 
     prefix = run_campaign(copied, runtime=profile, max_shots=129)
     assert prefix.complete and prefix.decoder_rows == 129
@@ -124,7 +130,11 @@ def test_campaign_relocation_and_resume_preserve_prefix(tmp_path, monkeypatch):
 def test_campaign_dry_run_inventory_and_tamper_detection(tmp_path):
     location = tmp_path / "ready plan"
     plan = prepare_campaign(_experiment(), output=location / "benchmark.lock.json", offline=True)
+    interpreter = location / "venv path" / "bin" / "python"
+    interpreter.parent.mkdir(parents=True)
+    interpreter.symlink_to(sys.executable)
     runtime = _runtime(location / "runtime.yaml", pbs=True)
+    assert runtime.scheduler.environment.executable == interpreter
     submission = submit_campaign(plan, runtime=runtime, output=tmp_path / "jobs", dry_run=True)
     job = submission["jobs"][0]
     script = Path(job["script"]).read_text()

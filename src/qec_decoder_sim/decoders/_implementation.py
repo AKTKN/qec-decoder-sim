@@ -7,6 +7,7 @@ import inspect
 import json
 import platform
 import sys
+from collections.abc import Mapping
 from importlib import import_module, metadata
 from pathlib import Path
 
@@ -30,7 +31,11 @@ def _module_file(module: str) -> Path:
 
 
 def implementation_record(
-    factory, *, sources: tuple[str, ...], dependencies: tuple[ImplementationDependency, ...]
+    factory,
+    *,
+    sources: tuple[str, ...],
+    dependencies: tuple[ImplementationDependency, ...],
+    isolated_origins: Mapping[str, Path | str] | None = None,
 ) -> tuple[dict, dict[str, str]]:
     try:
         file = inspect.getsourcefile(factory)
@@ -44,10 +49,22 @@ def implementation_record(
     sources_by_name = {module: _file_hash(path) for module, path in source_paths.items()}
     origins = {module: str(path) for module, path in source_paths.items()}
 
+    if isolated_origins is not None and isolated_origins.keys() != {
+        dependency.module for dependency in dependencies
+    }:
+        raise ValueError("Isolated module origins must cover every declared native dependency")
     libraries = []
     for dependency in sorted(dependencies, key=lambda item: (item.distribution, item.module)):
         dist = metadata.distribution(dependency.distribution)
-        path = _module_file(dependency.module)
+        if isolated_origins is None:
+            path = _module_file(dependency.module)
+        else:
+            path = Path(isolated_origins[dependency.module]).resolve(strict=True)
+            if not any(
+                Path(dist.locate_file(member)).resolve() == path
+                for member in dist.files or ()
+            ):
+                raise ValueError(f"Isolated module is outside the installed {dist.name} inventory")
         direct = json.loads(dist.read_text("direct_url.json") or "{}")
         libraries.append(
             {

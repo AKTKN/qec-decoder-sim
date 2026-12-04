@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import platform
+import sys
 import tempfile
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 from threadpoolctl import threadpool_limits
@@ -60,10 +62,16 @@ class ResolvedCampaign:
     root_seed: int
     policy: StoppingPolicy
     _plan_bytes: bytes
+    _installation_bytes: bytes = field(default=b"{}", compare=False, repr=False)
 
     @property
     def points(self) -> tuple[dict, ...]:
         return tuple(json.loads(self._plan_bytes)["points"])
+
+    @property
+    def installation(self) -> dict:
+        """Report the selected implementations verified in the current interpreter."""
+        return json.loads(self._installation_bytes)
 
 
 def _member(root: Path, relative: str) -> Path:
@@ -310,7 +318,7 @@ def load_campaign_lock(path: str | Path) -> ResolvedCampaign:
         raise ValueError("Prepared campaign lacks unique physical points")
     seen_inputs = set()
     seen_files = set()
-    seen_implementations = set()
+    installations = {}
     for point in points:
         identifier = full_digest(point["point_store_id"], "point_store_id")
         input_path = _verified(path.parent, point["input"])
@@ -325,14 +333,33 @@ def load_campaign_lock(path: str | Path) -> ResolvedCampaign:
             if receipt["points"][identifier][case["local_id"]] != implementation:
                 raise ValueError("Prepared case disagrees with its implementation receipt")
             digest = canonical_json(implementation)
-            if digest not in seen_implementations:
-                verify_implementation(ResolvedDecoderSpec.from_dict(case["resolved"]))
-                seen_implementations.add(digest)
+            if digest not in installations:
+                resolved = ResolvedDecoderSpec.from_dict(case["resolved"])
+                installations[digest] = {
+                    "adapter": resolved.adapter,
+                    "implementation": implementation,
+                    "module_origins": verify_implementation(resolved),
+                }
             for reference in case["files"].values():
                 key = reference["path"], reference["sha256"]
                 if key not in seen_files:
                     _verified(path.parent, reference)
                     seen_files.add(key)
+    sampler = receipt["sampler"]
+    installation = {
+        "schema_version": 1,
+        "python": sys.executable,
+        "python_version": platform.python_version(),
+        "abi": sys.implementation.cache_tag,
+        "system": platform.system(),
+        "machine": platform.machine(),
+        "libc": platform.libc_ver(),
+        "sampler": {
+            **sampler,
+            "native_origin": str(Path(sys.modules[sampler["native_module"]].__file__).resolve()),
+        },
+        "decoders": list(installations.values()),
+    }
     return ResolvedCampaign(
         path,
         file_digest(path),
@@ -340,6 +367,7 @@ def load_campaign_lock(path: str | Path) -> ResolvedCampaign:
         manifest["root_seed"],
         StoppingPolicy(**manifest["policy"]),
         canonical_json(contents),
+        canonical_json(installation),
     )
 
 

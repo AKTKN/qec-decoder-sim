@@ -38,10 +38,11 @@ assert set(adapter_ids()) == {
     "pymatching", "relay_bp", "relay_bp_matrix", "paper_relay_check_matrices",
     "chromobius", "chromobius_stock", "mero_bp_matrix",
     "priortilt_matrix", "beamsearch_matrix", "tesseract_matrix",
+    "beamsearch_upstream_matrix", "tesseract_upstream_matrix",
 }
 blocked = (
     "pymatching", "relay_bp", "chromobius", "mero_bp", "yaml", "pyarrow",
-    "priortilt_rs", "beam_search_decoder", "tesseract_decoder",
+    "priortilt_rs", "beam_search_decoder", "tesseract_decoder", "ldpc",
     "qec_decoder_sim.benchmark",
 )
 assert not {key for key in sys.modules if key.split(".", 1)[0] in blocked}

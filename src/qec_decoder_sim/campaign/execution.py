@@ -115,6 +115,7 @@ def preflight_campaign(
         "lock_sha256": plan.sha256,
         "path": str(runtime.storage.path),
         "allocation": asdict(allocation),
+        "installation": plan.installation,
         "selected_points": len(selected),
         "configured_points": len(plan.points),
         "max_additional_decoder_rows": sum(
@@ -203,6 +204,7 @@ def _execution_receipt(plan, runtime, context, allocation, selected, outcomes, i
         "host": socket.gethostname(),
         "platform": platform.platform(),
         "python": sys.executable,
+        "installation": plan.installation,
         "scheduler_job_id": os.environ.get("PBS_JOBID"),
         "allocation": asdict(allocation),
         "storage": str(runtime.storage.path),

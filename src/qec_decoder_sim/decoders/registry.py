@@ -76,6 +76,7 @@ class _Adapter:
     profile: str = "defaults-v1"
     aliases: tuple[str, ...] = ()
     check_installation: str | None = None
+    isolated_origins: str | None = None
 
 
 def _import_symbol(path: str):
@@ -330,6 +331,40 @@ _STANDARD = (
         profile="tesseract-matrix-defaults-v1",
         check_installation=f"{_ADAPTERS}.tesseract:check_installation",
     ),
+    _Adapter(
+        "beamsearch_upstream_matrix",
+        f"{_ADAPTERS}.beamsearch_upstream:create_beamsearch",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.beamsearch_upstream:METADATA",
+        sources=(f"{_ADAPTERS}._matrix_score", f"{_ADAPTERS}._beamsearch_upstream_process"),
+        dependencies=(
+            ImplementationDependency("beam-search-decoder", "beam_search_decoder"),
+            ImplementationDependency("beam-search-decoder", "beam_search_decoder._beam_search_decoder"),
+            ImplementationDependency("ldpc", "ldpc.helpers.scipy_helpers"),
+        ),
+        resolve=f"{_ADAPTERS}.beamsearch_upstream:resolve_beamsearch",
+        estimate=f"{_ADAPTERS}.beamsearch_upstream:estimate_beamsearch",
+        isolated_origins=f"{_ADAPTERS}.beamsearch_upstream:implementation_origins",
+        profile="beamsearch-upstream-matrix-defaults-v1",
+    ),
+    _Adapter(
+        "tesseract_upstream_matrix",
+        f"{_ADAPTERS}.tesseract_upstream:create_tesseract_upstream",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.tesseract_upstream:METADATA",
+        sources=(
+            f"{_ADAPTERS}.tesseract",
+            f"{_ADAPTERS}._tesseract_upstream_process",
+            f"{_ADAPTERS}._matrix_score",
+            "qec_decoder_sim.dem_manager.transport",
+        ),
+        dependencies=(ImplementationDependency("tesseract-decoder", "tesseract_decoder"),),
+        resolve=f"{_ADAPTERS}.tesseract_upstream:resolve_tesseract_upstream",
+        estimate=f"{_ADAPTERS}.tesseract_upstream:estimate_tesseract_upstream",
+        check_installation=f"{_ADAPTERS}.tesseract_upstream:check_installation",
+        isolated_origins=f"{_ADAPTERS}.tesseract_upstream:implementation_origins",
+        profile="tesseract-upstream-matrix-defaults-v1",
+    ),
 )
 
 
@@ -426,10 +461,12 @@ def _receipt(definition):
         _locate(definition.check_installation)()
     try:
         factory = _locate(definition.factory)
+        isolated_origins = _locate(definition.isolated_origins)
         return implementation_record(
             factory,
             sources=tuple(dict.fromkeys((*_WRAPPER_SOURCES, *definition.sources))),
             dependencies=definition.dependencies,
+            isolated_origins=None if isolated_origins is None else isolated_origins(),
         )
     except (ImportError, OSError) as error:
         natives = ", ".join(sorted({dep.distribution for dep in definition.dependencies}))

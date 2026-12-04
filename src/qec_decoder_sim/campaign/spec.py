@@ -361,6 +361,11 @@ def _scheduler(raw: object, base: Path) -> SchedulerProfile:
         optional=("name", "executable", "receipt"),
     )
     executable = env.get("executable")
+    executable_path = None
+    if executable is not None:
+        path = base / _string(executable, "scheduler.environment.executable")
+        # A venv's Python symlink must run from its own bin directory.
+        executable_path = path.parent.resolve() / path.name
     receipt = env.get("receipt")
     verification = (
         None if receipt is None else _path(receipt, base, "scheduler.environment.receipt")
@@ -372,15 +377,13 @@ def _scheduler(raw: object, base: Path) -> SchedulerProfile:
         environment = PbsEnvironment(
             "conda",
             name,
-            None
-            if executable is None
-            else _path(executable, base, "scheduler.environment.executable"),
+            executable_path,
             verification,
         )
     elif env["kind"] == "python" and executable is not None and "name" not in env:
         environment = PbsEnvironment(
             "python",
-            executable=_path(executable, base, "scheduler.environment.executable"),
+            executable=executable_path,
             receipt=verification,
         )
     else:
