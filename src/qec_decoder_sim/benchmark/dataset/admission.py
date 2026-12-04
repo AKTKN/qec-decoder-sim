@@ -111,11 +111,14 @@ def _rekey_slice(batch: EvaluatedBatch, case_id: str, start: int, end: int) -> E
     decoded = batch.decoder
     selection = slice(start - batch.shot_start, end - batch.shot_start)
     if (start, end) != (batch.shot_start, batch.shot_stop):
+        # The writer accounts for these rows separately after the full task
+        # reservation is released. Avoid retaining the task arrays via views.
         decoded = DecoderBatch(
-            decoded.estimated_obs_value[selection],
-            decoded.correction_weight[selection],
-            {field: values[selection] for field, values in decoded.metadata.items()},
+            decoded.estimated_obs_value[selection].copy(),
+            decoded.correction_weight[selection].copy(),
+            {field: values[selection].copy() for field, values in decoded.metadata.items()},
         )
-    return EvaluatedBatch(
-        batch.sample_set_id, case_id, start, decoded, batch.actual_obs_value[selection]
-    )
+        truth = batch.actual_obs_value[selection].copy()
+    else:
+        truth = batch.actual_obs_value
+    return EvaluatedBatch(batch.sample_set_id, case_id, start, decoded, truth)

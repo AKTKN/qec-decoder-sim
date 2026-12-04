@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -193,6 +193,10 @@ class CaseResources:
         return 8 + 2 * self.num_observables + self.metadata_bytes_per_shot
 
     @property
+    def reserved_result_bytes_per_shot(self) -> int:
+        return _RESULT_COPIES * self.result_bytes_per_shot
+
+    @property
     def result_fixed_bytes(self) -> int:
         return _RESULT_FIXED_BYTES + 512 * self.num_metadata_fields
 
@@ -278,6 +282,18 @@ def case_resources(
     return tuple(profiles)
 
 
+def _result_layout(cases: tuple[CaseResources, ...]) -> tuple[int, int]:
+    return (
+        sum(case.result_fixed_bytes for case in cases),
+        sum(case.reserved_result_bytes_per_shot for case in cases),
+    )
+
+
+def _writer_capacity_shots(cases: tuple[CaseResources, ...], writer_bytes: int) -> int:
+    per_shot = sum(case.result_bytes_per_shot + 2 * case.writer_row_bytes for case in cases)
+    return max(0, (writer_bytes - len(cases) * 1024) // per_shot)
+
+
 @dataclass(frozen=True, slots=True)
 class RuntimePlan:
     resources: ResourceSnapshot
@@ -295,30 +311,51 @@ class RuntimePlan:
     scratch_bytes_per_worker: int
     task_profiles: tuple[CaseResources, ...]
     reasons: tuple[str, ...]
+    requested_ipc_buffer_bytes: int | None = None
+
+    @property
+    def ipc_target_slots(self) -> int:
+        """Outstanding slots sustainable at the minimum planned task size and full roster."""
+        fixed, per_shot = _result_layout(self.task_profiles)
+        task_bytes = fixed + per_shot * (self.task_shots or 1)
+        limit = self.max_in_flight_tasks if self.workers else 1
+        return min(limit, self.result_bytes // task_bytes)
 
     def reserved_result_bytes(self, count: int, case_ids: tuple[str, ...]) -> int:
         if type(count) is not int or count < 1:
             raise ValueError("result reservation requires a positive shot count")
-        cases = self._case_profiles(case_ids)
-        return sum(
-            case.result_fixed_bytes + _RESULT_COPIES * case.result_bytes_per_shot * count
-            for case in cases
-        )
+        fixed, per_shot = _result_layout(self._case_profiles(case_ids))
+        return fixed + per_shot * count
 
     def result_capacity_shots(
         self, case_ids: tuple[str, ...], free_bytes: int | None = None
     ) -> int:
         cases = self._case_profiles(case_ids)
-        fixed = sum(case.result_fixed_bytes for case in cases)
-        per_shot = _RESULT_COPIES * sum(case.result_bytes_per_shot for case in cases)
+        fixed, per_shot = _result_layout(cases)
         result_limit = (
             self.result_bytes if free_bytes is None else min(self.result_bytes, free_bytes)
         )
-        writer_limit = self.writer_bytes - len(cases) * 1024
-        writer_per_shot = sum(
-            case.result_bytes_per_shot + 2 * case.writer_row_bytes for case in cases
+        return min(
+            max(0, (result_limit - fixed) // per_shot),
+            _writer_capacity_shots(cases, self.writer_bytes),
         )
-        return max(0, min((result_limit - fixed) // per_shot, writer_limit // writer_per_shot))
+
+    def to_dict(self) -> dict:
+        """Serialize the resource plan and its full-roster task capacities."""
+        cases = tuple(case.case_id for case in self.task_profiles)
+        slots = self.ipc_target_slots
+        return {
+            **asdict(self),
+            "ipc_target_slots": slots,
+            "task_capacity_shots": self.result_capacity_shots(cases),
+            "writer_task_capacity_shots": _writer_capacity_shots(
+                self.task_profiles, self.writer_bytes
+            ),
+            "fair_share_task_shots": (
+                self.result_capacity_shots(cases, self.result_bytes // slots)
+                if self.task_shots is None and slots else None
+            ),
+        }
 
     def _case_profiles(self, case_ids: tuple[str, ...]) -> tuple[CaseResources, ...]:
         requested = set(case_ids)
@@ -371,16 +408,11 @@ def plan_resources(
     if parent_bytes < 0 or writer_bytes <= 0:
         raise ValueError("parent and writer buffer sizes must fit the memory policy")
 
-    minimum_queue = sum(
-        case.result_fixed_bytes + _RESULT_COPIES * case.result_bytes_per_shot
-        for case in task_profiles
-    )
-    result_bytes = min(64 * _MIB, memory // 8)
-    if result_bytes < minimum_queue:
-        raise ValueError("memory limit cannot fit one result from every decoder case")
-    # Reserve the coordinator, retained writer buffers, writer encoding scratch
-    # and the entire admission pool before allocating worker address space.
-    available = memory * 9 // 10 - parent_bytes - 2 * writer_bytes - result_bytes
+    # The coordinator charge includes any decision and tmpfs reserves. The
+    # second writer charge covers encoding scratch alongside buffered results.
+    available = memory * 9 // 10 - parent_bytes - 2 * writer_bytes
+    if available <= 0:
+        raise ValueError("memory limit cannot fit the coordinator and writer buffers")
     model_bytes = sum(case.model_bytes for case in task_profiles)
     worker_model_bytes = _RESIDENT_PROCESS + _CACHE_PER_WORKER + model_bytes
 
@@ -401,26 +433,74 @@ def plan_resources(
     )
     construction_peak = max(case.construction_extra_bytes for case in task_profiles)
     increment = max(construction_peak, minimum_scratch)
-    workers = max(0, min(cpus - 1, available // (worker_model_bytes + increment)))
-    if workers:
-        scratch_limit = available // workers - worker_model_bytes
-    else:
-        scratch_limit = available - model_bytes - _CACHE_PER_WORKER
-    if scratch_limit < increment:
-        raise ValueError(
-            "memory limit cannot fit the decoder models and requested native microbatch"
-        )
-
-    max_in_flight = execution.tuning.max_in_flight_tasks
-    if max_in_flight is None:
-        max_in_flight = max(1, 2 * workers)
-    if type(max_in_flight) is not int or max_in_flight < 1:
+    requested_slots = execution.tuning.max_in_flight_tasks
+    if requested_slots is not None and (type(requested_slots) is not int or requested_slots < 1):
         raise ValueError("max_in_flight_tasks must be a positive integer")
     fixed_task = execution.tuning.task_shots
     if fixed_task is not None and (type(fixed_task) is not int or fixed_task < 1):
         raise ValueError("task_shots must be a positive integer")
     if fixed_task is not None and fixed_microbatch is not None and fixed_task < fixed_microbatch:
         raise ValueError("decoder_microbatch_shots exceeds fixed task_shots")
+
+    writer_capacity = _writer_capacity_shots(task_profiles, writer_bytes)
+    if writer_capacity == 0:
+        raise ValueError("writer buffer cannot fit one shot from every decoder case")
+    if fixed_task is not None and fixed_task > writer_capacity:
+        raise ValueError(
+            f"task_shots={fixed_task} exceeds writer capacity of {writer_capacity} shots. "
+            "Reduce task_shots or increase storage.tuning.writer_buffer_bytes"
+        )
+    result_fixed, per_shot = _result_layout(task_profiles)
+    minimum_task_bytes = result_fixed + per_shot * (fixed_task or 1)
+    requested_ipc = execution.tuning.ipc_buffer_bytes
+    if requested_ipc is not None:
+        if type(requested_ipc) is not int or requested_ipc < 1:
+            raise ValueError("ipc_buffer_bytes must be a positive integer")
+        if requested_ipc < minimum_task_bytes:
+            task = f"task_shots={fixed_task}" if fixed_task is not None else "one shot"
+            raise ValueError(
+                f"ipc_buffer_bytes={requested_ipc} cannot fit {task} for every decoder case "
+                f"({minimum_task_bytes} bytes). Increase the IPC cap or use smaller tasks"
+            )
+
+    nominal_ipc = memory // 8
+    serial_model_bytes = model_bytes + _CACHE_PER_WORKER
+    minimum_worker_bytes = worker_model_bytes + increment
+    for workers in range(min(cpus - 1, available // minimum_worker_bytes), -1, -1):
+        max_in_flight = requested_slots or max(1, 2 * workers)
+        mandatory = workers * minimum_worker_bytes if workers else serial_model_bytes + increment
+        remaining_for_ipc = available - mandatory
+        if requested_ipc is None:
+            minimum_slots = min(max_in_flight, max(1, workers))
+            minimum_ipc = minimum_slots * minimum_task_bytes
+            result_bytes = min(remaining_for_ipc, max(nominal_ipc, minimum_ipc))
+        else:
+            minimum_ipc = result_bytes = requested_ipc
+        if remaining_for_ipc >= minimum_ipc:
+            break
+    else:
+        if requested_ipc is not None:
+            raise ValueError(
+                f"ipc_buffer_bytes={requested_ipc} exceeds available memory after mandatory "
+                f"allocations (at most {max(0, remaining_for_ipc)} bytes with a memory limit of "
+                f"{memory} bytes). Reduce the IPC cap or increase the memory allocation"
+            )
+        if fixed_task is not None:
+            raise ValueError(
+                f"memory limit cannot fit task_shots={fixed_task} ({minimum_task_bytes} IPC "
+                "bytes) alongside the decoder models and native scratch. Reduce task_shots or "
+                "increase the memory allocation"
+            )
+        raise ValueError(
+            "memory limit cannot fit the decoder models, requested native microbatch and "
+            "one result from every decoder case"
+        )
+
+    worker_memory = available - result_bytes
+    if workers:
+        scratch_limit = worker_memory // workers - worker_model_bytes
+    else:
+        scratch_limit = worker_memory - serial_model_bytes
     candidates = {}
     max_candidate = min(fixed_task or _MAX_AUTO_MICROBATCH, _MAX_AUTO_MICROBATCH)
     for case in task_profiles:
@@ -444,7 +524,17 @@ def plan_resources(
     ]
     if snapshot.memory_is_fallback and execution.memory_limit is None:
         reasons.append("No job or cgroup memory allocation found, using conservative fallback")
-    plan = RuntimePlan(
+    if requested_ipc is not None:
+        reasons.append("IPC budget set by execution.tuning.ipc_buffer_bytes")
+    elif result_bytes < nominal_ipc:
+        reasons.append("Auto IPC budget clipped to memory remaining after mandatory allocations")
+    elif result_bytes > nominal_ipc:
+        reasons.append("Auto IPC budget increased to fit the minimum concurrent tasks")
+    if workers > max_in_flight:
+        reasons.append("The max_in_flight_tasks limit is below the worker count")
+    if workers and result_bytes // minimum_task_bytes < max_in_flight:
+        reasons.append("IPC budget limits full-roster tasks below max_in_flight_tasks")
+    return RuntimePlan(
         snapshot,
         cpus,
         workers,
@@ -460,10 +550,5 @@ def plan_resources(
         scratch_limit,
         task_profiles,
         tuple(reasons),
+        requested_ipc,
     )
-    capacity = plan.result_capacity_shots(tuple(case.case_id for case in task_profiles))
-    if capacity < 1:
-        raise ValueError("writer buffer cannot fit one shot from every decoder case")
-    if fixed_task is not None and fixed_task > capacity:
-        raise ValueError("task_shots exceeds the bounded IPC or writer budget")
-    return plan

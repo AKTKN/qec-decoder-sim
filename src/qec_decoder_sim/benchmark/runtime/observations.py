@@ -35,6 +35,7 @@ _CUMULATIVE_SUMS = (
     "decoder_seconds",
     "sampling_seconds",
     "writer_seconds",
+    "ordered_wait_seconds",
     "debug_records_dropped",
     "attempts",
 )
@@ -240,7 +241,9 @@ class RuntimeRecorder:
             "decoder_seconds": 0.0,
             "sampling_seconds": 0.0,
             "writer_seconds": 0.0,
+            "ordered_wait_seconds": 0.0,
         }
+        self._backpressure_counts: dict[str, int] = {}
         self._peaks = {
             "worker_peak_rss_bytes": 0,
             "peak_reserved_result_bytes": 0,
@@ -292,6 +295,7 @@ class RuntimeRecorder:
             self._totals["decoder_seconds"] += sum(data.get("decoder_seconds", {}).values())
             self._totals["sampling_seconds"] += data.get("sampling_seconds", 0.0)
             self._totals["writer_seconds"] += data.get("writer_seconds", 0.0)
+            self._totals["ordered_wait_seconds"] += data.get("ordered_wait_seconds", 0.0)
             if "worker_pid" in data:
                 _append_witness(self._worker_pids, data["worker_pid"])
             origin = data.get("worker_package_origin", data.get("package_origin"))
@@ -299,6 +303,9 @@ class RuntimeRecorder:
                 _append_witness(self._worker_origins, str(origin))
         elif kind == "worker_restart":
             self._totals["worker_restarts"] += 1
+        elif kind == "backpressure_totals":
+            for reason, count in data["counts"].items():
+                self._backpressure_counts[reason] = self._backpressure_counts.get(reason, 0) + count
         self._totals["discarded_decoder_rows"] += data.get("discarded_rows", 0)
         for metric, field in (
             ("worker_peak_rss_bytes", "peak_rss_bytes"),
@@ -317,6 +324,7 @@ class RuntimeRecorder:
             "debug_records_dropped": self._debug.dropped if self._debug else 0,
             "metrics_scope": "best effort across recorded attempts, including speculative work",
             "logging_level": self.level,
+            "backpressure_counts": self._backpressure_counts.copy(),
             "worker_pids": self._worker_pids.copy(),
             "worker_package_origins": self._worker_origins.copy(),
         }
@@ -329,6 +337,9 @@ class RuntimeRecorder:
                 latest[metric] = prior if current is None else prior + current
         for metric in _CUMULATIVE_PEAKS:
             latest[metric] = max(previous.get(metric, 0), latest[metric])
+        counts = latest["backpressure_counts"]
+        for reason, count in previous.get("backpressure_counts", {}).items():
+            counts[reason] = counts.get(reason, 0) + count
         # Keep witnesses from the latest attempt so validation observes the actual workers
         # even after prior attempts used different processes.
         for metric in ("worker_pids", "worker_package_origins"):

@@ -118,8 +118,11 @@ def test_cumulative_scope_and_witnesses_are_bounded(tmp_path):
     for pid in range(40):
         first(_task(worker_pid=pid, discarded_rows=2))
     previous = first.summary(initial)
+    # A progress snapshot created before the IPC diagnostics can be resumed.
+    del previous["backpressure_counts"], previous["ordered_wait_seconds"]
     second = RuntimeRecorder(tmp_path, LoggingSpec(level="off"))
-    second(_task(worker_pid=555, discarded_rows=3, reserved_bytes=1000))
+    second(_task(worker_pid=555, discarded_rows=3, reserved_bytes=1000, ordered_wait_seconds=0.25))
+    second({"event": "backpressure_totals", "counts": {"fixed_task_capacity": 7}})
     final = second.summary({"generation": 2, "segments": []}, previous)
     assert final["attempts"] == 2
     assert final["completed_tasks"] == 41
@@ -130,6 +133,11 @@ def test_cumulative_scope_and_witnesses_are_bounded(tmp_path):
     assert len(final["worker_pids"]) == 8
     assert final["durable_generation"] == 2
     assert final["durable_parquet_bytes"] == 0
+    assert final["ordered_wait_seconds"] == 0.25
+    assert final["backpressure_counts"] == {"fixed_task_capacity": 7}
+    third = RuntimeRecorder(tmp_path, LoggingSpec(level="off"))
+    third({"event": "backpressure_totals", "counts": {"fixed_task_capacity": 3}})
+    assert third.summary(initial, final)["backpressure_counts"] == {"fixed_task_capacity": 10}
 
 
 def test_debug_resume_removes_unfinished_log_line_with_single_file_retention(tmp_path):

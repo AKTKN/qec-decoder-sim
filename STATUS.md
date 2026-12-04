@@ -192,3 +192,14 @@ simulator catalog, campaign, and matrix-preparation suites passed 41 tests.
 Stock Chromobius 1.1.1 decoded 128 shots in each X and Z memory basis at
 distance and rounds 5 with `p=0.001`. The adapter's observable predictions
 and correction weights matched the direct native call for all 256 shots.
+
+## Allocation-aware IPC result budgeting
+
+Automatic IPC sizing uses the resolved CPU and memory ceilings alongside
+resident model, native scratch and writer requirements. Preflight for the
+96-CPU, 350-GiB Lee/ChromaLift example resolves 95 workers, 190 target slots
+and a 43.75 GiB IPC cap. The installed-wheel run and local PBS rehearsal
+verified scientific output and continuation. The real compute-node
+performance gate is `NOT_MEASURED`.
+[Verification record](docs/development/IPC_BUDGET_VERIFICATION.md) ·
+[PBS continuation](docs/development/package_first/PBS.md#update-the-simulator-and-continue-a-prepared-campaign)

@@ -153,6 +153,8 @@ class _Schedule:
         self._active: ShotRange | None = None
         self.retries: deque[_Work] = deque()
         self._sizer = TaskSizer(fixed=policy.task_shots)
+        self._ipc_target_slots = policy.ipc_target_slots
+        self.backpressure_counts: dict[str, int] = {}
         self._calibrators = {
             case_id: MicrobatchCalibrator(sizes)
             for case_id, sizes in policy.microbatch_shots.items()
@@ -180,6 +182,14 @@ class _Schedule:
         if self._active_case is None:
             return case_ids
         return tuple(case for case in case_ids if self._active_case(case))
+
+    def _backpressure(self, reason: str, reserved: int, in_flight: int) -> None:
+        count = self.backpressure_counts.get(reason, 0) + 1
+        self.backpressure_counts[reason] = count
+        if count == 1:
+            self.event(
+                "backpressure", reason=reason, reserved_bytes=reserved, in_flight=in_flight
+            )
 
     def _live_work(self, work: _Work) -> _Work | None:
         cases = self._live_cases(work.case_ids)
@@ -230,12 +240,18 @@ class _Schedule:
         if self._active_case is not None and not self._live_cases(tuple(self._calibrators)):
             self.retries.clear()
             return None
+        if in_flight >= self.policy.max_in_flight_tasks:
+            # Count known work without advancing the lazy range iterator at the limit.
+            if self._active is not None or self.retries:
+                self._backpressure("max_in_flight_tasks", reserved, in_flight)
+            return None
         free = self.policy.result_bytes - reserved
         while self.retries:
             retry = self._live_work(self.retries[0])
             if retry is not None and retry.reserved_bytes > free:
                 if in_flight == 0:
                     raise ValueError("result byte budget cannot fit the pending retry")
+                self._backpressure("retry_capacity", reserved, in_flight)
                 return None
             self.retries.popleft()
             if retry is not None:
@@ -250,7 +266,7 @@ class _Schedule:
         if not capacity:
             if in_flight == 0:
                 raise ValueError("result byte budget cannot fit one shot for the requested cases")
-            self.event("backpressure", reserved_bytes=reserved, in_flight=in_flight)
+            self._backpressure("no_result_capacity", reserved, in_flight)
             return None
 
         remaining = stop - start
@@ -269,7 +285,7 @@ class _Schedule:
             desired = min(remaining, self.policy.task_shots)
             if desired > capacity:
                 if in_flight:
-                    self.event("backpressure", reserved_bytes=reserved, in_flight=in_flight)
+                    self._backpressure("fixed_task_capacity", reserved, in_flight)
                     return None
                 raise ValueError("fixed task size exceeds the available result capacity")
             count = desired
@@ -280,6 +296,11 @@ class _Schedule:
             calibration_count = candidate if first_span >= candidate else first_span + candidate
             count = min(remaining, capacity, max(16, calibration_count))
         else:
+            # Size for the active cases, leaving room for the other slots
+            # planned against the full roster. Calibration has its own bounds.
+            share = self.policy.result_bytes // self._ipc_target_slots
+            if free > share:
+                capacity = self.policy.result_capacity_shots(cases, share)
             count = self._sizer.next_shots(
                 remaining,
                 capacity_shots=capacity,
@@ -302,7 +323,14 @@ class _Schedule:
         return first, min(self._block_size, stop - start - first)
 
     def deliver(
-        self, work: _Work, report: _Report, reserved: int, in_flight: int, *, discard: bool = False
+        self,
+        work: _Work,
+        report: _Report,
+        reserved: int,
+        in_flight: int,
+        *,
+        discard: bool = False,
+        ordered_wait_seconds: float = 0.0,
     ) -> None:
         result = report.result
         if tuple(batch.decoder_case_id for batch in result.batches) != work.case_ids or any(
@@ -350,6 +378,7 @@ class _Schedule:
             sampling_seconds=result.sampling_seconds,
             decoder_seconds=result.decoder_seconds,
             writer_seconds=write_seconds,
+            ordered_wait_seconds=ordered_wait_seconds,
             discarded_rows=(len(work.case_ids) - len(live)) * work.count,
         )
 
@@ -390,7 +419,7 @@ def _run_pool(executor: ProcessPoolExecutor, schedule: _Schedule) -> BrokenProce
     reserved = 0
     broken: BrokenProcessPool | None = None
     while True:
-        while broken is None and len(active) < schedule.policy.max_in_flight_tasks:
+        while broken is None:
             work = schedule.take(reserved, len(active))
             if work is None:
                 break
@@ -435,7 +464,7 @@ def _run_ordered_pool(
     broken: BrokenProcessPool | None = None
     failed_submit = None
     while True:
-        while broken is None and len(active) < schedule.policy.max_in_flight_tasks:
+        while broken is None:
             work = schedule.take(reserved, len(active))
             if work is None:
                 break
@@ -455,6 +484,7 @@ def _run_ordered_pool(
             return broken
 
         future, work = active.popleft()
+        wait_started = perf_counter()
         try:
             report = future.result()
         except BrokenProcessPool as error:
@@ -466,7 +496,13 @@ def _run_ordered_pool(
             schedule.retries.extendleft(reversed(replay))
             _discard_after_gap(schedule, active, reserved - work.reserved_bytes)
             return error
-        schedule.deliver(work, report, reserved, len(active) + 1)
+        schedule.deliver(
+            work,
+            report,
+            reserved,
+            len(active) + 1,
+            ordered_wait_seconds=perf_counter() - wait_started,
+        )
         del report, future
         reserved -= work.reserved_bytes
 
@@ -529,19 +565,23 @@ def execute_point(
                 schedule.deliver(work, worker.evaluate(work), work.reserved_bytes, 1)
         return
 
-    for attempt in range(2):
-        with ProcessPoolExecutor(
-            max_workers=policy.workers,
-            mp_context=mp.get_context("spawn"),
-            initializer=_initialize_worker,
-            initargs=initargs,
-        ) as executor:
-            run_pool = _run_ordered_pool if ordered else _run_pool
-            failed = run_pool(executor, schedule)
-            if failed is None:
-                schedule.event("pool_drained")
-        if failed is None or schedule.stopping():
-            return
-        if attempt:
-            raise RuntimeError("benchmark worker pool died after one restart") from failed
-        schedule.event("worker_restart", retry_ranges=len(schedule.retries))
+    try:
+        for attempt in range(2):
+            with ProcessPoolExecutor(
+                max_workers=policy.workers,
+                mp_context=mp.get_context("spawn"),
+                initializer=_initialize_worker,
+                initargs=initargs,
+            ) as executor:
+                run_pool = _run_ordered_pool if ordered else _run_pool
+                failed = run_pool(executor, schedule)
+                if failed is None:
+                    schedule.event("pool_drained")
+            if failed is None or schedule.stopping():
+                return
+            if attempt:
+                raise RuntimeError("benchmark worker pool died after one restart") from failed
+            schedule.event("worker_restart", retry_ranges=len(schedule.retries))
+    finally:
+        if schedule.backpressure_counts:
+            schedule.event("backpressure_totals", counts=schedule.backpressure_counts)

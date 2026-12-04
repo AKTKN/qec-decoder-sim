@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from qec_decoder_sim.benchmark import open_dataset
+from qec_decoder_sim.benchmark.runtime.resources import discover_resources
 from qec_decoder_sim.campaign import (
     load_campaign_lock,
     load_runtime_profile,
@@ -58,7 +59,7 @@ def _experiment():
     }
 
 
-def _runtime(path, *, cpus=1, pbs=False):
+def _runtime(path, *, cpus=1, pbs=False, ipc=None):
     scheduler = {"kind": "local"}
     if pbs:
         scheduler = {
@@ -73,7 +74,10 @@ def _runtime(path, *, cpus=1, pbs=False):
             {
                 "schema_version": 1,
                 "storage": {"path": "out", "checkpoint": "auto"},
-                "execution": {"cpus": cpus, "tuning": "auto"},
+                "execution": {
+                    "cpus": cpus,
+                    "tuning": "auto" if ipc is None else {"ipc_buffer_bytes": ipc},
+                },
                 "scheduler": scheduler,
             }
         )
@@ -96,12 +100,16 @@ def test_campaign_relocation_and_resume_preserve_prefix(tmp_path, monkeypatch):
     plan = prepare_campaign(_experiment(), output=path, offline=True)
     relocated = tmp_path / "relocated with spaces"
     shutil.copytree(path.parent, relocated)
-    profile = _runtime(relocated / "runtime.yaml")
+    profile = _runtime(relocated / "runtime.yaml", ipc="64MiB")
     monkeypatch.chdir(tmp_path)
     copied = load_campaign_lock(relocated / path.name)
     assert copied.sha256 == plan.sha256 and copied.points == plan.points
     layout = preflight_campaign(copied, runtime=profile)
     assert layout["max_additional_decoder_rows"] == 259
+    [point] = layout["points"]
+    runtime_plan = point["runtime_plan"]
+    assert runtime_plan["result_bytes"] == runtime_plan["requested_ipc_buffer_bytes"] == 64 * 2**20
+    assert runtime_plan["ipc_target_slots"] == 1
     installation = layout["installation"]
     [decoder] = installation["decoders"]
     assert decoder["adapter"] == "pymatching"
@@ -111,16 +119,23 @@ def test_campaign_relocation_and_resume_preserve_prefix(tmp_path, monkeypatch):
     prefix = run_campaign(copied, runtime=profile, max_shots=129)
     assert prefix.complete and prefix.decoder_rows == 129
     original = _scientific_rows(profile.storage.path)
+    [point_root] = (profile.storage.path / "points").iterdir()
+    initial_segments = {p: p.read_bytes() for p in (point_root / "segments").glob("*.parquet")}
+    assert initial_segments
+    profile = _runtime(profile.path, cpus=min(3, discover_resources().cpu_limit), ipc="auto")
     shard = plan.points[0]["point_store_id"]
     outcome = run_campaign(copied, runtime=profile, shard=shard)
     assert outcome.complete and outcome.decoder_rows == 259
     for before, after in zip(original, _scientific_rows(profile.storage.path), strict=True):
         np.testing.assert_array_equal(before, after[:129])
     assert open_dataset(profile.storage.path).verify().column("shots").to_pylist() == [259]
+    assert all(p.read_bytes() == initial_segments[p] for p in initial_segments)
 
     reference = tmp_path / "reference"
     reference.mkdir()
     fresh = run_campaign(plan, runtime=_runtime(reference / "runtime.yaml"))
+    assert fresh.points[0].point_store_id == outcome.points[0].point_store_id
+    assert fresh.points[0].case_ids == outcome.points[0].case_ids
     for left, right in zip(
         _scientific_rows(fresh.path), _scientific_rows(outcome.path), strict=True
     ):
@@ -143,6 +158,13 @@ def test_campaign_dry_run_inventory_and_tamper_detection(tmp_path):
     assert job["point_store_id"] in script and "--expected-lock-sha256" in script
     assert len(job["case_ids"]) == 1
     assert not list((tmp_path / "jobs").glob("*.submission.json"))
+    updated = _runtime(runtime.path, pbs=True, ipc="512MiB")
+    regenerated = submit_campaign(plan, runtime=updated, output=tmp_path / "new", dry_run=True)
+    assert runtime.execution.tuning.ipc_buffer_bytes is None
+    assert updated.execution.tuning.ipc_buffer_bytes == 512 * 2**20
+    assert submission["lock_sha256"] == regenerated["lock_sha256"]
+    assert submission["runtime_sha256"] != regenerated["runtime_sha256"]
+    assert regenerated["runtime_sha256"] in Path(regenerated["jobs"][0]["script"]).read_text()
     bad = location / plan.points[0]["sampling"]["artifact"]["path"]
     bad.write_bytes(b"error(0.3) D0 L0")
     with pytest.raises(ValueError, match="checksum mismatch"):

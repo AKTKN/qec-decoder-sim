@@ -53,3 +53,15 @@ replace required metadata/plotting to make a gate pass.
   digest and fixed-run source snapshot track the removal for protocol-1
   continuation. Verify registry discovery, native BeamSearch agreement, and
   historical continuation with the archived fixtures.
+
+## Allocation-aware IPC budgeting · 2026-12-04 JST
+
+- **D020.** Select the largest feasible worker pool before reserving the
+  nominal one-eighth memory budget for results. Guarantee one full-roster
+  task per useful worker slot in auto mode at the minimum configured task
+  size. Cap normal auto tasks by the share of the total reservation for
+  each target slot. Report queue-limited concurrency when an explicit
+  cap admits fewer tasks than the pool can run. Keep result ownership
+  charged through ordered delivery and give the writer owned copies of
+  split decision atoms. Validate legacy and prepared-lock continuation
+  with identical science and the existing checkpoint policy.
