@@ -1,0 +1,46 @@
+schema_version: 3
+experiment:
+  name: surface_matrix_client
+  circuit:
+    provider: stim.surface_code.rotated_memory_z
+    provider_version: 1
+    parameters:
+      distances: [5]
+      p_values: [0.002]
+      rounds: distance
+      noise:
+        after_clifford_depolarization: p
+        before_round_data_depolarization: p
+        before_measure_flip_probability: p
+        after_reset_flip_probability: p
+sampling:
+  backend: dem
+  root_seed: 20261203
+  max_shots: 32
+decoders:
+  - id: relay_matrix
+    adapter: relay_bp_matrix
+    views: [xyz]
+    preprocessing:
+      input_dem: raw
+      merge_policy: detector_and_observable
+  - id: external_matrix
+    adapter: qec_dem_matrix_example:create_decoder
+    views: [xyz]
+    preprocessing:
+      input_dem: raw
+      merge_policy: detector_and_observable
+    metadata: [example.syndrome_weight]
+  - id: pymatching
+    adapter: pymatching
+    views: [xyz]
+execution:
+  cpus: 2
+  memory_limit: auto
+storage:
+  path: ../../runs/dem_manager/surface_matrix_client
+  format: parquet
+  scratch_directory: auto
+  checkpoint_interval: auto
+  compaction: auto
+  save_detectors: false

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from ..config import CHROMOBIUS_STOCK, PAPER_RELAY, ExecutionSpec
+from ..config import CHROMOBIUS_STOCK, RELAY_ADAPTERS, ExecutionSpec
 from .pbs import pbs_limits
 
 if TYPE_CHECKING:
@@ -220,10 +220,15 @@ def case_resources(
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
         model = 6 * (len(view.raw_dem.encode()) + len((view.decomposed_dem or "").encode()))
-        if matrix_resources is not None and case.id in matrix_resources:
-            model += matrix_resources[case.id][0]
-        if case.adapter in ("relay_bp", PAPER_RELAY):
-            mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
+        matrix_resource = matrix_resources.get(case.id) if matrix_resources is not None else None
+        if matrix_resource is not None:
+            model += matrix_resource[0]
+        if case.adapter in RELAY_ADAPTERS:
+            mechanisms = (
+                matrix_resource[1]
+                if matrix_resource is not None
+                else stim.DetectorErrorModel(view.raw_dem).num_errors
+            )
             # Detailed native results retain float64 posterior arrays until the
             # entire microbatch is extracted. Allow for working arrays and copies.
             scratch += 32 * mechanisms

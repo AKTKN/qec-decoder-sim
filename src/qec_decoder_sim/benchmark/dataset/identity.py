@@ -20,6 +20,7 @@ from ..adapters import _MatrixCache, _with_matrix_model, decoder_requirements, r
 from ..config import (
     CHROMOBIUS_STOCK,
     GENERATOR,
+    MATRIX_RELAY,
     PAPER_PROVIDER,
     PAPER_RELAY,
     DecoderCase,
@@ -49,6 +50,7 @@ _CASE_KEYS = (
 _BUILTIN_NATIVE = {
     "pymatching": ("pymatching", "pymatching._cpp_pymatching"),
     "relay_bp": ("relay-bp", "relay_bp._relay_bp"),
+    MATRIX_RELAY: ("relay-bp", "relay_bp._relay_bp"),
     PAPER_RELAY: ("relay-bp", "relay_bp._relay_bp"),
     "chromobius": ("chromobius", "chromobius"),
     CHROMOBIUS_STOCK: ("chromobius", "chromobius"),
@@ -252,8 +254,9 @@ def builtin_source_hashes(adapter: str) -> dict[str, str]:
     dependencies = []
     if adapter in ("relay_bp", PAPER_RELAY):
         dependencies.append(_BENCHMARK_ROOT / "dem.py")
-    if adapter == PAPER_RELAY:
+    if adapter in (PAPER_RELAY, MATRIX_RELAY):
         dependencies.append(_BENCHMARK_ROOT / "adapters" / "relay.py")
+    if adapter == PAPER_RELAY:
         dependencies.extend(
             sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
         )
@@ -321,8 +324,8 @@ def _factory_identity(case: DecoderCase) -> dict:
 def _case_parameters(case: DecoderCase) -> dict:
     if case.adapter == PAPER_RELAY:
         parameters = _paper_relay(case.parameters, PAPER_RELAY)
-    elif case.adapter == "relay_bp":
-        parameters = _relay(case.parameters, "relay_bp")
+    elif case.adapter in ("relay_bp", MATRIX_RELAY):
+        parameters = _relay(case.parameters, case.adapter)
     elif case.adapter == "pymatching":
         parameters = {"enable_correlations": case.mode == "xyz", **case.parameter_dict()}
     else:

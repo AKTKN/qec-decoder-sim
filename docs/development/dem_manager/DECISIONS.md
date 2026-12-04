@@ -75,3 +75,14 @@
 - Fully qualified factories inside the simulator retain the existing external
   package fingerprint contract. Their source inventory includes the entire
   simulator package. The built-in aliases are the audited continuation paths.
+
+## DM04
+
+- `relay_bp_matrix` uses the existing Relay F64 parameter resolver and
+  detailed output implementation. It scores exactly the native correction
+  on the selected matrix model's original effective priors. The initial
+  native consumer requires raw input and priors in the open unit interval.
+- The external example is an independent distribution. Its factory accepts
+  the same prepared model as matrix Relay. The example's all-zero
+  correction has zero prior cost and zero observable flips. The typed
+  syndrome-weight column demonstrates the external metadata contract.

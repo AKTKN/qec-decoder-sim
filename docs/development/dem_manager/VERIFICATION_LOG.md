@@ -173,3 +173,50 @@ serialized plans, spawned sampling and model replay, a new case on the
 existing physical prefix, manifest regeneration, forced artifact name
 collisions, and registration retry. Frozen benchmark snapshot SHA-256
 `78159c872082f7eda3ba130c3f9f096d1f5feb5b760a35527957eb9a06cbfda8`.
+
+## DM04 · Native Relay and installed external client
+
+Starting revision `32dd60b11bdc57ba2b8887c97293fbe7e018b61b`.
+The reviewed benchmark source snapshot is
+`b036d968a3a8c21cd0ab9d706086401ec7c2887e27f7dd114feee64d1c950314`.
+The new adapter file SHA-256 is
+`9f3fa638e6c25746289a47ff7b42a1f09bc131d4c474dc768f409f1237d7fed6`.
+The original raw, paper, matching and Möbius adapters and DEM preparation
+remain byte-identical to main.
+
+- `python -m pytest -q -rs --tb=short tests/benchmark/test_relay_matrix_native.py tests/benchmark/test_relay_native.py tests/benchmark/test_paper_relay.py tests/benchmark/test_matrix_source_compat.py tests/benchmark/test_matrix_preparation.py`
+  exited 0 with 50 passes and zero skips. The official Relay 0.3.0 wheel
+  consumed both raw-none and exact merged models. Raw-none H/O/prior byte
+  order, native settings, observable estimates, costs, iteration counts and
+  convergence matched the ordinary adapter. Independent native detailed
+  calls and selected-prior sums checked merged results, including an
+  impossible nonzero syndrome and retained nonconverged corrections. The
+  adapter rejected both endpoints before calling native construction.
+- The independently installed simulator snapshot wheel SHA-256 was
+  `c1d013adb758a3674a156cd5604937aa15ae897a7a2afe526f875629dcc689c4`.
+  The separately installed example wheel SHA-256 was
+  `42c8bf74893713783af255758f097926f8acda1506ded4eb04ead5eae5543a8b`.
+  `python -I -m pip check` and `python -I -m qec_dem_matrix_example`
+  exited 0 from an outside directory with `PYTHONPATH` unset.
+- The outside-checkout wheel probe preflighted and committed 96 rows
+  across three cases on 32 shared surface shots. The external factory and
+  matrix Relay received the same immutable H/O/prior model, with shapes
+  `(120, 1677)` and `(1, 1677)` and model hash
+  `a967f196a50dd411ea11be65ede5cc2eccdfa508782b10ac135d96eef8538041`.
+  The external case observed 27 nonzero syndromes and returned its
+  all-zero correction with typed metadata. PyMatching consumed its
+  separate decomposed artifact. The coordinator and separately spawned
+  import probe loaded both packages from the isolated installation. The
+  native benchmark worker receipt shows the installed simulator path.
+- Installed CLI preflight, run and verify of `examples/dem_matrix_client/merged_bp.yaml`
+  exited 0. The 64-shot BB72 Z-only comparison committed 192 rows. The
+  independent source replay matched all legacy and explicit unmerged
+  Relay predictions and prior costs and measured 2,592 → 2,232 columns
+  after exact merging.
+
+Detailed CLI commands for both examples are in the [usage guide](USAGE.md).
+
+The independent native gate passed 59 tests with zero skips. The code
+review additionally reran 11 focused tests and the installed 96-row
+outside-checkout probe with a different spawned worker. It reported no
+release-blocking findings.

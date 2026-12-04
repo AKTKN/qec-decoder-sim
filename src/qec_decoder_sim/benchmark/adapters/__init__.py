@@ -9,12 +9,15 @@ from dataclasses import dataclass, field, replace
 from ...dem_manager import DemMatrixModel, DemMatrixSpec, build_dem_matrices
 from ..config import (
     CHROMOBIUS_STOCK,
+    MATRIX_RELAY,
     PAPER_RELAY,
+    RELAY_ADAPTERS,
     RELAY_METADATA,
     DecoderCase,
     _digest,
     _freeze,
     _paper_relay,
+    _validate_matrix_relay_preprocessing,
 )
 from ..models import (
     Decoder,
@@ -27,6 +30,7 @@ from ..models import (
 _BUILTINS = {
     "pymatching": "qec_decoder_sim.benchmark.adapters.pymatching:create_pymatching",
     "relay_bp": "qec_decoder_sim.benchmark.adapters.relay:create_relay",
+    MATRIX_RELAY: "qec_decoder_sim.benchmark.adapters.relay_matrix:create_relay_matrix",
     "chromobius": "qec_decoder_sim.benchmark.adapters.chromobius:create_chromobius",
     CHROMOBIUS_STOCK: "qec_decoder_sim.benchmark.adapters.chromobius_stock:create_chromobius_stock",
     PAPER_RELAY: "qec_decoder_sim.benchmark.adapters.paper_relay:create_paper_relay",
@@ -74,6 +78,7 @@ class DecoderSpec:
 _REQUIREMENTS = {
     "pymatching": DecoderRequirements(decomposed=True),
     "relay_bp": DecoderRequirements(),
+    MATRIX_RELAY: DecoderRequirements(matrix_input=True),
     "chromobius": DecoderRequirements(color_coordinates=True),
     CHROMOBIUS_STOCK: DecoderRequirements(color_coordinates=True),
 }
@@ -94,6 +99,8 @@ def resolve_factory(adapter: str) -> DecoderFactory:
 
 def decoder_requirements(spec: DecoderSpec | DecoderCase) -> DecoderRequirements:
     """Describe required model derivatives before compiling a decoder."""
+    if spec.adapter == MATRIX_RELAY:
+        _validate_matrix_relay_preprocessing(spec.preprocessing)
     if spec.adapter == PAPER_RELAY:
         params = _paper_relay(spec.parameters, PAPER_RELAY)
         provided = DecoderRequirements(decomposed=params["input_dem"] == "decomposed")
@@ -171,7 +178,7 @@ def compile_decoder(spec: DecoderSpec, view: PreparedView) -> Decoder:
         _check_matrix_decoder(spec.adapter, decoder, descriptor, view.matrix_model)
     requested = spec.metadata
     if requested is None and spec.adapter in _BUILTINS:
-        requested = RELAY_METADATA if spec.adapter in ("relay_bp", PAPER_RELAY) else ()
+        requested = RELAY_METADATA if spec.adapter in RELAY_ADAPTERS else ()
     if requested is not None and set(descriptor.metadata_schema.names) != set(requested):
         raise ValueError(
             f"Decoder {spec.adapter} requested metadata {requested}, "

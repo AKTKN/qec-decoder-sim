@@ -24,6 +24,7 @@ COLOR_PROVIDER = "builtin.superdense_color_memory"
 BB_PROVIDER = "builtin.gong_bb_memory"
 PAPER_PROVIDER = "builtin.relay_paper_memory"
 PAPER_RELAY = "paper_relay_check_matrices"
+MATRIX_RELAY = "relay_bp_matrix"
 CHROMOBIUS_STOCK = "chromobius_stock"
 COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
 BB_PROFILE = "gong.ibm_circuit_noise.v1"
@@ -39,6 +40,7 @@ NOISE_KNOBS = (
 )
 MODES = ("xyz", "z_only")
 RELAY_METADATA = ("relay_bp.iterations", "relay_bp.converged")
+RELAY_ADAPTERS = ("relay_bp", PAPER_RELAY, MATRIX_RELAY)
 RELAY_DEFAULTS = {
     "implementation": "RelayDecoderF64",
     "alpha": None,
@@ -733,6 +735,13 @@ def _matrix_spec(value: Any, field: str) -> DemMatrixSpec:
         raise ValueError(f"{field}: {error}") from error
 
 
+def _validate_matrix_relay_preprocessing(spec: DemMatrixSpec | None) -> None:
+    if spec is None:
+        raise ValueError(f"{MATRIX_RELAY} requires explicit matrix preprocessing")
+    if spec.input_dem != "raw":
+        raise ValueError(f"{MATRIX_RELAY} requires input_dem='raw'")
+
+
 def _cases(
     decoders: Any, modes: tuple[str, ...] | None, *, allow_preprocessing: bool = False
 ) -> tuple[DecoderCase, ...]:
@@ -756,16 +765,20 @@ def _cases(
             raise ValueError(f"Duplicate decoder id: {ident!r}")
         ids.add(ident)
         adapter = _string(decoder["adapter"], f"{field}.adapter")
-        builtin = adapter in ("pymatching", "relay_bp") or (
+        if adapter == MATRIX_RELAY and not allow_preprocessing:
+            raise ValueError(f"{field}.adapter {MATRIX_RELAY} requires schema_version 3")
+        builtin = adapter in ("pymatching", "relay_bp", MATRIX_RELAY) or (
             adapter in ("chromobius", CHROMOBIUS_STOCK, PAPER_RELAY) and modes is None
         )
         if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
         preprocessing = None
         if "preprocessing" in decoder:
-            if builtin:
+            if builtin and adapter != MATRIX_RELAY:
                 raise ValueError(f"{field}.preprocessing is unsupported by {adapter}")
             preprocessing = _matrix_spec(decoder["preprocessing"], f"{field}.preprocessing")
+        if adapter == MATRIX_RELAY:
+            _validate_matrix_relay_preprocessing(preprocessing)
         requested = modes
         if requested is None:
             requested = tuple(
@@ -775,7 +788,7 @@ def _cases(
             _unique(requested, f"{field}.views")
             if set(requested) - set(MODES):
                 raise ValueError(f"{field}.views must use {', '.join(MODES)}")
-        default_metadata = RELAY_METADATA if adapter in ("relay_bp", PAPER_RELAY) else ()
+        default_metadata = RELAY_METADATA if adapter in RELAY_ADAPTERS else ()
         metadata = tuple(
             _string(name, f"{field}.metadata")
             for name in _sequence(
@@ -787,11 +800,12 @@ def _cases(
             raise ValueError(f"{field}.metadata entries must be namespaced")
         if builtin and set(metadata) != set(default_metadata):
             raise ValueError(f"{field}.metadata must be {list(default_metadata)!r} for {adapter}")
-        if adapter in ("relay_bp", PAPER_RELAY):
+        if adapter in RELAY_ADAPTERS:
             metadata = RELAY_METADATA
         allowed = {
             "pymatching": ("enable_correlations",),
             "relay_bp": tuple(RELAY_DEFAULTS),
+            MATRIX_RELAY: tuple(RELAY_DEFAULTS),
             PAPER_RELAY: (*RELAY_DEFAULTS, "input_dem"),
             "chromobius": (),
             CHROMOBIUS_STOCK: (),
@@ -812,7 +826,7 @@ def _cases(
                 if enable != (mode == "xyz"):
                     raise ValueError(f"{mode_field}.enable_correlations must be {mode == 'xyz'}")
                 parameters = {"enable_correlations": enable}
-            elif adapter == "relay_bp":
+            elif adapter in ("relay_bp", MATRIX_RELAY):
                 parameters = _relay(parameters, f"{field} ({mode})")
             elif adapter == PAPER_RELAY:
                 parameters = _paper_relay(parameters, f"{field} ({mode})")

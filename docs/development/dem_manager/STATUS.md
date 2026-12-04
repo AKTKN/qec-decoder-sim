@@ -15,7 +15,7 @@
 | DM01 | Verified standalone conversion and joint distribution |
 | DM02 | Verified legacy API, pinned comparison and paper Relay |
 | DM03 | Verified benchmark preparation and legacy continuation |
-| DM04 | Pending |
+| DM04 | Verified native Relay and installed external consumer |
 | DM05 | Pending |
 | DM06 | Pending |
 | DM07 | Pending |

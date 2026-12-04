@@ -74,6 +74,7 @@
   },
   "baseline_revision": "cf17aaa89325b271b71d936b2982d4ad294d4046",
   "reviewed_benchmark_snapshots": [
-    "78159c872082f7eda3ba130c3f9f096d1f5feb5b760a35527957eb9a06cbfda8"
+    "78159c872082f7eda3ba130c3f9f096d1f5feb5b760a35527957eb9a06cbfda8",
+    "b036d968a3a8c21cd0ab9d706086401ec7c2887e27f7dd114feee64d1c950314"
   ]
 }
