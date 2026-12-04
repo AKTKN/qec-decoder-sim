@@ -157,3 +157,18 @@ with pip. Schema-4 preparation records the current case implementations,
 and the shell launcher prepares and submits generic PBS campaigns. The
 extended archive remains available for reproducing its historical cases.
 [Installation](docs/development/package_first/INSTALL.md) · [PBS workflow](docs/development/package_first/PBS.md)
+
+## BeamSearch package ownership
+
+The BeamSearch package ownership change is integrated on `main`. Use
+`beamsearch_matrix` with an externally supplied BeamSearch package that
+implements the reviewed native contract v1. The BeamSearch wheel builder
+and the allocator workaround for `beamsearch_upstream_matrix` were removed.
+Stored upstream-case results remain readable. Continuing those cases uses
+their original simulator and decoder environment.
+[Installation guide](docs/development/package_first/INSTALL.md#use-an-externally-supplied-beamsearch-package)
+
+Local installed-wheel verification passed 174 tests, including native BeamSearch
+agreement and historical schema-2 and schema-3 continuation. A 64-shot local
+BeamSearch run matched a fresh run after continuation with a spawned worker.
+[Verification record](docs/development/VERIFICATION_LOG.md#beamsearch-package-boundary--2026-12-04-jst)

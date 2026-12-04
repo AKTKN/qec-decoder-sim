@@ -2,7 +2,6 @@
 # Pass with pip -c. These constraints do not select packages or identify source
 # checkouts. Use INSTALL.md for the independent source and wheel origins.
 attrs==26.1.0
-beam-search-decoder==0.1.0+upstream.5100dc0
 chromobius==1.1.1
 contourpy==1.4.0
 cycler==0.12.1
