@@ -45,8 +45,8 @@ from ..decoders import (
     decoder_requirements,
     estimate_resources,
     resolve_decoder,
-    verify_implementation,
 )
+from ..decoders.registry import verify_implementation_installation
 from ..dem_manager import DemMatrixSpec, build_dem_matrices
 from ..inputs import export_input, load_input, prepare_input, prepare_source, prepare_view
 from .spec import CampaignSpec, load_campaign_spec
@@ -188,6 +188,7 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
                     close = getattr(instance, "close", None)
                     if close is not None:
                         close()
+                installation = getattr(instance, "installation_witness", None)
                 del instance
                 layout = BatchLayout(
                     sampling.num_observables, _descriptor(identity.record).metadata_schema
@@ -209,6 +210,7 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
                             "profile": decoder.profile,
                             "randomness": decoder.randomness,
                         },
+                        **({"installation_witness": installation} if installation is not None else {}),
                         "resources": asdict(resources),
                         "matrix_bytes": view.matrix_model.nbytes
                         if view.matrix_model is not None
@@ -346,7 +348,7 @@ def load_campaign_lock(path: str | Path) -> ResolvedCampaign:
                 installations[digest] = {
                     "adapter": resolved.adapter,
                     "implementation": implementation,
-                    "module_origins": verify_implementation(resolved),
+                    **verify_implementation_installation(resolved),
                 }
             for reference in case["files"].values():
                 key = reference["path"], reference["sha256"]

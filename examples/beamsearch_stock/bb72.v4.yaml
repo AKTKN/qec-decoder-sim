@@ -1,0 +1,35 @@
+schema_version: 4
+experiment:
+  name: beamsearch_stock_bb72
+sources:
+  - id: bb72
+    kind: builtin
+    provider: builtin.gong_bb_memory
+    provider_version: 1
+    parameters:
+      code: bb72
+      rounds: 6
+      p: 0.003
+      memory_basis: Z
+      noise_profile: gong.ibm_circuit_noise.v1
+      hzh: false
+decoders:
+  - id: beamsearch_stock
+    adapter: beamsearch_stock_matrix
+    views: [z_only]
+    parameters:
+      initial_iters: 30
+      iters_per_round: 20
+      max_rounds: 10
+      beam_width: 8
+      num_results: 1
+    preprocessing:
+      input_dem: raw
+      merge_policy: detector_and_observable
+      observable_conflicts: error
+sampling:
+  root_seed: 2026120402
+  max_shots: 128
+analysis:
+  metrics:
+    bb72: logical_block_survival_per_round

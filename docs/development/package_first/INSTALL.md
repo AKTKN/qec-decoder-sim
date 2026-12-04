@@ -113,17 +113,90 @@ The historical `tesseract_matrix` case uses the patched wheel and metadata
 contract in the `qec-platform-extended-pbs.tar.gz` reproduction environment.
 [Historical native release](../extended_decoders/native_sources.md)
 
-### Use an externally supplied BeamSearch package
+### BeamSearch
 
-Select `beamsearch_matrix` with a BeamSearch package that implements the
-reviewed native contract v1. The archived `beam-search-decoder==0.1.0+qec.1`
-wheel is the reference for that contract. Use the doctor to check the
-installed module's version and file identity.
+The stock adapter uses an isolated process on 64-bit Linux. Select the
+environment's Python and a compiler with C++20 support.
+From an external source directory, build the official repository revision
+with its documented procedure.
 
-`beamsearch_upstream_matrix` was retired along with its workaround for the
-original upstream binding. Resume those cases with the simulator revision
-and BeamSearch build recorded for the original campaign. Switching to
-`beamsearch_matrix` requires preparing a new case.
+```sh
+git clone https://github.com/ionq-publications/BeamSearchDecoder.git
+cd BeamSearchDecoder
+git checkout 5100dc0520672ed2c5b3801f02e62eeb88bd3613
+python -m pip install -r requirements.txt
+cd decoder
+python setup.py build_ext --inplace
+```
+
+The official requirements include `stimbposd==0.1.0`, whose dependency
+metadata requires NumPy 2.2.6 or earlier. The shared simulator constraints
+pin NumPy 2.5.5, so install the stock build in a separate environment if
+your active workload needs that pin. The tested build used CPython 3.12.16,
+GCC 11.4, Cython 3.3.2 and NumPy 2.2.6 on Linux x86-64.
+
+The build writes the extension into the checkout's `decoder/` directory.
+Cython can regenerate the tracked `_beam_search_decoder.cpp` during the
+documented build. The setup file, wrapper and handwritten C++ headers
+can be checked against the pinned revision.
+Register that directory with the selected interpreter by writing its
+absolute path to a `.pth` file in the environment's site-packages. The
+file contains one path line. Keep the checkout at a stable path visible
+from every node that runs the benchmark.
+
+```sh
+# From the BeamSearch checkout's decoder/ directory.
+BEAM_DECODER_DIR="$(pwd -P)"
+python - "$BEAM_DECODER_DIR" <<'PY'
+import sys
+import sysconfig
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve(strict=True)
+if not (root / "beam_search_decoder" / "__init__.py").is_file():
+    raise ValueError(f"BeamSearch package is missing from {root}")
+if "\n" in str(root) or "\r" in str(root):
+    raise ValueError("The checkout path must fit on one .pth line")
+site = Path(sysconfig.get_path("purelib"))
+(site / "beamsearch_upstream_checkout.pth").write_text(str(root) + "\n", encoding="utf-8")
+PY
+
+# Check normal imports from outside the external decoder's source directory.
+cd "$SIM"
+python -I - "$BEAM_DECODER_DIR" <<'PY'
+import sys
+from pathlib import Path
+
+import beam_search_decoder
+from beam_search_decoder import _beam_search_decoder
+
+expected = Path(sys.argv[1]).resolve() / "beam_search_decoder"
+for module in (beam_search_decoder, _beam_search_decoder):
+    origin = Path(module.__file__).resolve()
+    print(origin)
+    if origin.parent != expected:
+        raise SystemExit(f"BeamSearch is loaded from {origin}, expected {expected}")
+PY
+sh "$SIM/scripts/cluster/package_doctor.sh" "$(command -v python)" beamsearch-stock
+python -m pip install '.[benchmark]'
+python -m pip check
+```
+
+An existing patched package can take precedence over the path entry.
+If the reported module origin belongs to that package, use a clean
+environment for the stock build and keep the existing environment for
+historical runs. A successful in-place build can have no distribution
+metadata. The doctor reports the actual wrapper and extension origins,
+hashes and any available distribution and checkout provenance. The
+upstream build, license and third-party notices stay with the external
+checkout. [Official build procedure and license](https://github.com/ionq-publications/BeamSearchDecoder/blob/5100dc0520672ed2c5b3801f02e62eeb88bd3613/README.md)
+
+Select `beamsearch_stock_matrix` in new campaigns to use the public
+binding. `beamsearch_matrix` remains the historical instrumented adapter for
+`beam-search-decoder==0.1.0+qec.1` or a package with its reviewed native
+contract v1. The retired `beamsearch_upstream_matrix` uses its recorded
+simulator revision and decoder environment for continuation.
+[Campaigns and migration](../extended_decoders/beamsearch-stock.md) ·
 [Historical native release](../extended_decoders/native_sources.md)
 
 ## Install or replace individual wheels offline
