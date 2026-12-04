@@ -118,6 +118,7 @@ consumer. It preserves the accepted sampling and legacy decoder models.
 Eight baseline stores retained their original identities and committed
 prefixes during continuation. The release checks include a verified wheel,
 312 bounded native pilot rows, and two local simulated PBS launches.
+The merged tree passed 660 tests on the tracked reproduction configurations.
 
 See the [integration handoff](docs/development/dem_manager/HANDOFF.md) and
 [verification status](docs/development/dem_manager/STATUS.md).

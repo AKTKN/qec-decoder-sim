@@ -351,3 +351,34 @@ The executable, packaging, README, example, runtime pins, and reproduction
 inputs match the verified wheel revision. The final publication readback
 compares the remote feature tip with the local HEAD and records its full
 SHA separately from this commit's content.
+
+## Merge into main
+
+The verified merge is `c8a57dc1ea92c037e73bc77ae07ce691e09a4868`.
+Its parents are the editable-reproduction main tip
+`d13771c857ef9f894a7c4e37e87c409b86ffb055` and the DEM manager feature tip
+`7c07d4ece88798472121dac7e597e8b689581e52`. The merge retained the
+editable YAML and planner behavior, the DEM manager's required package
+resources and the existing native decoder implementations.
+
+| Gate | Result |
+| --- | --- |
+| `conda run --no-capture-output -n qec-decoder-sim python -m pytest tests -q -rs --tb=short -p no:cacheprovider` with merged source imports and the official native and legacy ldpc/tqdm overlays | Exit 0. **660 passed, 24 skipped, zero failures** on the tracked merged reproduction configurations. The 283 source, test and packaging hashes matched before and after. The existing bit-flip warning was reported. |
+| Historical native and analysis tests in the original-prior environment | Exit 0. **26 passed**, including the 23 historical checks skipped with the stock binary. The remaining full-suite skip requires Chromobius to be absent. |
+| `python -m reproduction.common.references verify --role counts --role circuit` and `python -m reproduction.common.plan` | Both exited 0. Reproduction inputs and PBS scripts matched the first parent. |
+| Fixed-run continuation from both parents | Interrupted Surface runs from pre-merge main and the feature each retained seven committed rows per case, full original run and case IDs, decoder descriptors, and ordered model artifacts. Each resumed through spawn to 32 rows per case. |
+| `bash scripts/cluster/bootstrap.sh --offline` and `--verify-only` in a separate named Conda clone | Both exited 0, including `pip check`. The merged wheel SHA-256 is `0662ef170328a67d55ac7300551fffa433b88fcd240a3a22825395fad898c90c`. Verification matched 224 installed package files and the official native binary receipt. |
+| Installed matrix client and v3 continuation outside the checkout, with `PYTHONPATH` unset | A spawned fresh run verified 96 rows. The merged installation extended the feature's stored dataset from 96 to 123 rows while preserving the original prefix bytes, full case and sample IDs and model artifacts. |
+| Local simulated PBS launcher with a stub `qstat` and nodefile | Native runs and reader verification passed for 48 matrix surface rows and 16 stock-color rows. |
+
+The exact fixed-run source snapshot digests are
+`e64d73d499c855bb83cb279b452657af83caca1f5a70097281509bb69c076c01`
+for pre-merge main,
+`b036d968a3a8c21cd0ab9d706086401ec7c2887e27f7dd114feee64d1c950314`
+for the feature and
+`fda8792d43421bc3a4a3ec310e5661bc386b800e93f508d28e6cbc1536ea6a6f`
+for the merge. The local evidence directory is `build/dem-manager-main-evidence/`.
+The early fixed-run probe needed a spawn-safe entry point. The first
+installed continuation probe also assumed that the runtime receipt kept
+only one worker import origin. The successful reruns account for both
+spawn entry points and historical worker origins.
