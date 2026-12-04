@@ -81,3 +81,20 @@ records the merge validation, installed pilots and portable comparisons.
 Actual PBS allocation, compute-node execution, and shared-filesystem
 checkpoint behavior are the remaining cluster pilot checks. Follow the
 [current cluster handoff](docs/development/cluster_reproduction/CLUSTER_HANDOFF.md).
+
+## Upstream decoder wheels
+
+The local `fix/cluster-upstream-wheels` branch uses official PyPI wheels
+for Relay-BP 0.3.0 and Chromobius 1.1.1. The canonical color sweep uses
+`chromobius_stock`, whose correction weight is the native quantized
+matching weight. The original-prior adapter remains available for
+historical runs.
+
+The tested executable revision is
+`127bfe444fac9093d337e13de423bfb67c49819e`. Local bootstrap migration,
+fresh Conda installation, installed-wheel checks, and three bounded
+simulated PBS launches passed. The current tuned Relay configurations
+ran successfully locally. Comparisons against published Relay counts
+require the published decoder recipes. The
+[verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#upstream-decoder-wheels--2026-12-04-jst)
+details the reference fixtures and the remaining compute-node gate.

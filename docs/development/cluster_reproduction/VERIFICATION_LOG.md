@@ -274,3 +274,52 @@ and a spawned worker. The subprocess started outside the checkout with
 `PYTHONPATH` unset and used the recorded wheel in `qec-decoder-sim`. The
 handoff's frozen executable-input comparison reported no differences.
 These checks use simulated scheduler inputs. Compute-node evidence is pending.
+
+## Upstream decoder wheels · 2026-12-04 JST
+
+The active installation paths used VCS requirements for Chromobius and
+Relay-BP. Relay-BP's official `v0.3.0` tag resolves to
+`5eb5b8fc61b2169066962ef90e4a6826024b5565`, the previous source pin.
+Chromobius uses upstream `v1.1.1` at
+`efae0325e4a8fc13be981434d38e499aa06b989f`. The binary hashes in the
+deployment check came from the official CPython 3.12 wheels after archive
+checksum verification against PyPI. [Relay-BP release](https://github.com/trmue/relay/releases/tag/v0.3.0) · [Chromobius release](https://pypi.org/project/chromobius/1.1.1/#files)
+
+- Online bootstrap replaced both same-version source builds in an isolated
+  clone of the existing Conda environment. A separate environment from the
+  revised Conda lock passed online bootstrap and `--verify-only` with the
+  two released wheels. That prefix had no Rust or CMake executable.
+  `--offline` reused the verified dependencies and recorded the final
+  checkout `127bfe444fac9093d337e13de423bfb67c49819e`. The final project
+  wheel SHA-256 was
+  `782f9f1e6a321d695bc7407ba30253311993949e9e603f87fdf1bb5eb6b02a71`.
+- `scripts/dev/check_benchmark_wheel.py --fixture cluster-native` ran
+  from outside the checkout with `PYTHONPATH` unset. The coordinator and
+  spawned workers imported the installed wheel and committed 160 native
+  rows. A separate Relay replay matched observables, correction weights,
+  iterations and convergence byte for byte on 128 shared syndromes,
+  including randomized relay stages.
+- The full source suite at `5a18227` passed 572 tests with 24 skips using
+  the published surface, color and BB144 sweeps from `720e39b` and the
+  stock color adapter. Historical original-prior tests accounted for 23
+  skips and passed separately against the retained historical installation.
+  The remaining skip was the missing-Chromobius import test. The official
+  installation also passed 58 focused tests with one historical skip,
+  including empty batches, metadata, and analysis with the selected
+  current color sweep. The final source passed all eight published plan
+  tests against the same reference fixtures.
+- The starting main revision `9ee8234` already failed seven strict
+  canonical plan tests because its operational sweeps and Relay parameters
+  differ from the published presets. The only change to those three YAMLs
+  was selection of `chromobius_stock` in the color sweep. The analysis can
+  report a reference-comparable subset and still accounts for the full
+  pinned reference inventory.
+- The local launcher with simulated PBS inputs verified 256 color, 192
+  surface and 16 BB144 rows. The final checkout also verified a 32-row
+  color pilot, repeated its completed case with identical progress bytes,
+  and audited its comparison to published counts. The same analysis read
+  the archived D07 color data. These are local launcher checks.
+
+Logs and temporary environments are under `build/upstream-wheel-evidence.*/`.
+Actual PBS allocation, compute-node execution and shared storage checks
+remain the cluster gate.
