@@ -1,0 +1,23 @@
+# DEM manager status
+
+| Field | Value |
+| --- | --- |
+| State | IN_PROGRESS |
+| Starting main | `cf17aaa89325b271b71d936b2982d4ad294d4046` |
+| Feature | `feat/dem-manager` |
+| Environment | `qec-decoder-sim`, CPython 3.12.16, isolated official Relay-BP 0.3.0 and stock Chromobius 1.1.1, shared source builds for historical checks |
+| Compute-node execution | Outside this local workstream |
+| User review | Pending |
+
+| Phase | Status |
+| --- | --- |
+| DM00 | Verified baseline, audit and continuation fixtures |
+| DM01 | Pending |
+| DM02 | Pending |
+| DM03 | Pending |
+| DM04 | Pending |
+| DM05 | Pending |
+| DM06 | Pending |
+| DM07 | Pending |
+
+[Decisions](DECISIONS.md) · [Verification log](VERIFICATION_LOG.md)

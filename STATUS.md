@@ -98,3 +98,10 @@ ran successfully locally. Comparisons against published Relay counts
 require the published decoder recipes. The
 [verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#upstream-decoder-wheels--2026-12-04-jst)
 details the reference fixtures and the remaining compute-node gate.
+
+## DEM manager feature
+
+The DEM manager workstream starts from verified stable main
+`cf17aaa89325b271b71d936b2982d4ad294d4046` on the isolated
+`feat/dem-manager` branch. The [workstream status](docs/development/dem_manager/STATUS.md)
+records the implementation and verification gates.
