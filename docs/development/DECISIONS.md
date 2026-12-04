@@ -65,3 +65,16 @@ replace required metadata/plotting to make a gate pass.
   charged through ordered delivery and give the writer owned copies of
   split decision atoms. Validate legacy and prepared-lock continuation
   with identical science and the existing checkpoint policy.
+
+## Public Tesseract native configuration · 2026-12-05 JST
+
+- **D021.** Keep shared-matrix original-prior scoring and add a raw DEM
+  adapter with the compiled native retained-prior score. Bind each case to
+  its installed implementation, exact input DEM and realized ordered
+  detector permutations. Verify the compilation at worker startup. Reuse
+  Tesseract's ensemble call and keep its FPU effects in a dedicated process.
+- **D022.** Budget a single live native search per child and charge retained
+  orders and search arenas per instance. Use allocation-aware worker
+  admission and a separate address-space budget for unknown memory growth.
+  The operational budget preserves the requested scientific settings.
+  [Usage and compatibility](extended_decoders/tesseract.md)

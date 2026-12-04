@@ -187,6 +187,7 @@ class CaseResources:
     writer_row_bytes: int = 0
     construction_extra_bytes: int = 0
     microbatch_capable: bool | None = None
+    fixed_scratch_bytes: int = 0
 
     @property
     def result_bytes_per_shot(self) -> int:
@@ -199,6 +200,9 @@ class CaseResources:
     @property
     def result_fixed_bytes(self) -> int:
         return _RESULT_FIXED_BYTES + 512 * self.num_metadata_fields
+
+    def scratch_bytes(self, shots: int) -> int:
+        return self.fixed_scratch_bytes + self.scratch_bytes_per_shot * shots
 
     @property
     def supports_microbatch(self) -> bool:
@@ -232,17 +236,23 @@ def case_resources(
         matrix_resource = matrix_resources.get(case.id) if matrix_resources is not None else None
         if matrix_resource is not None:
             model += matrix_resource[0]
-        construction_extra = 0
+        construction_extra = fixed_scratch = 0
         microbatch_capable = None
         if prepared is not None:
             estimate = prepared.resources
             retained = estimate.retained_bytes if estimate.retained_bytes is not None else 64 * _MIB
             construction_extra = max(0, (estimate.construction_peak_bytes or retained) - retained)
             model += retained
-            scratch += (
+            adapter_scratch = (
                 estimate.temporary_bytes_per_shot
                 if estimate.temporary_bytes_per_shot is not None else _MIB
             )
+            if prepared.native_artifacts is not None:
+                # The isolated child processes one syndrome at a time even
+                # when the supervisor receives a larger decoder microbatch.
+                fixed_scratch = adapter_scratch
+            else:
+                scratch += adapter_scratch
             microbatch_capable = descriptor.batch_invariant
         elif case.adapter in RELAY_ADAPTERS:
             mechanisms = (
@@ -277,6 +287,7 @@ def case_resources(
                 len(descriptor.metadata_schema.fields),
                 construction_extra_bytes=construction_extra,
                 microbatch_capable=microbatch_capable,
+                fixed_scratch_bytes=fixed_scratch,
             )
         )
     return tuple(profiles)
@@ -426,9 +437,7 @@ def plan_resources(
         ):
             raise ValueError("requested decoder_microbatch_shots requires batch-capable decoders")
     minimum_scratch = max(
-        case.scratch_bytes_per_shot * (fixed_microbatch or 1)
-        if case.supports_microbatch
-        else case.scratch_bytes_per_shot
+        case.scratch_bytes((fixed_microbatch or 1) if case.supports_microbatch else 1)
         for case in task_profiles
     )
     construction_peak = max(case.construction_extra_bytes for case in task_profiles)
@@ -488,12 +497,15 @@ def plan_resources(
         if fixed_task is not None:
             raise ValueError(
                 f"memory limit cannot fit task_shots={fixed_task} ({minimum_task_bytes} IPC "
-                "bytes) alongside the decoder models and native scratch. Reduce task_shots or "
-                "increase the memory allocation"
+                "bytes) alongside the decoder models and native scratch "
+                f"({serial_model_bytes + increment + minimum_task_bytes} bytes required, "
+                f"{available} bytes available after coordinator and writer reserves). "
+                "Reduce task_shots or increase the memory allocation"
             )
         raise ValueError(
             "memory limit cannot fit the decoder models, requested native microbatch and "
-            "one result from every decoder case"
+            f"one result from every decoder case ({serial_model_bytes + increment + minimum_ipc} "
+            f"bytes required, {available} bytes available after coordinator and writer reserves)"
         )
 
     worker_memory = available - result_bytes
@@ -512,7 +524,7 @@ def plan_resources(
             candidates[case.case_id] = tuple(
                 size
                 for size in _CANDIDATES
-                if size <= max_candidate and size * case.scratch_bytes_per_shot <= scratch_limit
+                if size <= max_candidate and case.scratch_bytes(size) <= scratch_limit
             )
 
     reasons = [

@@ -38,7 +38,7 @@ assert set(adapter_ids()) == {
     "pymatching", "relay_bp", "relay_bp_matrix", "paper_relay_check_matrices",
     "chromobius", "chromobius_stock", "mero_bp_matrix",
     "priortilt_matrix", "beamsearch_matrix", "tesseract_matrix",
-    "tesseract_upstream_matrix",
+    "tesseract_upstream_matrix", "tesseract_upstream",
 }
 blocked = (
     "pymatching", "relay_bp", "chromobius", "mero_bp", "yaml", "pyarrow",
@@ -53,6 +53,9 @@ assert "qec_decoder_sim.benchmark" not in sys.modules
     assert decoder_requirements(DecoderSpec("chromobius_stock")).color_coordinates
     assert decoder_requirements(DecoderSpec("mero_bp_matrix")).matrix_input
     assert decoder_requirements(DecoderSpec("beamsearch_matrix")).matrix_input
+    native = decoder_requirements(DecoderSpec("tesseract_upstream"))
+    assert native.preserve_full_dem and not native.matrix_input
+    assert decoder_requirements(DecoderSpec("tesseract_upstream_matrix")).matrix_input
 
 
 def test_retired_upstream_beamsearch_case_requires_its_original_environment():

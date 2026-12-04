@@ -134,7 +134,7 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
             preprocessing = DemMatrixSpec()
         requested = replace(decoder.spec, preprocessing=preprocessing)
         for mode in decoder.views:
-            key = (mode, requirements.decomposed, requirements.color_coordinates, preprocessing)
+            key = (mode, requirements, preprocessing)
             try:
                 if key not in cached_views:
                     cached_views[key] = prepare_view(
@@ -145,6 +145,7 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
                         color_coordinates=requirements.color_coordinates,
                         preprocessing=preprocessing,
                         sampling_model=sampling,
+                        preserve_full_dem=requirements.preserve_full_dem,
                     )
                 view = cached_views[key]
                 context = DecoderPointContext(
@@ -161,8 +162,10 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
                     randomness=decoder.randomness,
                     profile=decoder.profile,
                 )
-                resources = estimate_resources(resolved, view)
                 instance = compile_resolved_decoder(resolved, view)
+                resources = getattr(instance, "resource_estimate", None)
+                if resources is None:
+                    resources = estimate_resources(resolved, view)
                 local_id = f"{decoder.id}_{mode}"
                 case = DecoderCase(
                     local_id,
@@ -179,7 +182,12 @@ def _stage_point(root: Path, spec: CampaignSpec, selection, source, input_ref: d
                         local_id: PreparedCase(view, resolved, resources),
                     },
                 )
-                identity = build_case_identity(case_plan, case, instance, view=view)
+                try:
+                    identity = build_case_identity(case_plan, case, instance, view=view)
+                finally:
+                    close = getattr(instance, "close", None)
+                    if close is not None:
+                        close()
                 del instance
                 layout = BatchLayout(
                     sampling.num_observables, _descriptor(identity.record).metadata_schema
@@ -459,7 +467,18 @@ def point_from_lock(
                 resolved.preprocessing,
             )
         )
-        prepared[name] = PreparedCase(view, resolved, ResourceEstimate(**case["resources"]))
+        native_sha256 = record["artifacts"].get("native.json")
+        transport_dem = files.get("transport.dem") if native_sha256 is not None else None
+        prepared[name] = PreparedCase(
+            view,
+            resolved,
+            ResourceEstimate(**case["resources"]),
+            native_artifacts=(
+                (native_sha256, transport_dem.decode() if transport_dem is not None else None)
+                if native_sha256 is not None
+                else None
+            ),
+        )
         identities[name] = CaseIdentity(record["decoder_case_id"], record, files)
         descriptors[name] = descriptor
         layouts[name] = BatchLayout(sampling.num_observables, descriptor.metadata_schema)

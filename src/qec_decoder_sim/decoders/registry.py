@@ -53,6 +53,13 @@ _RELAY_DEPS = (
     ImplementationDependency("relay-bp", "relay_bp._relay_bp"),
 )
 _CHROMOBIUS_DEPS = (ImplementationDependency("chromobius", "chromobius"),)
+_PUBLIC_TESSERACT_SOURCES = (
+    f"{_ADAPTERS}.tesseract",
+    f"{_ADAPTERS}._tesseract_upstream_process",
+    f"{_ADAPTERS}._tesseract_upstream_resources",
+    "qec_decoder_sim.dem_manager.mechanisms",
+)
+_TESSERACT_DEPS = (ImplementationDependency("tesseract-decoder", "tesseract_decoder"),)
 _RELAY_ROLE = (("syndrome_consistent", "relay_bp.converged"),)
 _RELAY_UNITS = (("relay_bp.iterations", "bp_iteration"),)
 
@@ -77,6 +84,7 @@ class _Adapter:
     aliases: tuple[str, ...] = ()
     check_installation: str | None = None
     isolated_origins: str | None = None
+    native_case: bool = False
 
 
 def _import_symbol(path: str):
@@ -336,18 +344,29 @@ _STANDARD = (
         f"{_ADAPTERS}.tesseract_upstream:create_tesseract_upstream",
         DecoderRequirements(matrix_input=True),
         defaults=f"{_ADAPTERS}.tesseract_upstream:METADATA",
-        sources=(
-            f"{_ADAPTERS}.tesseract",
-            f"{_ADAPTERS}._tesseract_upstream_process",
-            f"{_ADAPTERS}._matrix_score",
-            "qec_decoder_sim.dem_manager.transport",
-        ),
-        dependencies=(ImplementationDependency("tesseract-decoder", "tesseract_decoder"),),
+        sources=(*_PUBLIC_TESSERACT_SOURCES, f"{_ADAPTERS}._matrix_score",
+                 "qec_decoder_sim.dem_manager.transport"),
+        dependencies=_TESSERACT_DEPS,
         resolve=f"{_ADAPTERS}.tesseract_upstream:resolve_tesseract_upstream",
         estimate=f"{_ADAPTERS}.tesseract_upstream:estimate_tesseract_upstream",
         check_installation=f"{_ADAPTERS}.tesseract_upstream:check_installation",
         isolated_origins=f"{_ADAPTERS}.tesseract_upstream:implementation_origins",
-        profile="tesseract-upstream-matrix-defaults-v1",
+        profile="tesseract-upstream-matrix-defaults-v2",
+        native_case=True,
+    ),
+    _Adapter(
+        "tesseract_upstream",
+        f"{_ADAPTERS}.tesseract_upstream:create_tesseract_native",
+        DecoderRequirements(preserve_full_dem=True),
+        defaults=f"{_ADAPTERS}.tesseract_upstream:METADATA",
+        sources=_PUBLIC_TESSERACT_SOURCES,
+        dependencies=_TESSERACT_DEPS,
+        resolve=f"{_ADAPTERS}.tesseract_upstream:resolve_tesseract_native",
+        estimate=f"{_ADAPTERS}.tesseract_upstream:estimate_tesseract_native",
+        check_installation=f"{_ADAPTERS}.tesseract_upstream:check_installation",
+        isolated_origins=f"{_ADAPTERS}.tesseract_upstream:implementation_origins",
+        profile="tesseract-upstream-native-defaults-v1",
+        native_case=True,
     ),
 )
 
@@ -536,7 +555,10 @@ def resolve_decoder(
     if randomness is not None:
         _mapping(randomness, "randomness", optional=("policy", "rng_stream_id"))
     definition = _definition(spec.adapter)
-    if profile not in ("defaults", definition.profile):
+    profiles = {"defaults", definition.profile}
+    if definition.id == "tesseract_upstream_matrix":
+        profiles.add("tesseract-upstream-matrix-defaults-v1")
+    if profile not in profiles:
         raise ValueError(f"Decoder {spec.adapter} does not support profile {profile!r}")
     if _requirements(definition, spec).matrix_input and spec.preprocessing is None:
         model = view.matrix_model
@@ -557,7 +579,8 @@ def resolve_decoder(
         definition.protocol_version,
         sample_set_id=point.sample_set_id if point is not None else None,
     )
-    _estimate(definition, prepared, resolved)
+    if not definition.native_case:
+        _estimate(definition, prepared, resolved)
     return resolved
 
 
@@ -587,7 +610,11 @@ def estimate_resources(resolved: ResolvedDecoderSpec, view: PreparedView) -> Res
 
 
 def compile_resolved_decoder(
-    resolved: ResolvedDecoderSpec, view: PreparedView, *, resources: ResourceContext | None = None
+    resolved: ResolvedDecoderSpec,
+    view: PreparedView,
+    *,
+    resources: ResourceContext | None = None,
+    prepared_native: tuple[str, str | None] | None = None,
 ):
     """Construct a worker-local or standalone decoder from the exact resolved case."""
     verify_implementation(resolved)
@@ -601,11 +628,12 @@ def compile_resolved_decoder(
         if estimate.retained_bytes is None or estimate.retained_bytes > limits.max_workspace_bytes:
             raise ValueError(f"Decoder {resolved.adapter} exceeds the admitted workspace")
     factory = resolve_factory(resolved.adapter)
-    decoder = (
-        factory(prepared, resolved.parameters)
-        if definition.legacy_call
-        else factory(prepared, resolved, limits)
-    )
+    if definition.native_case:
+        decoder = factory(prepared, resolved, limits, prepared_native=prepared_native)
+    elif definition.legacy_call:
+        decoder = factory(prepared, resolved.parameters)
+    else:
+        decoder = factory(prepared, resolved, limits)
     descriptor = validate_compiled(resolved.adapter, decoder, prepared)
     if resolved.protocol_version == 1:
         return SelectedDecoder(decoder, descriptor, prepared, resolved)
@@ -618,6 +646,11 @@ def compile_resolved_decoder(
         roles=definition.roles,
         units=definition.units,
     )
+    if definition.native_case:
+        if prepared_native is None:
+            compiled.native_artifact = decoder.native_artifact
+        compiled.resource_estimate = decoder.resource_estimate
+        compiled.close = decoder.close
     transport = getattr(decoder, "transport_artifact", None)
     if transport is not None:
         compiled.transport_artifact = transport

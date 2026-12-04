@@ -1,0 +1,37 @@
+schema_version: 4
+experiment:
+  name: tesseract_native_generated
+sources:
+  - id: surface
+    kind: builtin
+    provider: stim.surface_code.rotated_memory_z
+    provider_version: 1
+    parameters:
+      distance: 3
+      rounds: 3
+      p: 0.003
+      noise:
+        after_clifford_depolarization: p
+        before_round_data_depolarization: p
+        before_measure_flip_probability: p
+        after_reset_flip_probability: p
+decoders:
+  - id: tesseract_long_beam
+    adapter: tesseract_upstream
+    views: [xyz]
+    parameters:
+      det_beam: 50
+      pqlimit: 2000000
+      beam_climbing: false
+      no_revisit_dets: true
+      num_det_orders: 21
+      det_order_method: BFS
+      seed: 2384753
+      merge_errors: true
+      sparsify_errors: false
+sampling:
+  root_seed: 88
+  max_shots: 32
+analysis:
+  metrics:
+    surface: logical_endpoint

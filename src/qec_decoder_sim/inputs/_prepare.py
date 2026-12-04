@@ -196,6 +196,7 @@ def prepare_view(
     preprocessing: DemMatrixSpec | None = None,
     sampling_model: SamplingModel | None = None,
     detector_map: Iterable[int] | None = None,
+    preserve_full_dem: bool = False,
 ) -> PreparedView:
     """Project decoder inputs while retaining the full sampled physical model."""
     mode = "xyz" if mode == "full" else mode
@@ -227,9 +228,13 @@ def prepare_view(
     else:
         if needs_decomposition:
             raise ValueError("Circuit-to-DEM decomposition requires a circuit source")
-        raw_dem = _project_delivered_dem(source.to_stim(), mapping)
+        if preserve_full_dem and mapping == tuple(range(source.num_detectors)):
+            raw_dem = sampling_model.raw_dem
+            transform = "delivered-dem-view/v1"
+        else:
+            raw_dem = _project_delivered_dem(source.to_stim(), mapping)
+            transform = "whole-event-dem-projection/v1"
         decomposed_dem = None
-        transform = "whole-event-dem-projection/v1"
         colored = False
     if color_coordinates and not colored:
         raise ValueError(f"View {mode} requires authoritative Chromobius basis/color coordinates")

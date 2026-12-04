@@ -1,14 +1,14 @@
 # Extended decoder contract
 
-The three standard entries use protocol 2 and existing schema 4. Each
+The extended entries use protocol 2 and existing schema 4. Each
 adapter module provides `METADATA` as a MetadataSchema,
 `resolve_<engine>(parameters, point, randomness)`,
 `estimate_<engine>(view, resolved)` and
 `create_<engine>(view, resolved, resources)`. The root owns registry and
 implementation-scoped dependency declarations. Worker and standalone code
-use the same resolved context and immutable view. New adapters accept the
-positive finite sub-half-prior domain and raw exact joint-support merging.
-A decoder may support additional exact model specifications with evidence.
+use the same resolved context and immutable view. Shared-matrix adapters
+declare the prior and preprocessing specifications they accept. A decoder may
+support additional exact model specifications with evidence.
 
 Use `MatrixCorrectionScorer` for per-shot dense or distinct sparse native
 corrections. Evaluate the same correction for prediction, original-prior
@@ -64,22 +64,24 @@ default policy is deterministic-v1, subject to native reuse evidence.
 
 ## Tesseract
 
-Use the verified `tesseract_decoder.tesseract` binding and declare its actual
-consumed extension. Transport uses one canonical error per common variable
-with a versioned index-only coordinate policy and preserved D and K.
-Disable native merge and sparsification. Resolve finite queue/beam limits,
-detector penalty, no-revisit behavior, beam-climbing policy and a complete
-detector index order before compile. Verify support and likelihood for each
-actual native index and account for any justified detectorless omissions.
-Expose `tesseract.low_confidence` and `tesseract.syndrome_consistent` as
-distinct Booleans under deterministic-v1.
+`tesseract_upstream` passes the selected raw view DEM to the verified public
+binding in an isolated process. The binding configures the ensemble, selects
+one correction per shot and scores its original DEM ordinals against retained
+native likelihoods. The adapter checks syndrome consistency independently
+from the original ordinal supports.
 
-For a compiled transport the factory supplies `transport_dem` as UTF-8 text
-and `transport_artifact` as a JSON record. The record includes
-`model_hash`, `dem_sha256`, the transport policy/version, and verified
-mapping provenance. Campaign preparation persists `transport.dem` and
-`transport.json` in this case's hash-bound artifact inventory. Old cases
-continue to use the same descriptors and artifact keys.
+`tesseract_upstream_matrix` compiles the public binding on the versioned
+index-only transport of the shared matrix. The compiled model must preserve
+every support, prior, ordinal and dimension. The shared scorer computes the
+original-prior weight for the selected correction. Matrix cases include the
+`transport.dem` and `transport.json` artifacts with model, transport and
+mapping digests. `tesseract_matrix` retains the historical patched binding
+for reproduction.
+
+Both public routes record effective configuration and every realized
+permutation in the hash-bound case artifact `native.json`. They expose
+`tesseract.low_confidence` and `tesseract.syndrome_consistent` as distinct
+Booleans under deterministic-v1. [Tesseract configuration guide](tesseract.md)
 
 ## Identity and resource policy
 
@@ -90,10 +92,10 @@ reviewed byte-specific transition. Installed packages, not working-directory
 locations, supply scientific implementation identity. Engine source commits,
 build licenses, wheel SHA-256 and module hashes are deployment receipts.
 
-Before native allocation, validate numeric bounds and admission against
-a conservative source-derived estimate. Separate retained, construction
-peak, per-shot output and scratch. Each worker owns one native instance.
-Starters use bounded scalar loops. Report measured RSS separately.
+Validate native numeric bounds and admit workers against the planned
+workspace. Separate retained memory, construction peak, output and scratch.
+Each worker owns one native instance per case. Report qualified estimates
+and measured RSS with the allocation and configuration used.
 
 ## PriorTilt seed vectors
 

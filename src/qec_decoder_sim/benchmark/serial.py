@@ -28,6 +28,7 @@ class PreparedCase:
     view: PreparedView
     resolved: ResolvedDecoderSpec
     resources: ResourceEstimate
+    native_artifacts: tuple[str, str | None] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,13 +95,28 @@ class PointExecutor:
             from ..decoders import compile_resolved_decoder
 
             self.views = {ident: prepared.view for ident, prepared in self.resolved.items()}
-            self.decoders = {
-                ident: compile_resolved_decoder(
-                    prepared.resolved, prepared.view,
-                    resources=ResourceContext(max_workspace_bytes=prepared.resources.retained_bytes),
-                )
-                for ident, prepared in self.resolved.items()
-            }
+            self.decoders = {}
+            try:
+                for ident, prepared in self.resolved.items():
+                    workspace = prepared.resources.retained_bytes
+                    if prepared.native_artifacts is not None:
+                        from ..decoders.adapters._tesseract_upstream_resources import (
+                            workspace_bytes,
+                        )
+
+                        workspace = workspace_bytes(prepared.resources)
+                    self.decoders[ident] = compile_resolved_decoder(
+                        prepared.resolved,
+                        prepared.view,
+                        resources=ResourceContext(max_workspace_bytes=workspace),
+                        prepared_native=prepared.native_artifacts,
+                    )
+            except BaseException:
+                for decoder in self.decoders.values():
+                    close = getattr(decoder, "close", None)
+                    if close is not None:
+                        close()
+                raise
         elif plan.dataset_semantics:
             from .dataset.identity import view_for_case
 

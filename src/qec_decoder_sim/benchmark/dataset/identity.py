@@ -394,7 +394,7 @@ def build_case_identity(
     if weight is not None:
         files["weight.json"] = canonical_json(weight)
         if content_digest(files["weight.json"]) != descriptor.correction_weight.model_hash:
-            raise ValueError(f"Original-prior artifact does not match its model for {case.id}")
+            raise ValueError(f"Correction-weight artifact does not match its model for {case.id}")
     transport = getattr(decoder, "transport_artifact", None)
     if transport is not None:
         if resolved is None or model is None or transport.get("model_hash") != model.model_hash:
@@ -403,6 +403,12 @@ def build_case_identity(
         if content_digest(dem) != transport.get("dem_sha256"):
             raise ValueError(f"Decoder transport digest changed for {case.id}")
         files.update({"transport.dem": dem, "transport.json": canonical_json(transport)})
+    native = getattr(decoder, "native_artifact", None)
+    if native is not None:
+        native_input = files["transport.dem"] if transport is not None else files["view.raw.dem"]
+        if content_digest(native_input) != native["input_dem_sha256"]:
+            raise ValueError(f"Native configuration does not match its input DEM for {case.id}")
+        files["native.json"] = canonical_json(native)
     hashes = {name: content_digest(content) for name, content in files.items()}
     projection_policy = None
     if projection is not None:
@@ -445,5 +451,7 @@ def build_case_identity(
     if transport is not None:
         record["view"]["transport_dem_sha256"] = hashes["transport.dem"]
         record["view"]["transport_receipt_sha256"] = hashes["transport.json"]
+    if native is not None:
+        record["view"]["native_receipt_sha256"] = hashes["native.json"]
     case_id = identity_digest("decoder-case", case_science(record))
     return CaseIdentity(case_id, {**record, "decoder_case_id": case_id}, files)
