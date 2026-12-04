@@ -29,7 +29,15 @@ syndrome consistency always comes from the simulator's shared matrix.
 Native sanitizer checks and 24 independent upstream golden cases passed.
 
 Tesseract is built from the source associated with the upstream
-`0.1.1.dev20261117025421` publication workflow. The Python binding returns
+`0.1.1.dev20261117025421` publication workflow. The release uses the
+`0.1.1.dev20261117025421+qec.1` wheel. The pinned upstream Linux link
+settings pulled in GCC's `crtfastmath` initializer, which set flush-to-zero
+and denormals-are-zero on the loading thread. Compiling the native extension
+applies the upstream optimization flags. Dropping those flags from the link
+invocation preserves the caller's floating-point settings. The registry
+checks the wheel version before loading it.
+
+The Python binding returns
 original flattened DEM ordinals even if the native error array omits an
 entry. The adapter's verified positive-prior transport keeps every column
 and thus fixes a one-to-one ordinal relationship at compile time. The

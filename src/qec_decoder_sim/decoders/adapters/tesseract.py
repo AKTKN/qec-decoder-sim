@@ -41,7 +41,7 @@ METADATA = MetadataSchema(
     )
 )
 
-_NATIVE_VERSION = "0.1.1.dev20261117025421"
+_NATIVE_VERSION = "0.1.1.dev20261117025421+qec.1"
 _RANDOMNESS = RngIdentity("deterministic-v1")
 _DEFAULTS = {
     "det_beam": 5,
@@ -240,19 +240,24 @@ def _selected(resolved: ResolvedDecoderSpec) -> tuple[str, ...]:
     return selected
 
 
-def _binding():
+def check_installation() -> None:
+    """Check the wheel before loading its platform-specific shared library."""
     try:
-        from tesseract_decoder import tesseract
-
         actual = metadata.version("tesseract-decoder")
-    except ImportError as error:
+    except metadata.PackageNotFoundError as error:
         raise ImportError(
             f"Install the audited tesseract-decoder=={_NATIVE_VERSION} wheel"
         ) from error
     if actual != _NATIVE_VERSION:
-        raise ValueError(
-            f"tesseract_matrix requires the audited tesseract-decoder=={_NATIVE_VERSION}"
+        raise ImportError(
+            f"Install the audited tesseract-decoder=={_NATIVE_VERSION} wheel (found {actual})"
         )
+
+
+def _binding():
+    check_installation()
+    from tesseract_decoder import tesseract
+
     return tesseract
 
 

@@ -75,6 +75,7 @@ class _Adapter:
     validate: Callable | None = None
     profile: str = "defaults-v1"
     aliases: tuple[str, ...] = ()
+    check_installation: str | None = None
 
 
 def _import_symbol(path: str):
@@ -327,6 +328,7 @@ _STANDARD = (
         resolve=f"{_ADAPTERS}.tesseract:resolve_tesseract",
         estimate=f"{_ADAPTERS}.tesseract:estimate_tesseract",
         profile="tesseract-matrix-defaults-v1",
+        check_installation=f"{_ADAPTERS}.tesseract:check_installation",
     ),
 )
 
@@ -420,6 +422,8 @@ def decoder_requirements(spec: DecoderSpec, *, _legacy: bool = False) -> Decoder
 
 
 def _receipt(definition):
+    if definition.check_installation is not None:
+        _locate(definition.check_installation)()
     try:
         factory = _locate(definition.factory)
         return implementation_record(
