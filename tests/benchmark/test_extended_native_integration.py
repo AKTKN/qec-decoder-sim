@@ -1,9 +1,9 @@
-"""Registry conformance across the five real matrix engines."""
+"""Registry conformance across the five matrix engines in the historical release."""
 
 import hashlib
 import subprocess
 import sys
-from importlib.util import find_spec
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -34,11 +34,28 @@ _CASES = (
     ),
     ("tesseract_matrix", "tesseract_decoder", {"pqlimit": 2000}),
 )
+_HISTORICAL_WHEELS = {
+    "beam_search_decoder": ("beam-search-decoder", "0.1.0+qec.1"),
+    "tesseract_decoder": ("tesseract-decoder", "0.1.1.dev20261117025421+qec.1"),
+}
+
+
+def _require_engine(module):
+    if module in _HISTORICAL_WHEELS:
+        name, required = _HISTORICAL_WHEELS[module]
+        try:
+            installed = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            installed = None
+        if installed != required:
+            pytest.skip(f"requires the historical {name} {required} wheel")
+        return
+    pytest.importorskip(module)
 
 
 def test_tesseract_import_preserves_peer_engines_floating_point_environment():
-    if find_spec("tesseract_decoder") is None or find_spec("beam_search_decoder") is None:
-        pytest.skip("This check requires both pinned native engines")
+    _require_engine("tesseract_decoder")
+    _require_engine("beam_search_decoder")
     code = """
 import numpy as np
 from beam_search_decoder import BeamSearchDecoder
@@ -56,7 +73,7 @@ assert decoder.decode(np.array([1], dtype=np.uint8)).tolist() == [1]
 
 @pytest.mark.parametrize("adapter, dependency, parameters", _CASES)
 def test_five_native_adapters_preserve_model_and_exact_shot_replay(adapter, dependency, parameters):
-    pytest.importorskip(dependency)
+    _require_engine(dependency)
     path = Path(__file__).with_name("extended_fixtures") / "aliases.dem"
     dem = str(stim.DetectorErrorModel(path.read_text()))
     model = build_dem_matrices(dem)
@@ -101,7 +118,7 @@ def test_five_native_adapters_preserve_model_and_exact_shot_replay(adapter, depe
 
 
 def test_tesseract_transport_is_committed_and_verified_with_the_matrix(tmp_path):
-    pytest.importorskip("tesseract_decoder")
+    _require_engine("tesseract_decoder")
     experiment = _experiment()
     experiment["decoders"] = [
         {

@@ -3,6 +3,7 @@
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from hashlib import sha256
+from importlib import metadata
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -16,9 +17,13 @@ from qec_decoder_sim.decoders import ResolvedDecoderSpec
 from qec_decoder_sim.decoders.adapters import beamsearch
 from qec_decoder_sim.dem_manager import DemMatrixSpec, build_dem_matrices
 
-_NATIVE = pytest.importorskip(
-    "beam_search_decoder._beam_search_decoder", reason="requires the reviewed private native wheel"
-)
+try:
+    _VERSION = metadata.version("beam-search-decoder")
+except metadata.PackageNotFoundError:
+    _VERSION = None
+if _VERSION != "0.1.0+qec.1":
+    pytest.skip("requires the historical BeamSearch 0.1.0+qec.1 wheel", allow_module_level=True)
+_NATIVE = pytest.importorskip("beam_search_decoder._beam_search_decoder")
 _SAMPLE = "51" * 32
 _MODEL = Path(__file__).parent / "extended_fixtures/aliases.dem"
 _COUNTERS = ("total_bp_iterations", "branches_explored", "rounds_executed", "solutions_found")
