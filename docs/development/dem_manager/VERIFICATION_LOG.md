@@ -335,3 +335,19 @@ changed. The failure comparison receipt is
 `dm06-verify/regression-comparison.json`, SHA-256
 `b3aae24980ca2edfc8787bfe6c579539b907d2e9dfd605898b54020f2ffdd649`.
 The corrected full-suite receipt is `dm06/full-published-final.json`.
+
+## DM07 · Feature publication
+
+Independent ancestry review verified all seven prior published phases
+at `b3140bebf51c597bd14d656836aa20c61a7f38d1`. The feature has no merge
+commits and descends from `cf17aaa89325b271b71d936b2982d4ad294d4046`.
+The remote main ref advanced independently during release verification
+to `cef9e90f4814ac140cf65ab1e05831d4aaced449`. The workstream publishes
+only the feature ref and retains the audited ancestry. The starting
+configuration and verification comparisons in this ledger refer to the
+recorded starting main.
+
+The executable, packaging, README, example, runtime pins, and reproduction
+inputs match the verified wheel revision. The final publication readback
+compares the remote feature tip with the local HEAD and records its full
+SHA separately from this commit's content.

@@ -101,7 +101,12 @@ details the reference fixtures and the remaining compute-node gate.
 
 ## DEM manager feature
 
-The DEM manager workstream starts from verified stable main
-`cf17aaa89325b271b71d936b2982d4ad294d4046` on the isolated
-`feat/dem-manager` branch. The [workstream status](docs/development/dem_manager/STATUS.md)
-records the implementation and verification gates.
+`feat/dem-manager` is ready for review. The feature adds standalone sparse
+DEM conversion, v3 matrix preparation and an opt-in native Relay F64
+consumer. It preserves the accepted sampling and legacy decoder models.
+Eight baseline stores retained their original identities and committed
+prefixes during continuation. The release checks include a verified wheel,
+312 bounded native pilot rows, and two local simulated PBS launches.
+
+See the [feature handoff](docs/development/dem_manager/HANDOFF.md) and
+[verification status](docs/development/dem_manager/STATUS.md).

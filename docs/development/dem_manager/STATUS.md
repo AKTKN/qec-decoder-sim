@@ -2,9 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| State | IN_PROGRESS |
+| State | READY_FOR_REVIEW |
 | Starting main | `cf17aaa89325b271b71d936b2982d4ad294d4046` |
-| Feature | `feat/dem-manager` |
+| Feature | `origin/feat/dem-manager` |
+| Verified wheel source | `10f90d62e3e3b74f0376a5bb81d21d0d7fe26199` |
+| Verified wheel SHA-256 | `6a6e06f1dde6a4801dd06f87300475cb8bb34e089458a6d726418a0bbb56b244` |
 | Environment | `qec-decoder-sim`, CPython 3.12.16, isolated official Relay-BP 0.3.0 and stock Chromobius 1.1.1, shared source builds for historical checks |
 | Compute-node execution | Outside this local workstream |
 | User review | Pending |
@@ -18,6 +20,8 @@
 | DM04 | Verified native Relay and installed external consumer |
 | DM05 | Verified 312 bounded native rows and adaptive continuation |
 | DM06 | Verified source suites, release wheel and local simulated PBS |
-| DM07 | Pending |
+| DM07 | Verified feature publication and handoff |
 
 [Decisions](DECISIONS.md) · [Verification log](VERIFICATION_LOG.md)
+
+[Handoff](HANDOFF.md) · [Test evidence](TEST_EVIDENCE.md) · [Pilot inventory](PILOT_INVENTORY.json)
