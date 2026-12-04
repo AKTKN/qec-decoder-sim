@@ -42,7 +42,9 @@ _STORE_LABEL = re.compile(r"(?:d[0-9]+_r[0-9]+_p[0-9epm]+|point)--[0-9a-f]{12}")
 _CASE_STAGING = re.compile(r"\.case-init-[0-9a-f]{32}")
 _BASE_ARTIFACTS = frozenset(("circuit.stim", "circuit_metadata.json", "sampling.raw.dem"))
 _CASE_REQUIRED = frozenset(("detector_map.json", "view.raw.dem"))
-_CASE_OPTIONAL = frozenset(("view.decomposed.dem", "projection.stim", "weight.json"))
+_CASE_OPTIONAL = frozenset(
+    ("view.decomposed.dem", "projection.stim", "weight.json", "transport.dem", "transport.json")
+)
 _POINT_MANIFEST = "run_manifest.json"
 _INITIALIZATION = ".point-init.json"
 _CONFIG = "resolved_config.yaml"
@@ -455,6 +457,8 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
             ("raw_dem_sha256", "view.raw.dem"),
             ("decomposed_dem_sha256", "view.decomposed.dem"),
             ("projection_sha256", "projection.stim"),
+            ("transport_dem_sha256", "transport.dem"),
+            ("transport_receipt_sha256", "transport.json"),
         )
     ):
         raise ValueError("Decoder case view does not match its artifact inventory")
@@ -477,6 +481,10 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
             or descriptor.get("correction_weight") != asdict(_matrix_correction_weight(model_hash))
         ):
             raise ValueError("Decoder case preprocessing does not match its matrix model")
+    if ("transport.dem" in hashes) != ("transport.json" in hashes) or (
+        "transport.dem" in hashes and "matrix_model_hash" not in view
+    ):
+        raise ValueError("Decoder transport requires a complete matrix-linked receipt")
     if case_id != identity_digest("decoder-case", material):
         raise ValueError("Decoder case digest does not match the stored model")
     return material
@@ -499,6 +507,18 @@ def _check_matrix_manifest(material: dict, content: bytes) -> None:
         or content_digest(canonical_json(manifest.get("detector_map"))) != view["detector_map_sha256"]
     ):
         raise ValueError("Matrix manifest does not match decoder case input and detector map")
+
+
+def _check_transport_manifest(material: dict, content: bytes) -> None:
+    receipt = json.loads(content, object_pairs_hook=_unique_object)
+    view = material["view"]
+    if (
+        not isinstance(receipt, dict)
+        or canonical_json(receipt) != content
+        or receipt.get("model_hash") != view["matrix_model_hash"]
+        or receipt.get("dem_sha256") != view["transport_dem_sha256"]
+    ):
+        raise ValueError("Decoder transport receipt does not identify its model and payload")
 
 
 def _case_parent(path: Path, *, create: bool = False) -> Path:
@@ -536,6 +556,8 @@ def save_case_artifacts(path: Path, bundle: CaseIdentity) -> dict:
         raise ValueError("Decoder case artifacts do not match their declared digests")
     if "preprocessing" in material["view"]:
         _check_matrix_manifest(material, bundle.files["weight.json"])
+    if "transport.json" in bundle.files:
+        _check_transport_manifest(material, bundle.files["transport.json"])
     cases = _case_parent(path, create=True)
     _collect_case_staging(cases)
     target = cases / id_prefix(case_id)
@@ -572,4 +594,6 @@ def read_case(path: Path, record: Mapping[str, Any], *, verify_artifacts: bool =
         _verify_artifacts(directory, material["artifacts"])
         if "preprocessing" in material["view"]:
             _check_matrix_manifest(material, (directory / "weight.json").read_bytes())
+        if "transport.json" in material["artifacts"]:
+            _check_transport_manifest(material, (directory / "transport.json").read_bytes())
     return dict(record)

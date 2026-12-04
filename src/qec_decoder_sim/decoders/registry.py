@@ -289,6 +289,45 @@ _STANDARD = (
         estimate=f"{_ADAPTERS}.mero:estimate_mero",
         profile="mero-bp-matrix-defaults-v1",
     ),
+    _Adapter(
+        "priortilt_matrix",
+        f"{_ADAPTERS}.priortilt:create_priortilt",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.priortilt:METADATA",
+        sources=(f"{_ADAPTERS}._matrix_score",),
+        dependencies=(
+            ImplementationDependency("priortilt-rs", "priortilt_rs"),
+            ImplementationDependency("priortilt-rs", "priortilt_rs.priortilt_rs"),
+        ),
+        resolve=f"{_ADAPTERS}.priortilt:resolve_priortilt",
+        estimate=f"{_ADAPTERS}.priortilt:estimate_priortilt",
+        profile="priortilt-matrix-defaults-v1",
+    ),
+    _Adapter(
+        "beamsearch_matrix",
+        f"{_ADAPTERS}.beamsearch:create_beamsearch",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.beamsearch:METADATA",
+        sources=(f"{_ADAPTERS}._matrix_score",),
+        dependencies=(
+            ImplementationDependency("beam-search-decoder", "beam_search_decoder"),
+            ImplementationDependency("beam-search-decoder", "beam_search_decoder._beam_search_decoder"),
+        ),
+        resolve=f"{_ADAPTERS}.beamsearch:resolve_beamsearch",
+        estimate=f"{_ADAPTERS}.beamsearch:estimate_beamsearch",
+        profile="beamsearch-matrix-defaults-v1",
+    ),
+    _Adapter(
+        "tesseract_matrix",
+        f"{_ADAPTERS}.tesseract:create_tesseract",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.tesseract:METADATA",
+        sources=(f"{_ADAPTERS}._matrix_score", "qec_decoder_sim.dem_manager.transport"),
+        dependencies=(ImplementationDependency("tesseract-decoder", "tesseract_decoder"),),
+        resolve=f"{_ADAPTERS}.tesseract:resolve_tesseract",
+        estimate=f"{_ADAPTERS}.tesseract:estimate_tesseract",
+        profile="tesseract-matrix-defaults-v1",
+    ),
 )
 
 
@@ -539,7 +578,7 @@ def compile_resolved_decoder(
     descriptor = validate_compiled(resolved.adapter, decoder, prepared)
     if resolved.protocol_version == 1:
         return SelectedDecoder(decoder, descriptor, prepared, resolved)
-    return ContextDecoder(
+    compiled = ContextDecoder(
         decoder,
         descriptor,
         prepared,
@@ -548,6 +587,11 @@ def compile_resolved_decoder(
         roles=definition.roles,
         units=definition.units,
     )
+    transport = getattr(decoder, "transport_artifact", None)
+    if transport is not None:
+        compiled.transport_artifact = transport
+        compiled.transport_dem = decoder.transport_dem
+    return compiled
 
 
 def compile_decoder(

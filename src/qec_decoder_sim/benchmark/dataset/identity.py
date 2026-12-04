@@ -395,6 +395,14 @@ def build_case_identity(
         files["weight.json"] = canonical_json(weight)
         if content_digest(files["weight.json"]) != descriptor.correction_weight.model_hash:
             raise ValueError(f"Original-prior artifact does not match its model for {case.id}")
+    transport = getattr(decoder, "transport_artifact", None)
+    if transport is not None:
+        if resolved is None or model is None or transport.get("model_hash") != model.model_hash:
+            raise ValueError(f"Decoder transport does not identify the common matrix for {case.id}")
+        dem = decoder.transport_dem.encode("utf-8")
+        if content_digest(dem) != transport.get("dem_sha256"):
+            raise ValueError(f"Decoder transport digest changed for {case.id}")
+        files.update({"transport.dem": dem, "transport.json": canonical_json(transport)})
     hashes = {name: content_digest(content) for name, content in files.items()}
     projection_policy = None
     if projection is not None:
@@ -434,5 +442,8 @@ def build_case_identity(
     if model is not None:
         record["view"]["preprocessing"] = model.spec.to_dict()
         record["view"]["matrix_model_hash"] = model.model_hash
+    if transport is not None:
+        record["view"]["transport_dem_sha256"] = hashes["transport.dem"]
+        record["view"]["transport_receipt_sha256"] = hashes["transport.json"]
     case_id = identity_digest("decoder-case", case_science(record))
     return CaseIdentity(case_id, {**record, "decoder_case_id": case_id}, files)
