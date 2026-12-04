@@ -55,3 +55,5 @@ scripts_shell/fetch_cluster.sh
 /reproduction/color_code/configs/extended/
 /reproduction/extended_color_plan.json
 /scripts/submit_cluster_sim.sh
+/scripts/compress.sh
+/cluster_qecdecodersim_archive
