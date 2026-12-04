@@ -122,7 +122,11 @@ _ROLE_COLUMNS = (
     "native_nonconverged_count",
 )
 _PLATFORM_SUMMARY_SCHEMA = pa.schema(
-    [*SUMMARY_SCHEMA, *(pa.field(name, pa.int64()) for name in _ROLE_COLUMNS)],
+    [
+        *SUMMARY_SCHEMA,
+        pa.field("provider_revision", pa.string()),
+        *(pa.field(name, pa.int64()) for name in _ROLE_COLUMNS),
+    ],
     metadata={b"qec_decoder_sim.dataset_summary_version": b"2"},
 )
 
@@ -360,6 +364,7 @@ class _StoreSnapshot:
         manifest, progress = self.manifest, self.progress
         point = manifest["physical_identity"]["point"]
         counts, policy, decision = state.counts, state.policy, state.decision
+        provider_version = point["provider_version"]
         interval = decision.interval
         row = {
             "dataset": self.dataset["name"],
@@ -368,7 +373,7 @@ class _StoreSnapshot:
             **{key: state.record[key] for key in ("decoder_case_id", "decoder", "adapter", "mode")},
             **{key: point.get(key) for key in _POINT_FIELDS},
             "aliases": list(state.aliases),
-            "provider_version": point["provider_version"],
+            "provider_version": provider_version if type(provider_version) is int else None,
             "memory_basis": point["memory_basis"],
             "code_n": point.get("n"),
             "code_k": point.get("k", point.get("code_k")),
@@ -399,6 +404,7 @@ class _StoreSnapshot:
             "progress_sha256": progress["progress_sha256"],
         }
         if state.record["implementation"].get("version") == 2:
+            row["provider_revision"] = provider_version if isinstance(provider_version, str) else None
             row.update({name: getattr(counts, name) for name in _ROLE_COLUMNS})
         return DatasetCaseSnapshot(manifest, state, row, self.path)
 
@@ -442,8 +448,10 @@ class DatasetResult:
                 selected = tuple(
                     case_id for case_id in sorted(states) if _match_case(states[case_id], filters)
                 )
+                point = manifest["physical_identity"]["point"]
+                observable_count = point.get("num_observables", point.get("k"))
                 for state in states.values():
-                    if state.layout.num_observables != manifest["physical_identity"]["point"]["k"]:
+                    if state.layout.num_observables != observable_count:
                         raise ValueError("Case layout does not match the point's observable width")
                 for case_id in selected:
                     read_case(path, states[case_id].record, verify_artifacts=verify_artifacts)

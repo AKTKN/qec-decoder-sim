@@ -1,0 +1,139 @@
+"""Prepared campaign relocation, continuation and scheduler behavior."""
+
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from qec_decoder_sim.benchmark import open_dataset
+from qec_decoder_sim.campaign import (
+    load_campaign_lock,
+    load_runtime_profile,
+    preflight_campaign,
+    prepare_campaign,
+    run_campaign,
+)
+from qec_decoder_sim.campaign.pbs import submit_campaign
+
+
+def _experiment():
+    return {
+        "schema_version": 4,
+        "experiment": {"name": "platform_test"},
+        "sources": [
+            {
+                "id": "surface",
+                "kind": "builtin",
+                "provider_version": 1,
+                "provider": "stim.surface_code.rotated_memory_z",
+                "parameters": {
+                    "distance": 3,
+                    "rounds": 3,
+                    "p": 0.003,
+                    "noise": dict.fromkeys(
+                        (
+                            "after_clifford_depolarization",
+                            "before_round_data_depolarization",
+                            "before_measure_flip_probability",
+                            "after_reset_flip_probability",
+                        ),
+                        "p",
+                    ),
+                },
+            }
+        ],
+        "decoders": [
+            {
+                "id": "matching",
+                "adapter": "pymatching",
+                "views": ["z_only"],
+                "parameters": {"enable_correlations": False},
+            }
+        ],
+        "sampling": {"root_seed": 88, "max_shots": 259},
+        "analysis": {"metrics": {"surface": "logical_bit_parity_per_round"}},
+    }
+
+
+def _runtime(path, *, cpus=1, pbs=False):
+    scheduler = {"kind": "local"}
+    if pbs:
+        scheduler = {
+            "kind": "pbs",
+            "cpus_per_node": 2,
+            "memory": "8gb",
+            "walltime": "00:20:00",
+            "environment": {"kind": "python", "executable": "./venv path/bin/python"},
+        }
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": 1,
+                "storage": {"path": "out", "checkpoint": "auto"},
+                "execution": {"cpus": cpus, "tuning": "auto"},
+                "scheduler": scheduler,
+            }
+        )
+    )
+    return load_runtime_profile(path)
+
+
+def _scientific_rows(path):
+    rows = list(open_dataset(path).iter_batches(rows_per_batch=31))
+    return (
+        np.concatenate([batch.shot_id for batch in rows]),
+        np.concatenate([batch.actual_obs_value for batch in rows]),
+        np.concatenate([batch.decoder.estimated_obs_value for batch in rows]),
+        np.concatenate([batch.decoder.correction_weight for batch in rows]),
+    )
+
+
+def test_campaign_relocation_and_resume_preserve_prefix(tmp_path, monkeypatch):
+    path = tmp_path / "preparation" / "benchmark.lock.json"
+    plan = prepare_campaign(_experiment(), output=path, offline=True)
+    relocated = tmp_path / "relocated with spaces"
+    shutil.copytree(path.parent, relocated)
+    profile = _runtime(relocated / "runtime.yaml")
+    monkeypatch.chdir(tmp_path)
+    copied = load_campaign_lock(relocated / path.name)
+    assert copied.sha256 == plan.sha256 and copied.points == plan.points
+    layout = preflight_campaign(copied, runtime=profile)
+    assert layout["max_additional_decoder_rows"] == 259
+
+    prefix = run_campaign(copied, runtime=profile, max_shots=129)
+    assert prefix.complete and prefix.decoder_rows == 129
+    original = _scientific_rows(profile.storage.path)
+    shard = plan.points[0]["point_store_id"]
+    outcome = run_campaign(copied, runtime=profile, shard=shard)
+    assert outcome.complete and outcome.decoder_rows == 259
+    for before, after in zip(original, _scientific_rows(profile.storage.path), strict=True):
+        np.testing.assert_array_equal(before, after[:129])
+    assert open_dataset(profile.storage.path).verify().column("shots").to_pylist() == [259]
+
+    reference = tmp_path / "reference"
+    reference.mkdir()
+    fresh = run_campaign(plan, runtime=_runtime(reference / "runtime.yaml"))
+    for left, right in zip(
+        _scientific_rows(fresh.path), _scientific_rows(outcome.path), strict=True
+    ):
+        np.testing.assert_array_equal(left, right)
+
+
+def test_campaign_dry_run_inventory_and_tamper_detection(tmp_path):
+    location = tmp_path / "ready plan"
+    plan = prepare_campaign(_experiment(), output=location / "benchmark.lock.json", offline=True)
+    runtime = _runtime(location / "runtime.yaml", pbs=True)
+    submission = submit_campaign(plan, runtime=runtime, output=tmp_path / "jobs", dry_run=True)
+    job = submission["jobs"][0]
+    script = Path(job["script"]).read_text()
+    assert "#PBS -l select=1:ncpus=2:mem=8gb" in script
+    assert "'" + str(runtime.scheduler.environment.executable) + "'" in script
+    assert job["point_store_id"] in script and "--expected-lock-sha256" in script
+    assert len(job["case_ids"]) == 1
+    assert not list((tmp_path / "jobs").glob("*.submission.json"))
+    bad = location / plan.points[0]["sampling"]["artifact"]["path"]
+    bad.write_bytes(b"error(0.3) D0 L0")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        load_campaign_lock(plan.path)

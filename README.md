@@ -67,6 +67,17 @@ uses the historical original-prior installation.
 Relative paths resolve from the YAML directory. `execution.cpus` includes
 the coordinator. CPU and batching changes preserve physical sample identity.
 
+## Portable campaigns
+
+Schema 4 prepares builtin and catalog sources for the same installed local
+and PBS workflow. It records resolved decoder parameters, input identities and
+implementation fingerprints in a relocatable lock. Standard adapters and
+MERO-BP share the public decoder API. The numerical engines are installed as
+separate packages.
+
+See the [portable campaign guide](docs/development/platform_integration/campaign.md)
+for preparation, execution, resume, and public API entry points.
+
 ## Python API and external decoders
 
 Client code can import the installed package from its own repository. Pass
