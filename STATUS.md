@@ -149,3 +149,11 @@ files and platform requirements. Its bounded BB72 and BB144 verification,
 cluster preparation and PBS launch instructions are part of the paired
 MERO `feat/extended-decoder-campaign` handoff. See the [native audit](docs/development/extended_decoders/native_sources.md)
 and the [adapter contract](docs/development/extended_decoders/contracts.md).
+
+## Package-first deployment
+
+Install the simulator, catalog and selected native decoders independently
+with pip. Schema-4 preparation records the current case implementations,
+and the shell launcher prepares and submits generic PBS campaigns. The
+extended archive remains available for reproducing its historical cases.
+[Installation](docs/development/package_first/INSTALL.md) · [PBS workflow](docs/development/package_first/PBS.md)

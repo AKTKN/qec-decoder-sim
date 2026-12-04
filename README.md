@@ -8,6 +8,18 @@ its legacy Sinter experiment tools.
 
 ## Install
 
+Activate a Python environment and install the simulator with pip.
+
+```sh
+python -m pip install '.[benchmark]'
+```
+
+Install the catalog and the selected decoder distributions independently.
+The tested Python, native wheels, source build commands, constraints and
+single-package update workflow are documented in the [installation guide](docs/development/package_first/INSTALL.md).
+
+### Reproduce the historical cluster environment
+
 From a committed checkout, run the bootstrap on a local machine or a
 site-approved login or build node with Conda available.
 
@@ -49,10 +61,8 @@ The small surface example shares 32 physical shots across four decoder/view
 cases. Run from the repository root after installation.
 
 ```bash
-conda run --no-capture-output -n qec-decoder-sim \
-  qec-benchmark preflight examples/surface_memory_z/small.yaml
-conda run --no-capture-output -n qec-decoder-sim \
-  qec-benchmark run examples/surface_memory_z/small.yaml
+qec-benchmark preflight examples/surface_memory_z/small.yaml
+qec-benchmark run examples/surface_memory_z/small.yaml
 ```
 
 `python -m qec_decoder_sim.benchmark` provides the same commands. YAML sets
@@ -77,6 +87,8 @@ separate packages.
 
 See the [portable campaign guide](docs/development/platform_integration/campaign.md)
 for preparation, execution, resume, and public API entry points.
+Use the shell launcher to prepare and submit campaigns on a PBS site with
+Python available on compute nodes. [PBS workflow](docs/development/package_first/PBS.md)
 
 ## Python API and external decoders
 
