@@ -78,3 +78,17 @@ replace required metadata/plotting to make a gate pass.
   admission and a separate address-space budget for unknown memory growth.
   The operational budget preserves the requested scientific settings.
   [Usage and compatibility](extended_decoders/tesseract.md)
+
+## Public BeamSearch in-place build · 2026-12-05 JST
+
+- **D023.** Add `beamsearch_stock_matrix` for an independently built public
+  binding. Authenticate the actual wrapper, extension and helper files
+  through the selected interpreter. Checkout and path witnesses belong to
+  installation provenance. The case depends on the loaded bytes and effective
+  configuration. Keep the historical instrumented and retired routes distinct.
+- **D024.** Run the public binding in one supervised child per worker and case.
+  Reuse its native instance for positive initial iterations and construct a
+  fresh one for each shot at zero initial iterations. Score the returned
+  correction and bind only the independent syndrome-consistency role. Reserve
+  each child address-space ceiling in the existing allocation-aware planner.
+  [Native audit and verification](extended_decoders/beamsearch-stock-verification.md)

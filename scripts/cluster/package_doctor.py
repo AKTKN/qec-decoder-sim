@@ -8,9 +8,11 @@ import subprocess
 import sys
 import sysconfig
 from importlib import metadata
+from pathlib import Path
 
 _MODULES = {
     "beam-search-decoder": "beam_search_decoder._beam_search_decoder",
+    "beamsearch-stock": "beam_search_decoder._beam_search_decoder",
     "chromobius": "chromobius",
     "mero-bp": "mero_bp._core",
     "priortilt-rs": "priortilt_rs.priortilt_rs",
@@ -21,6 +23,7 @@ _MODULES = {
     "tesseract-decoder": "tesseract_decoder",
 }
 _TOOLS = {
+    "beamsearch-stock": ("git", "c++"),
     "mero-bp": ("c++", "cmake", "make", "ninja"),
     "priortilt-rs": ("git", "rustc", "cargo", "cc"),
 }
@@ -40,18 +43,45 @@ with path.open('rb') as handle:
 print(json.dumps({'path': str(path), 'sha256': digest.hexdigest()}))
 """
 
+_STOCK_PROBE = (
+    Path(__file__).resolve().parents[2]
+    / "src/qec_decoder_sim/decoders/adapters/_beamsearch_stock_identity.py"
+)
+_STOCK_IMPORT = """
+import json
+import runpy
+import sys
+
+probe = runpy.run_path(sys.argv[1])
+records, origins, provenance = probe["stock_dependencies"]()
+binding = next(record for record in records if record["module"] == probe["NATIVE"])
+print(json.dumps({
+    **binding,
+    "importable": True,
+    "path": origins[binding["module"]],
+    "module_origins": origins,
+    "dependencies": records,
+    "source_provenance": provenance,
+}))
+"""
+
 
 def package_report(name):
     module = _MODULES[name]
-    try:
-        version = metadata.version(name)
-    except metadata.PackageNotFoundError:
-        return {"module": module, "version": None, "error": "Distribution is not installed"}
-    report = {"module": module, "version": version}
+    if name == "beamsearch-stock":
+        command = (_STOCK_IMPORT, str(_STOCK_PROBE))
+        report = {"module": module, "version": None, "importable": False}
+    else:
+        try:
+            version = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            return {"module": module, "version": None, "error": "Distribution is not installed"}
+        command = (_IMPORT, module)
+        report = {"module": module, "version": version}
     try:
         # Every import has its own process, so native FP settings cannot affect other probes.
         check = subprocess.run(
-            [sys.executable, "-I", "-B", "-c", _IMPORT, module],
+            [sys.executable, "-I", "-B", "-c", *command],
             check=False,
             capture_output=True,
             text=True,

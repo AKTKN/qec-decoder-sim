@@ -67,7 +67,7 @@ _AUDITED_CURRENT = {
     "decoders/adapters/relay.py": "82d006e19a23b57a91c1b0fce70daedf86e7d0b8bc298b9757257beecacd3393",
     "decoders/adapters/relay_matrix.py": "a0eada21dc8d7c64c89f2771aef43caf43816eb28906f437cb7e4bf2f89ef028",
     "decoders/profiles.py": "c3fb1863cd55ae30a4348aa4ada56956a9a9056d77ef4f6071b568fac42be893",
-    "decoders/registry.py": "6ce04c09315a4b18a74770be15e6248312910f02b10169bf703945922e9e290d",
+    "decoders/registry.py": "bf135159d8254b182c0c632336207f9e84210c8396770a7e463819d743a9e142",
 }
 _PREDECESSOR = {
     "chromobius": {

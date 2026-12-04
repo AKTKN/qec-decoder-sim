@@ -220,3 +220,19 @@ historical 21-order recipes have independently recovered configuration and
 order evidence. Local PBS script generation passed.
 [Install and run](docs/development/extended_decoders/tesseract.md) ·
 [Verification record](docs/development/extended_decoders/tesseract-verification.md)
+
+## Public IonQ BeamSearch
+
+`beamsearch_stock_matrix` benchmarks IonQ's installed public binding from
+its documented in-place build. The isolated process accepts the public
+search settings, returns the native correction, and independently scores
+it in the prepared matrix. Its dependency receipt records the files that
+were actually loaded. The feature branch is `feat/beamsearch-stock`.
+
+The installed verification used the official pinned source, including
+BB72 continuation with spawned workers and a bounded wide-beam BB144 pilot
+on both views. The rendered PBS job completed in a local simulation with
+a scheduler fixture. The instrumented and retired IDs retain their existing
+migration and archived-environment contracts.
+[Install and run](docs/development/extended_decoders/beamsearch-stock.md) ·
+[Verification record](docs/development/extended_decoders/beamsearch-stock-verification.md)

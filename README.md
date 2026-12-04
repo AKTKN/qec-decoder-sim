@@ -14,15 +14,15 @@ Activate a Python environment and install the simulator with pip.
 python -m pip install '.[benchmark]'
 ```
 
-Install the catalog and the selected decoder distributions independently.
+Install the catalog and the selected decoder implementations independently.
 Use `tesseract_upstream` for native Tesseract benchmarks and
 `tesseract_upstream_matrix` for shared-matrix comparisons.
 [Tesseract configuration and campaigns](docs/development/extended_decoders/tesseract.md)
 
-For BeamSearch, use `beamsearch_matrix` with an externally supplied package
-that implements its native contract. The installation guide covers compatible
-packages, import checks, constraints and single-package updates.
-[Installation guide](docs/development/package_first/INSTALL.md)
+For IonQ's upstream BeamSearch binding, select `beamsearch_stock_matrix`
+after building the external module in the selected environment.
+[BeamSearch installation](docs/development/package_first/INSTALL.md#beamsearch) ·
+[BeamSearch campaigns](docs/development/extended_decoders/beamsearch-stock.md)
 
 ### Reproduce the historical cluster environment
 

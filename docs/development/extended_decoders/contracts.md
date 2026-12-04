@@ -51,16 +51,22 @@ below, including the highest nonnegative int64 shot ID.
 
 ## BeamSearch
 
-Use a separately built `beam-search-decoder` wheel and
-`beam_search_decoder._beam_search_decoder` extension. The canonical parameters
-are initial_iters, iters_per_round, max_rounds, beam_width and num_results,
-with pinned constructor defaults 30, 20, 10, 8 and 1. The patched API exposes
-per-shot total BP sweeps across branches, branches explored, rounds executed,
-solutions found, and a documented termination enum. Use uint64 for the four
-counters and uint8 for the termination enum. Compute consistency from the
-returned correction and bind a native convergence role only when its
-retained diagnostic has a documented selected-candidate meaning. The
-default policy is deterministic-v1, subject to native reuse evidence.
+`beamsearch_stock_matrix` uses the public
+`beam_search_decoder.BeamSearchDecoder` class. It accepts
+`initial_iters`, `iters_per_round`, `max_rounds`, `beam_width` and
+`num_results` with defaults 30, 20, 10, 8 and 1. The adapter scores the
+single correction from `decode()` against the prepared matrix and binds
+only `beamsearch.syndrome_consistent` to the syndrome-consistency role.
+The native `converge` and `iter` properties do not describe the selected
+correction and total work reliably. The implementation receipt covers the
+actual loaded wrapper, extension and numerical helpers. The upstream
+in-place build can be imported without named distribution metadata.
+[BeamSearch configuration and campaigns](beamsearch-stock.md)
+
+`beamsearch_matrix` uses the historical instrumented API, with per-shot
+BP sweep, branch, round and solution counters and a termination enum.
+Its native convergence role describes the selected candidate. Its
+distribution and environment are recorded separately.
 
 ## Tesseract
 
@@ -88,14 +94,16 @@ Booleans under deterministic-v1. [Tesseract configuration guide](tesseract.md)
 Declare shared correction scoring and any transport modules in the relevant
 case footprint. The standard registry keeps the previous factories and
 wrapper footprints. The old exact source receipts continue through a
-reviewed byte-specific transition. Installed packages, not working-directory
-locations, supply scientific implementation identity. Engine source commits,
-build licenses, wheel SHA-256 and module hashes are deployment receipts.
+reviewed byte-specific transition. Scientific implementation identity uses
+the files from the selected environment. Import origins and checkout status
+are deployment evidence. Record source commits, build licenses and wheel
+SHA-256 when available.
 
 Validate native numeric bounds and admit workers against the planned
 workspace. Separate retained memory, construction peak, output and scratch.
-Each worker owns one native instance per case. Report qualified estimates
-and measured RSS with the allocation and configuration used.
+Each worker follows the adapter's verified native lifetime policy.
+Report qualified estimates and measured RSS with the allocation and
+configuration used.
 
 ## PriorTilt seed vectors
 

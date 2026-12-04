@@ -1,0 +1,11 @@
+schema_version: 1
+storage:
+  path: results
+scheduler:
+  kind: pbs
+  cpus_per_node: 4
+  memory: 8gb
+  walltime: "00:20:00"
+  environment:
+    kind: conda
+    name: qec-decoder-sim

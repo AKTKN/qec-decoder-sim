@@ -85,6 +85,7 @@ class _Adapter:
     check_installation: str | None = None
     isolated_origins: str | None = None
     native_case: bool = False
+    import_only_probe: str | None = None
 
 
 def _import_symbol(path: str):
@@ -328,6 +329,21 @@ _STANDARD = (
         profile="beamsearch-matrix-defaults-v1",
     ),
     _Adapter(
+        "beamsearch_stock_matrix",
+        f"{_ADAPTERS}.beamsearch_stock:create_beamsearch_stock",
+        DecoderRequirements(matrix_input=True),
+        defaults=f"{_ADAPTERS}.beamsearch_stock:METADATA",
+        sources=(
+            f"{_ADAPTERS}._beamsearch_stock_process",
+            f"{_ADAPTERS}._beamsearch_stock_identity",
+            "qec_decoder_sim.dem_manager.models",
+        ),
+        resolve=f"{_ADAPTERS}.beamsearch_stock:resolve_beamsearch_stock",
+        estimate=f"{_ADAPTERS}.beamsearch_stock:estimate_beamsearch_stock",
+        import_only_probe=f"{_ADAPTERS}.beamsearch_stock:probe_dependencies",
+        profile="beamsearch-stock-public-v1",
+    ),
+    _Adapter(
         "tesseract_matrix",
         f"{_ADAPTERS}.tesseract:create_tesseract",
         DecoderRequirements(matrix_input=True),
@@ -471,12 +487,18 @@ def _receipt(definition):
     try:
         factory = _locate(definition.factory)
         isolated_origins = _locate(definition.isolated_origins)
-        return implementation_record(
+        record, origins = implementation_record(
             factory,
             sources=tuple(dict.fromkeys((*_WRAPPER_SOURCES, *definition.sources))),
             dependencies=definition.dependencies,
             isolated_origins=None if isolated_origins is None else isolated_origins(),
         )
+        provenance = {}
+        if definition.import_only_probe is not None:
+            dependencies, loaded, provenance = _locate(definition.import_only_probe)()
+            record["dependencies"].extend(dependencies)
+            origins.update(loaded)
+        return record, origins, provenance
     except (ImportError, OSError) as error:
         natives = ", ".join(sorted({dep.distribution for dep in definition.dependencies}))
         requirement = f" Install {natives} and its compatible native modules." if natives else ""
@@ -485,20 +507,28 @@ def _receipt(definition):
         ) from error
 
 
-def verify_implementation(resolved: ResolvedDecoderSpec) -> dict[str, str]:
-    """Verify path-independent identity and return actual loaded origins for diagnostics."""
+def verify_implementation_installation(resolved: ResolvedDecoderSpec) -> dict:
+    """Authenticate a case and report actual origins and optional installation provenance."""
     definition = _definition(resolved.adapter)
     if (
         definition.profile != resolved.profile
         or definition.protocol_version != resolved.protocol_version
     ):
         raise ValueError(f"Decoder {resolved.adapter} profile or protocol changed")
-    current, origins = _receipt(definition)
+    current, origins, provenance = _receipt(definition)
     if current != _plain(resolved.implementation):
         raise ValueError(
             f"Decoder {resolved.adapter} implementation differs from the prepared case"
         )
-    return origins
+    installation = {"module_origins": origins}
+    if provenance:
+        installation["source_provenance"] = provenance
+    return installation
+
+
+def verify_implementation(resolved: ResolvedDecoderSpec) -> dict[str, str]:
+    """Verify path-independent identity and return actual loaded origins for diagnostics."""
+    return verify_implementation_installation(resolved)["module_origins"]
 
 
 def _prepare(spec, view, definition):
@@ -566,7 +596,7 @@ def resolve_decoder(
     if definition.id == MATRIX_RELAY:
         validate_matrix_relay_preprocessing(spec.preprocessing)
     prepared = _prepare(spec, view, definition)
-    implementation, _ = _receipt(definition)
+    implementation, _, _ = _receipt(definition)
     parameters, rng = _resolve_parameters(definition, spec, prepared, point, randomness)
     resolved = ResolvedDecoderSpec(
         definition.id,
@@ -617,7 +647,7 @@ def compile_resolved_decoder(
     prepared_native: tuple[str, str | None] | None = None,
 ):
     """Construct a worker-local or standalone decoder from the exact resolved case."""
-    verify_implementation(resolved)
+    installation = verify_implementation_installation(resolved)
     limits = ResourceContext() if resources is None else resources
     if not isinstance(limits, ResourceContext):
         raise TypeError("resources must be a ResourceContext")
@@ -650,7 +680,10 @@ def compile_resolved_decoder(
         if prepared_native is None:
             compiled.native_artifact = decoder.native_artifact
         compiled.resource_estimate = decoder.resource_estimate
+    if definition.native_case or definition.import_only_probe is not None:
         compiled.close = decoder.close
+    if "source_provenance" in installation:
+        compiled.installation_witness = installation
     transport = getattr(decoder, "transport_artifact", None)
     if transport is not None:
         compiled.transport_artifact = transport
