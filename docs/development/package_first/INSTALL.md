@@ -78,17 +78,36 @@ sh "$SIM/scripts/cluster/package_doctor.sh" "$PYTHON" \
   beam-search-decoder tesseract-decoder
 ```
 
+### Tesseract
+
+For a standalone Tesseract campaign, use the selected Python environment and
+install the public Tesseract binding and simulator. Keep an already installed
+compatible Tesseract distribution and skip its installation command. From
+the simulator checkout, use `python -m pip install '.[benchmark]'`.
+
+```sh
+python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
+  'tesseract-decoder===0.1.1.dev20261117025421'
+python -m pip install "$SIM[benchmark]"
+python -m pip check
+```
+
 The tested official Tesseract artifact is
 `tesseract_decoder-0.1.1.dev20261117025421-cp312-cp312-manylinux_2_35_x86_64.whl`
 with SHA-256 `24764b36bfbd7b5cacf9ea3f601d4141b8bfe6cfd928b83d84964c834e0149e0`.
-Pip also checks the host against other published tags, including the
-CPython 3.12 x86-64 `manylinux_2_39` wheel. If no compatible published wheel
-can be installed and imported, use a site-provided Python environment with
-the required ABI, libc and C++ runtime. The tested wheel needs
-`GLIBCXX_3.4.30` and `CXXABI_1.3.13`. In campaigns select
-`tesseract_upstream_matrix`. The simulator runs the official native extension
-in a dedicated child process because importing the wheel changes the
-loading thread's floating-point environment. [Official PyPI release](https://pypi.org/project/tesseract-decoder/0.1.1.dev20261117025421/#files)
+The isolated adapter requires 64-bit Linux. The tested wheel uses the
+CPython 3.12 ABI, glibc 2.35 or newer, and a C++ runtime providing
+`GLIBCXX_3.4.30` and `CXXABI_1.3.13`. Pip selects wheels matching the
+interpreter and platform tags. A compatible official source build can
+also be installed using the upstream packaging workflow. Verify the
+installed API and module identity in campaign preparation and preflight.
+[Official PyPI release](https://pypi.org/project/tesseract-decoder/0.1.1.dev20261117025421/#files)
+
+Select `tesseract_upstream` for native DEM benchmarks. Select
+`tesseract_upstream_matrix` for comparison on a shared matrix model.
+Both adapters load the native extension in a dedicated child process to
+isolate its floating-point environment from the sampler and other decoders.
+[Configurations, CLI commands and PBS](../extended_decoders/tesseract.md)
 
 The historical `tesseract_matrix` case uses the patched wheel and metadata
 contract in the `qec-platform-extended-pbs.tar.gz` reproduction environment.

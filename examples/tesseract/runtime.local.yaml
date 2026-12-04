@@ -1,0 +1,7 @@
+schema_version: 1
+storage:
+  path: results
+execution:
+  cpus: 1
+scheduler:
+  kind: local

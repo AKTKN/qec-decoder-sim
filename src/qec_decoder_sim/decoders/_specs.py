@@ -16,6 +16,7 @@ class DecoderRequirements:
     decomposed: bool = False
     color_coordinates: bool = False
     matrix_input: bool = False
+    preserve_full_dem: bool = False
 
     def __post_init__(self) -> None:
         if type(self.matrix_input) is not bool:

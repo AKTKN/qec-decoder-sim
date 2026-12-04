@@ -43,7 +43,8 @@ _CASE_STAGING = re.compile(r"\.case-init-[0-9a-f]{32}")
 _BASE_ARTIFACTS = frozenset(("circuit.stim", "circuit_metadata.json", "sampling.raw.dem"))
 _CASE_REQUIRED = frozenset(("detector_map.json", "view.raw.dem"))
 _CASE_OPTIONAL = frozenset(
-    ("view.decomposed.dem", "projection.stim", "weight.json", "transport.dem", "transport.json")
+    ("view.decomposed.dem", "projection.stim", "weight.json", "transport.dem", "transport.json",
+     "native.json")
 )
 _POINT_MANIFEST = "run_manifest.json"
 _INITIALIZATION = ".point-init.json"
@@ -459,6 +460,7 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
             ("projection_sha256", "projection.stim"),
             ("transport_dem_sha256", "transport.dem"),
             ("transport_receipt_sha256", "transport.json"),
+            ("native_receipt_sha256", "native.json"),
         )
     ):
         raise ValueError("Decoder case view does not match its artifact inventory")
@@ -485,6 +487,12 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
         "transport.dem" in hashes and "matrix_model_hash" not in view
     ):
         raise ValueError("Decoder transport requires a complete matrix-linked receipt")
+    if "native.json" in hashes and (
+        hashes.get("weight.json") is None
+        or material["descriptor"].get("correction_weight", {}).get("model_hash")
+        != hashes["weight.json"]
+    ):
+        raise ValueError("Native decoder case weight does not match its model artifact")
     if case_id != identity_digest("decoder-case", material):
         raise ValueError("Decoder case digest does not match the stored model")
     return material
@@ -519,6 +527,20 @@ def _check_transport_manifest(material: dict, content: bytes) -> None:
         or receipt.get("dem_sha256") != view["transport_dem_sha256"]
     ):
         raise ValueError("Decoder transport receipt does not identify its model and payload")
+
+
+def _check_native_manifest(material: dict, content: bytes) -> None:
+    receipt = json.loads(content, object_pairs_hook=_unique_object)
+    view = material["view"]
+    if (
+        not isinstance(receipt, dict)
+        or canonical_json(receipt) != content
+        or receipt.get("schema_version") != 1
+        or receipt.get("input_dem_sha256") != view.get("transport_dem_sha256", view["raw_dem_sha256"])
+        or not isinstance(receipt.get("detector_orders"), list)
+        or len(receipt["detector_orders"]) != receipt.get("num_detector_orders")
+    ):
+        raise ValueError("Native Tesseract receipt does not match its prepared input and orders")
 
 
 def _case_parent(path: Path, *, create: bool = False) -> Path:
@@ -558,6 +580,8 @@ def save_case_artifacts(path: Path, bundle: CaseIdentity) -> dict:
         _check_matrix_manifest(material, bundle.files["weight.json"])
     if "transport.json" in bundle.files:
         _check_transport_manifest(material, bundle.files["transport.json"])
+    if "native.json" in bundle.files:
+        _check_native_manifest(material, bundle.files["native.json"])
     cases = _case_parent(path, create=True)
     _collect_case_staging(cases)
     target = cases / id_prefix(case_id)
@@ -596,4 +620,6 @@ def read_case(path: Path, record: Mapping[str, Any], *, verify_artifacts: bool =
             _check_matrix_manifest(material, (directory / "weight.json").read_bytes())
         if "transport.json" in material["artifacts"]:
             _check_transport_manifest(material, (directory / "transport.json").read_bytes())
+        if "native.json" in material["artifacts"]:
+            _check_native_manifest(material, (directory / "native.json").read_bytes())
     return dict(record)

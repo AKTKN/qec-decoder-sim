@@ -203,3 +203,20 @@ verified scientific output and continuation. The real compute-node
 performance gate is `NOT_MEASURED`.
 [Verification record](docs/development/IPC_BUDGET_VERIFICATION.md) ·
 [PBS continuation](docs/development/package_first/PBS.md#update-the-simulator-and-continue-a-prepared-campaign)
+
+## Public Tesseract native configuration
+
+`tesseract_upstream` benchmarks the selected raw DEM with the official
+binding's native preprocessing, ordered ensemble and retained-prior cost.
+The shared-matrix adapter accepts multiple literal and generated orders
+while verifying its original-prior score. The prepared lock binds the
+effective settings and realized permutations, and workers check that
+receipt before decoding. The feature branch is
+`feat/tesseract-native-configuration`.
+
+Installed public-wheel checks verified both routes, long-beam settings,
+and continuation with two spawned workers and a PyMatching peer. Both
+historical 21-order recipes have independently recovered configuration and
+order evidence. Local PBS script generation passed.
+[Install and run](docs/development/extended_decoders/tesseract.md) ·
+[Verification record](docs/development/extended_decoders/tesseract-verification.md)

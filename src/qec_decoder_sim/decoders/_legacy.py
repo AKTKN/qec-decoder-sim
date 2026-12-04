@@ -49,13 +49,13 @@ _MOVED = {
 }
 _AUDITED_CURRENT = {
     "benchmark/adapters/__init__.py": "1f5aead4df51087f0a67c7370eeb50e0d3852caf3cc6e3719b19a9f1d5cb309a",
-    "benchmark/config.py": "1f73f5401c649774058315a9633692ff5bbc6af7c728e332f90684c2918e2106",
+    "benchmark/config.py": "8df9a69cadfc73117436dcc84fddc9d541435f34b79622fbf990ea241dae64e1",
     "benchmark/models.py": "0c8d6de24b6a8fba38f44ba5664cf0046db360a95dc522034ad7a91a174ec116",
     "decoder_api/__init__.py": "50898b96a323839f72ee0c3e23c2e6f2453f866293e251ce992860f5ad44fc9f",
     "decoder_api/_parameters.py": "22132205c6722ab24d19906e0be2e53273013f0408c85d3105e90c2fb1725963",
     "decoder_api/_types.py": "e0d36770890664121112b7b2771fb20f89d09159ed3f4bcae46c6b5f40dc9b36",
     "decoders/_compile.py": "238a0fd7768f3ff5168fcd07f8ddfcf8c87673d0d9c1f5341f32692a1b62a92f",
-    "decoders/_specs.py": "e5c01b9aacc74ef3b69617649767d9f720102d62c1166357f6a40cbc11a92a1f",
+    "decoders/_specs.py": "d2d2351b5d10a06d4e1499499882d518282d7bb4d79f41d16d51096948ae7457",
     "decoders/adapters/_paper_relay_vendor/__init__.py": "4346745fb030fe314a6a97dc4f3b6ffd53b10d39bbff92b79246819e896b7f53",
     "decoders/adapters/_paper_relay_vendor/beliefmatching_checks.py": "4e9add487f42da62b5750b64f6265e5afcf8f929e07cdf79bd4339c82115ff43",
     "decoders/adapters/_paper_relay_vendor/relay_priors.py": "4764034b4309134692adb445b2830216e6e9190526e9142c81675ff3f04a6eed",
@@ -67,7 +67,7 @@ _AUDITED_CURRENT = {
     "decoders/adapters/relay.py": "82d006e19a23b57a91c1b0fce70daedf86e7d0b8bc298b9757257beecacd3393",
     "decoders/adapters/relay_matrix.py": "a0eada21dc8d7c64c89f2771aef43caf43816eb28906f437cb7e4bf2f89ef028",
     "decoders/profiles.py": "c3fb1863cd55ae30a4348aa4ada56956a9a9056d77ef4f6071b568fac42be893",
-    "decoders/registry.py": "0c69d09b0cac691eb935b6eb15530ab48aa8705a4e0faf303ac537a4aae24fb5",
+    "decoders/registry.py": "6ce04c09315a4b18a74770be15e6248312910f02b10169bf703945922e9e290d",
 }
 _PREDECESSOR = {
     "chromobius": {

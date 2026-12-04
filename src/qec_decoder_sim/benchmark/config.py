@@ -295,6 +295,7 @@ class ExecutionTuning:
     decoder_microbatch_shots: int | None = None
     max_in_flight_tasks: int | None = None
     ipc_buffer_bytes: int | None = None
+    native_workspace_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -779,7 +780,10 @@ def _auto(mapping: Mapping[str, Any], key: str, field: str, parse: Any) -> Any:
 
 def _execution(value: Any) -> ExecutionSpec:
     execution = _mapping(value, "execution", optional=("cpus", "memory_limit", "tuning"))
-    fields = ("task_shots", "decoder_microbatch_shots", "max_in_flight_tasks", "ipc_buffer_bytes")
+    fields = (
+        "task_shots", "decoder_microbatch_shots", "max_in_flight_tasks", "ipc_buffer_bytes",
+        "native_workspace_bytes",
+    )
     tuning = _mapping(execution.get("tuning", {}), "execution.tuning", optional=fields)
     return ExecutionSpec(
         cpus=_auto(execution, "cpus", "execution", _int),
@@ -791,6 +795,10 @@ def _execution(value: Any) -> ExecutionSpec:
             ),
             max_in_flight_tasks=_auto(tuning, "max_in_flight_tasks", "execution.tuning", _int),
             ipc_buffer_bytes=_auto(tuning, "ipc_buffer_bytes", "execution.tuning", _bytes),
+            native_workspace_bytes=(
+                None if tuning.get("native_workspace_bytes") is None
+                else _auto(tuning, "native_workspace_bytes", "execution.tuning", _bytes)
+            ),
         ),
     )
 

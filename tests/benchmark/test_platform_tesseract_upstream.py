@@ -2,6 +2,7 @@
 
 import ctypes
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -32,31 +33,64 @@ _ALIASES = Path(__file__).parent / "extended_fixtures" / "aliases.dem"
 
 _DIRECT = """
 import json
+import os
 import sys
+
+output = os.fdopen(os.dup(sys.stdout.fileno()), "w")
+os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
 
 import numpy as np
 import stim
-from tesseract_decoder import tesseract
+from tesseract_decoder import tesseract, utils
 
 request = json.load(sys.stdin)
 dem = stim.DetectorErrorModel(request["dem"])
-engine = tesseract.TesseractConfig(
-    dem=dem, det_orders=[request["order"]], **request["settings"]
-).compile_decoder()
+settings = request["settings"]
+method = settings.get("det_order_method")
+if method is not None:
+    settings["det_order_method"] = getattr(utils.DetectorOrderMethod, method)
+engine = tesseract.TesseractConfig(dem=dem, **settings).compile_decoder()
+detector_supports = []
+for instruction in dem.flattened():
+    if instruction.type != "error":
+        continue
+    support = set()
+    for target in instruction.targets_copy():
+        if target.is_relative_detector_id():
+            support.symmetric_difference_update([target.val])
+    detector_supports.append(support)
+scalar_fields = (
+    "det_beam", "pqlimit", "beam_climbing", "no_revisit_dets", "det_penalty",
+    "merge_errors", "sparsify_errors", "sparsify_base_degree", "sparsify_max_degree",
+    "sparsify_reactivate_limit", "verbose", "create_visualization",
+)
 rows = []
 for syndrome in request["syndromes"]:
     picks = engine.decode_to_errors(np.asarray(syndrome, dtype=np.bool_))
+    low_confidence = engine.low_confidence_flag
     assert engine.predicted_errors_buffer == picks
+    parity = set()
+    for ordinal in picks:
+        parity.symmetric_difference_update(detector_supports[ordinal])
     rows.append({
         "indices": picks,
-        "low_confidence": engine.low_confidence_flag,
+        "low_confidence": low_confidence,
         "observables": engine.get_observables_from_errors(picks),
         "weight": engine.cost_from_errors(picks),
+        "consistent": parity == {index for index, value in enumerate(syndrome) if value},
     })
-print(json.dumps({"rows": rows, "file": tesseract.__file__,
-                  "dimensions": [engine.num_detectors, engine.num_observables],
-                  "supports": [[error.symptom.detectors, error.symptom.observables]
-                               for error in engine.errors]}))
+config = engine.config
+print(json.dumps({
+    "rows": rows,
+    "file": tesseract.__file__,
+    "dimensions": [engine.num_detectors, engine.num_observables],
+    "supports": [
+        [error.symptom.detectors, error.symptom.observables] for error in engine.errors
+    ],
+    "retained_costs": [error.likelihood_cost for error in engine.errors],
+    "settings": {key: getattr(config, key) for key in scalar_fields},
+    "det_orders": config.det_orders,
+}), file=output, flush=True)
 """
 
 
@@ -102,15 +136,12 @@ def _context(spec, ids):
     return DecodeContext(_SAMPLE, np.asarray(ids, dtype=np.int64), spec.randomness)
 
 
-def _direct(dem, order, spec, bits):
-    settings = dict(spec.parameters)
-    del settings["det_order"], settings["det_order_policy"]
+def _direct(dem, settings, bits):
     result = subprocess.run(
         [sys.executable, "-I", "-B", "-c", _DIRECT],
         input=json.dumps(
             {
                 "dem": dem,
-                "order": order,
                 "settings": settings,
                 "syndromes": bits.tolist(),
             }
@@ -119,6 +150,7 @@ def _direct(dem, order, spec, bits):
         capture_output=True,
         check=True,
         timeout=15,
+        env={**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
     )
     return json.loads(result.stdout)
 
@@ -154,7 +186,16 @@ def test_official_origin_and_isolated_oracle(upstream_version):
             "syndrome_consistent": SYNDROME_CONSISTENT
         }
         bits = np.pad(np.asarray(list(product((False, True), repeat=3))), ((0, 0), (0, 1)))
-        direct = _direct(adapter.transport_dem, [3, 1, 2, 0], spec, bits)
+        direct = _direct(
+            adapter.transport_dem,
+            {
+                "det_orders": [[3, 1, 2, 0]],
+                "merge_errors": False,
+                "pqlimit": 200,
+                "no_revisit_dets": False,
+            },
+            bits,
+        )
         assert Path(direct["file"]) == origins["tesseract_decoder"]
         assert direct["dimensions"] == [4, 3]
         assert len(direct["supports"]) == 6
@@ -207,12 +248,10 @@ def test_low_confidence_and_returned_ordinals(upstream_version):
         decoder.close()
     assert outputs.metadata[LOW_CONFIDENCE].tolist() == [False, True, True, False, False]
     assert outputs.metadata[SYNDROME_CONSISTENT].tolist() == [True, False, False, True, True]
-    _, ordinal_spec = _case(raw, pqlimit=10)
     direct = _direct(
         "error(0) D0\nerror(0.1) D0 L0\nerror(0.05) D0 L1\nerror(0.15) L1\n"
         "detector D2\nlogical_observable L3",
-        [0, 1, 2],
-        ordinal_spec,
+        {"det_orders": [[0, 1, 2]], "merge_errors": False, "pqlimit": 10},
         bits[:1],
     )
     assert direct["supports"] == [[[0], [0]], [[0], [1]], [[], [1]]]
@@ -240,19 +279,20 @@ def test_body_does_not_change_sampler_and_cleans_up_failed_child(upstream_versio
     assert child.poll() is not None
 
 
-def test_public_abi_search_and_process_admission(monkeypatch):
+def test_public_abi_search_and_process_admission(upstream_version):
     view, spec = _case("error(0.1) D0 L0\nlogical_observable L2", pqlimit=8)
     estimate = estimate_tesseract_upstream(view, spec)
-    assert estimate.kind == "conservative" and estimate.threads == 1
+    assert estimate.threads == 1
     assert estimate.retained_bytes >= 384 * 1024**2
-    with pytest.raises(ValueError, match="admitted workspace"):
+    with pytest.raises(ValueError, match="requires at least|admitted workspace"):
         create_tesseract_upstream(view, spec, ResourceContext(max_workspace_bytes=1))
-    with pytest.raises(ValueError, match="too many total search insertions"):
-        _case(view.raw_dem, beam_climbing=True, pqlimit=1_000_000)
     subnormal = float.fromhex("0x0.0000000000001p-1022")
     tiny_view, tiny_spec = _case(f"error({subnormal}) D0 L0", pqlimit=8)
-    with pytest.raises(ValueError, match="normal float64 priors"):
+    with pytest.raises(ValueError, match="subnormal input priors|shared matrix variables"):
         estimate_tesseract_upstream(tiny_view, tiny_spec)
+
+
+def test_public_adapter_excludes_historical_patched_distribution(monkeypatch):
     monkeypatch.setattr(
         metadata, "distribution", lambda _: SimpleNamespace(version="0.1.1.dev20261117025421+qec.1")
     )

@@ -1,0 +1,34 @@
+schema_version: 4
+experiment:
+  name: tesseract_shared_matrix
+sources:
+  - id: surface
+    kind: builtin
+    provider: stim.surface_code.rotated_memory_z
+    provider_version: 1
+    parameters:
+      distance: 3
+      rounds: 3
+      p: 0.003
+      noise:
+        after_clifford_depolarization: p
+        before_round_data_depolarization: p
+        before_measure_flip_probability: p
+        after_reset_flip_probability: p
+decoders:
+  - id: tesseract_matrix_21
+    adapter: tesseract_upstream_matrix
+    views: [xyz]
+    preprocessing:
+      input_dem: raw
+      merge_policy: detector_and_observable
+    parameters:
+      num_det_orders: 21
+      det_order_method: Index
+      seed: 2384753
+sampling:
+  root_seed: 88
+  max_shots: 32
+analysis:
+  metrics:
+    surface: logical_endpoint

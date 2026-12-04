@@ -38,12 +38,23 @@ class PreparedDatasetPoint:
         active_set = set(active)
         cases = tuple(c for c in self.plan.cases if c.id in active_set)
         prepared_cases = self.plan.prepared_cases
-        plan = replace(
-            self.plan, cases=cases,
-            prepared_cases=(
-                None if prepared_cases is None else {c.id: prepared_cases[c.id] for c in cases}
-            ),
+        selected = None if prepared_cases is None else {c.id: prepared_cases[c.id] for c in cases}
+        native_ids = (
+            tuple(name for name, case in selected.items() if case.native_artifacts is not None)
+            if selected else ()
         )
+        native_workspace = spec.execution.tuning.native_workspace_bytes
+        if native_ids:
+            from ...decoders.adapters._tesseract_upstream_resources import with_workspace_limit
+
+            for name in native_ids:
+                case = selected[name]
+                try:
+                    estimate = with_workspace_limit(case.resources, native_workspace)
+                except ValueError as error:
+                    raise ValueError(f"{error}. {self._native_configuration((name,))}") from error
+                selected[name] = replace(case, resources=estimate)
+        plan = replace(self.plan, cases=cases, prepared_cases=selected)
         profiles = tuple(
             replace(
                 profile,
@@ -68,13 +79,18 @@ class PreparedDatasetPoint:
             atom_bytes += (tuning.segment_bytes or 128 * _MIB) + (
                 tuning.row_group_bytes or 4 * _MIB
             )
-        runtime = plan_resources(
-            spec.execution,
-            task_profiles=profiles,
-            snapshot=allocation,
-            writer_bytes=tuning.writer_buffer_bytes,
-            parent_bytes=max(128 * _MIB, psutil.Process().memory_info().rss) + atom_bytes,
-        )
+        try:
+            runtime = plan_resources(
+                spec.execution,
+                task_profiles=profiles,
+                snapshot=allocation,
+                writer_bytes=tuning.writer_buffer_bytes,
+                parent_bytes=max(128 * _MIB, psutil.Process().memory_info().rss) + atom_bytes,
+            )
+        except ValueError as error:
+            if not native_ids:
+                raise
+            raise ValueError(f"{error}. {self._native_configuration(native_ids)}") from error
         one_atom = max(
             decision_rows * (profile.result_bytes_per_shot + 2 * profile.writer_row_bytes) + 1024
             for profile in profiles
@@ -82,6 +98,27 @@ class PreparedDatasetPoint:
         if one_atom > runtime.writer_bytes:
             raise ValueError("Writer buffer cannot fit one statistical decision atom for a case")
         return plan, runtime, atom_bytes
+
+    def _native_configuration(self, case_ids: tuple[str, ...]) -> str:
+        import json
+
+        from ...decoders.adapters._tesseract_upstream_resources import (
+            with_workspace_limit,
+            workspace_bytes,
+        )
+
+        descriptions = []
+        for name in case_ids:
+            case = self.cases[name]
+            receipt = json.loads(case.files["native.json"])
+            digest = case.record["artifacts"]["native.json"]
+            estimate = self.plan.prepared_cases[name].resources
+            descriptions.append(
+                f"{name} needs {workspace_bytes(with_workspace_limit(estimate, None))} bytes by default with "
+                f"{receipt['num_detector_orders']} detector orders and effective settings "
+                f"{receipt['effective_settings']} (exact configuration models/{digest}.json)"
+            )
+        return " | ".join(descriptions)
 
 
 def prepare_dataset_point(
