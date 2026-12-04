@@ -94,6 +94,44 @@ declares and reads a typed custom metadata column. The
 to compose `CircuitSpec` and `DecoderSpec` using `build_circuit`,
 `prepare_circuit`, and `compile_decoder`.
 
+## Prepare DEM matrices
+
+The core package converts a Stim detector error model (DEM) without decoder
+packages.
+
+```python
+from qec_decoder_sim.dem_manager import build_dem_matrices
+
+model = build_dem_matrices("error(0.01) D0 L0\nerror(0.02) D0 L0")
+H, O, priors = model.H, model.O, model.priors
+```
+
+The default combines mechanisms with equal detector and observable supports
+using their XOR probability. Use `DemMatrixSpec(merge_policy="none")` to keep
+one column per flattened error instruction. Correction costs sum log odds
+from the chosen model's original effective priors. Raw and merged models
+have different correction variables when merging combines columns.
+
+Opt in to matrix Relay-BP per case in a schema-version-3 configuration.
+The empty `preprocessing` mapping selects the exact default.
+
+```yaml
+decoders:
+  - id: relay_merged
+    adapter: relay_bp_matrix
+    views: [z_only]
+    preprocessing: {}
+```
+
+An opted-in external factory reads `view.matrix_model` for its already
+projected detector view. Physical shots still come from the full raw DEM.
+The [surface example](examples/dem_matrix_client/small.yaml) pairs native
+Relay-BP with an installable external adapter on the same prepared model.
+The [BB72 example](examples/dem_matrix_client/merged_bp.yaml) runs the legacy,
+explicit unmerged, and exact merged Relay cases. See the
+[DEM matrix guide](docs/development/dem_manager/USAGE.md) for installation,
+adapter migration, and saved model inspection.
+
 ## Read results and resume
 
 `open_run(path)` opens committed results without decoding again.

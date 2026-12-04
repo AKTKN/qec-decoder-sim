@@ -220,3 +220,70 @@ The independent native gate passed 59 tests with zero skips. The code
 review additionally reran 11 focused tests and the installed 96-row
 outside-checkout probe with a different spawned worker. It reported no
 release-blocking findings.
+
+## DM05 · Bounded pilots and dataset continuation
+
+Executable revision `33ba1ac07e67cdf2de64456ba39e283473dd44ce`
+with package tree `c9fc7ca825b048e67eedbb4b18f1d0cbe6996d5d`.
+The 70-test dataset gate exited 0 with zero skips. It exercised execution
+and independent stopping, task reordering/backpressure, pool failure and
+retry, transactional registration, reader recount, writer locks, legacy
+resume and compact runtime logging. No executable inputs changed during
+the gate. Exact argv and digests are in `dm05/runtime-existing.json`.
+
+All five official-wheel and three historical stores passed a second
+legacy capture replay from fresh copies with two CPUs, after adding the
+matrix-native built-in. Existing prefixes, ordered matrix digests and all
+original identifiers matched their starting-main receipts. The watched
+reports, generated circuit sources, reproduction inputs and reference
+assets have no tracked changes from main. Pinned circuit and reference
+count verification exited 0.
+
+The matrix runtime test used a separate small surface fixture to witness
+different stopping decisions. Raw Relay reached its 115-error threshold at
+256 shots with 125 failure events. The merged case remained active with
+105 events, resumed with precision alone enabled, and stopped after 512
+shots with 206 events and relative Wilson half-width 0.105192 against the
+0.12 target. Both cases retained exact row bytes and model/sample IDs
+through an interruption, serial and spawned execution, task and microbatch
+changes, and policy extension to the partial caps 259 and 517. The final
+adaptive store coalesced its 776 rows into one segment without task logs.
+The root matrix/legacy focused gate passed 34 tests. The separately
+executed adaptive, scheduler, storage and logging gate passed 30. Neither
+had failures or skips.
+
+`PYTHONPATH="$PWD/src" python scripts/dev/audit_dem_manager_pilots.py --cpus 2 --output <fresh-output>`
+ran with official Relay F64. All four points passed with a spawned worker,
+one coalesced segment per point, and 312 committed decoder rows. Each
+view compared legacy, explicit unmerged and exact joint-merged models on
+the same physical shots. The source replay verified detector and
+observable parity after mapping each original error vector through the
+lineage. The independent Decimal product agreed with the
+manager's original effective priors to a worst relative error of
+`1.551e-16` across the eight views. Legacy and explicit unmerged output
+rows agreed byte for byte on every point. A nonzero syndrome in each view
+also checked the native selected correction and its original-prior score.
+
+| Family at p=0.003 | Physical shots | XYZ columns, raw → merged | Z-only columns, raw → merged | Decoder rows | Measured point walltime |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Surface d=5, 5 rounds | 16 | 1,677 → 1,677 | 301 → 301 | 96 | 2.62 s |
+| Superdense d=3, 3 rounds | 16 | 358 → 358 | 70 → 70 | 96 | 1.73 s |
+| Gong BB72, 6 rounds | 16 | 16,164 → 16,164 | 2,592 → 2,232 | 96 | 6.43 s |
+| Gong BB144, 12 rounds | 4 | 69,912 → 67,752 | 10,368 → 8,784 | 24 | 36.45 s |
+
+The [pilot inventory](PILOT_INVENTORY.json) holds dimensions, ordered
+array and model hashes, source and merged group sizes, detector alias
+counts, actual output counts, and measured worker/point resource use.
+The heaviest point, BB144, observed peak worker and process-tree RSS of
+264,474,624 and 510,701,568 bytes respectively. The raw run directories
+are ignored. The first surface-only harness reached native decode and
+then failed in the direct oracle because JSON had converted a native
+interval tuple to a list. The frozen harness restores that parameter's
+native type. All four points passed the final replay.
+
+The independent reviewer re-executed the adaptive test and cross-audited
+all four pilot stores against a separately reconstructed occurrence parser
+and Decimal parity products. The tracked inventory SHA-256 is
+`6570fbb725ad3b280fe69e9fc6a60f58785c2bf172270f4c23eaa7784fb89304`.
+The separate one-CPU surface replay also exited 0 with 96 verified rows.
+The README and usage guide examples passed their installed-wheel checks.

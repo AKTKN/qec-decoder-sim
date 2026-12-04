@@ -56,8 +56,8 @@ a unit-prior variable gives an undefined sum and raises an error.
 ## Use the model in a benchmark
 
 In schema version 3, select a `preprocessing` block for each matrix-aware
-case. An empty block selects the exact default. The block is resolved by the
-simulator. The case's `parameters` are passed to the decoder.
+case. Set `preprocessing: {}` to select the exact default. The simulator
+resolves this mapping and passes the case's `parameters` to the decoder.
 
 ```yaml
 decoders:
@@ -79,8 +79,9 @@ Matrix preparation is local to the case model and leaves the sampling
 identity intact.
 
 The native `relay_bp_matrix` adapter accepts raw matrix input with
-priors strictly between zero and one. It uses the selected Relay correction to report the original-prior
-cost, observable flips, `relay_bp.iterations`, and `relay_bp.converged`.
+priors strictly between zero and one. It uses the selected Relay correction
+to report the original-prior cost, observable flips, `relay_bp.iterations`,
+and `relay_bp.converged`.
 `relay_bp` retains its historical raw mechanism representation.
 `paper_relay_check_matrices` retains its audited paper-specific model.
 The matching and Möbius adapters continue to use their native inputs.
@@ -100,10 +101,11 @@ checkout path.
 repo=/absolute/path/to/qec-decoder-sim
 example_build=$(mktemp -d)
 (
+    set -e
     cd "$example_build"
     unset PYTHONPATH
     cp -R "$repo/examples/dem_matrix_client" ./source
-    python -m pip wheel --no-deps --no-build-isolation --wheel-dir ./wheels ./source
+    python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir ./wheels ./source
     python -m pip install --no-deps ./wheels/qec_dem_matrix_example-0.1.0-py3-none-any.whl
     python -m qec_dem_matrix_example
     python -m qec_decoder_sim.benchmark preflight "$repo/examples/dem_matrix_client/small.yaml"
@@ -111,6 +113,11 @@ example_build=$(mktemp -d)
     python -m qec_decoder_sim.benchmark verify "$repo/runs/dem_manager/surface_matrix_client"
 )
 ```
+
+The copied package source and example wheel are staged in `example_build`.
+The dataset paths in both configurations resolve relative to the YAML files.
+The benchmark commits results under the checkout's ignored
+`runs/dem_manager/` directory even when launched elsewhere.
 
 The [surface example](../../../examples/dem_matrix_client/small.yaml)
 uses 32 physical shots. A two-CPU allocation lets the coordinator spawn
@@ -158,6 +165,18 @@ Run this snippet from the checkout root or pass an absolute dataset path.
 `dataset.summary()` reports committed counts and `dataset.verify()` checks
 those counts against a streaming recount. `dataset.iter_batches()` reads
 predictions, costs, typed metadata, and the evaluation truth for analysis.
+
+### Continue an existing case
+
+Keep the existing adapter alias and scientific configuration when resuming.
+The audited built-in aliases retain their case IDs with the original models
+and verified dependency identities. A `module:factory` adapter follows the
+external factory fingerprint rules. For a fully qualified in-package factory
+such as `qec_decoder_sim.benchmark.adapters.relay:create_relay`, the inventory
+covers the Python sources and native libraries under the `qec_decoder_sim`
+package root. A simulator upgrade can change that case ID even when the
+sample and matrix model match. Existing committed cases remain readable by
+their original IDs. [Continuation verification](VERIFICATION_LOG.md#dm03--benchmark-preparation-and-identities)
 
 ## Migrate a matrix-native BP adapter
 

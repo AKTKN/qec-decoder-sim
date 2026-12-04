@@ -16,7 +16,7 @@
 | DM02 | Verified legacy API, pinned comparison and paper Relay |
 | DM03 | Verified benchmark preparation and legacy continuation |
 | DM04 | Verified native Relay and installed external consumer |
-| DM05 | Pending |
+| DM05 | Verified 312 bounded native rows and adaptive continuation |
 | DM06 | Pending |
 | DM07 | Pending |
 

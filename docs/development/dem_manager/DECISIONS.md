@@ -86,3 +86,11 @@
   the same prepared model as matrix Relay. The example's all-zero
   correction has zero prior cost and zero observable flips. The typed
   syndrome-weight column demonstrates the external metadata contract.
+
+## DM05
+
+The code-family pilots use the accepted circuit recipes and Relay
+settings at representative p=0.003 points. The adaptive regression uses
+a separate seven-round surface fixture and a one-iteration Relay budget
+to observe both threshold and precision decisions within 517 shots.
+The pilot inventory and adaptive test record these different uses.
