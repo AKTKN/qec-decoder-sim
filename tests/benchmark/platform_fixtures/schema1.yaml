@@ -1,0 +1,28 @@
+schema_version: 1
+experiment:
+  name: legacy_surface
+  generator: stim.surface_code.rotated_memory_z
+  distances: [3]
+  rounds: distance
+  p_values: [0.003]
+  noise:
+    after_clifford_depolarization: p
+    before_round_data_depolarization: p
+    before_measure_flip_probability: p
+    after_reset_flip_probability: p
+  modes: [z_only]
+decoders:
+  - id: pymatching
+    adapter: pymatching
+    parameters: {}
+    metadata: []
+sampling:
+  shots_per_point: 17
+  root_seed: 17
+execution:
+  cpus: 1
+  tuning:
+    task_shots: 5
+storage:
+  path: schema1
+  compaction: false

@@ -1,0 +1,395 @@
+{
+  "schema1": {
+    "configuration": {
+      "cases": [
+        {
+          "adapter": "pymatching",
+          "decoder": "pymatching",
+          "id": "pymatching:z_only",
+          "metadata": [],
+          "mode": "z_only",
+          "parameters": {
+            "enable_correlations": false
+          }
+        }
+      ],
+      "generator": "stim.surface_code.rotated_memory_z",
+      "name": "legacy_surface",
+      "points": [
+        {
+          "distance": 3,
+          "noise": {
+            "after_clifford_depolarization": 0.003,
+            "after_reset_flip_probability": 0.003,
+            "before_measure_flip_probability": 0.003,
+            "before_round_data_depolarization": 0.003
+          },
+          "p": 0.003,
+          "rounds": 3
+        }
+      ],
+      "sampling": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 17,
+        "seed_scheme_version": 1,
+        "shots_per_point": 17
+      },
+      "schema_version": 1
+    },
+    "identities": [
+      {
+        "run_id": "22427f55b1f7695747dc43866066ef587514d6c70f9176757bb9271d59c219c9",
+        "science_id": "b59107da418c7e56259fcda95c85f7d05db82c888dd7052fd2ba4e2c85127be4"
+      }
+    ],
+    "parquet_sha256": {
+      "segments/segment-fcb81c51cf2849c59941a70cb84d0cc5.parquet": "34a3f8935c29673b82876784e8bbfe89fae4af03d86309faa1642003ea124dc7"
+    },
+    "row_digest": {
+      "rows": 17,
+      "sha256": "4323b9e9c05a637ca48120d1d63edc65214f4e43cf50601669061de281bfba62"
+    }
+  },
+  "schema2": {
+    "configuration": {
+      "analysis": {
+        "confidence_level": 0.95,
+        "id": "834532d7b31aeebc7cd424aa64dedc8f52cf0b85d47901a2781e02179e12a3c5",
+        "interval": "clopper_pearson",
+        "metric": "logical_block_survival_per_round"
+      },
+      "cases": [
+        {
+          "adapter": "relay_bp",
+          "decoder": "bp",
+          "id": "bp:xyz",
+          "metadata": [
+            "relay_bp.iterations",
+            "relay_bp.converged"
+          ],
+          "mode": "xyz",
+          "parameters": {
+            "alpha": null,
+            "alpha_iteration_scaling_factor": 1.0,
+            "data_scale_value": null,
+            "explicit_gammas": null,
+            "gamma0": 0.1,
+            "gamma_dist_interval": [
+              -0.24,
+              0.66
+            ],
+            "implementation": "RelayDecoderF64",
+            "logging": false,
+            "max_data_value": null,
+            "min_log_prior_ratio": null,
+            "num_sets": 300,
+            "pre_iter": 80,
+            "seed": 0,
+            "set_max_iter": 60,
+            "stop_nconv": 1,
+            "stopping_criterion": "nconv"
+          }
+        },
+        {
+          "adapter": "relay_bp",
+          "decoder": "bp",
+          "id": "bp:z_only",
+          "metadata": [
+            "relay_bp.iterations",
+            "relay_bp.converged"
+          ],
+          "mode": "z_only",
+          "parameters": {
+            "alpha": null,
+            "alpha_iteration_scaling_factor": 1.0,
+            "data_scale_value": null,
+            "explicit_gammas": null,
+            "gamma0": 0.1,
+            "gamma_dist_interval": [
+              -0.24,
+              0.66
+            ],
+            "implementation": "RelayDecoderF64",
+            "logging": false,
+            "max_data_value": null,
+            "min_log_prior_ratio": null,
+            "num_sets": 300,
+            "pre_iter": 80,
+            "seed": 0,
+            "set_max_iter": 60,
+            "stop_nconv": 1,
+            "stopping_criterion": "nconv"
+          }
+        }
+      ],
+      "generator": "builtin.gong_bb_memory",
+      "name": "legacy_bb",
+      "points": [
+        {
+          "construction": "bb72",
+          "distance": 6,
+          "k": 12,
+          "n": 72,
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "p": 0.003,
+          "parameters": {
+            "code": "bb72",
+            "hzh": false,
+            "memory_basis": "Z",
+            "noise_profile": "gong.ibm_circuit_noise.v1",
+            "p": 0.003,
+            "rounds": 2
+          },
+          "provider": "builtin.gong_bb_memory",
+          "provider_version": 1,
+          "rounds": 2
+        }
+      ],
+      "sampling": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 17,
+        "seed_scheme_version": 1,
+        "shots_per_point": 17
+      },
+      "schema_version": 2
+    },
+    "identities": [
+      {
+        "run_id": "86ac38d67c368ff4d87fece3fe9d6e8e1c9ba184b09c2d20e2517cb011f75a48",
+        "science_id": "8d93ace55f1fdcc9b1ea09a68bb9192cce6e95d180e538cd8e179808abadcdad"
+      }
+    ],
+    "parquet_sha256": {
+      "segments/segment-fa77a7d0a49c4ecaaa0d4e6d0244dde3.parquet": "3f425e7e5455454fb09282d64f8fbbbfafea17151a02a5d93d8197354d17b66e"
+    },
+    "row_digest": {
+      "rows": 34,
+      "sha256": "78d25ab99b2da0b7f1463625e2ca8cdb3a9b85a3da9fb4f09f57a48aa3b7b217"
+    }
+  },
+  "schema2_partial": {
+    "configuration": {
+      "analysis": {
+        "confidence_level": 0.95,
+        "id": "834532d7b31aeebc7cd424aa64dedc8f52cf0b85d47901a2781e02179e12a3c5",
+        "interval": "clopper_pearson",
+        "metric": "logical_block_survival_per_round"
+      },
+      "cases": [
+        {
+          "adapter": "relay_bp",
+          "decoder": "bp",
+          "id": "bp:xyz",
+          "metadata": [
+            "relay_bp.iterations",
+            "relay_bp.converged"
+          ],
+          "mode": "xyz",
+          "parameters": {
+            "alpha": null,
+            "alpha_iteration_scaling_factor": 1.0,
+            "data_scale_value": null,
+            "explicit_gammas": null,
+            "gamma0": 0.1,
+            "gamma_dist_interval": [
+              -0.24,
+              0.66
+            ],
+            "implementation": "RelayDecoderF64",
+            "logging": false,
+            "max_data_value": null,
+            "min_log_prior_ratio": null,
+            "num_sets": 300,
+            "pre_iter": 80,
+            "seed": 0,
+            "set_max_iter": 60,
+            "stop_nconv": 1,
+            "stopping_criterion": "nconv"
+          }
+        },
+        {
+          "adapter": "relay_bp",
+          "decoder": "bp",
+          "id": "bp:z_only",
+          "metadata": [
+            "relay_bp.iterations",
+            "relay_bp.converged"
+          ],
+          "mode": "z_only",
+          "parameters": {
+            "alpha": null,
+            "alpha_iteration_scaling_factor": 1.0,
+            "data_scale_value": null,
+            "explicit_gammas": null,
+            "gamma0": 0.1,
+            "gamma_dist_interval": [
+              -0.24,
+              0.66
+            ],
+            "implementation": "RelayDecoderF64",
+            "logging": false,
+            "max_data_value": null,
+            "min_log_prior_ratio": null,
+            "num_sets": 300,
+            "pre_iter": 80,
+            "seed": 0,
+            "set_max_iter": 60,
+            "stop_nconv": 1,
+            "stopping_criterion": "nconv"
+          }
+        }
+      ],
+      "generator": "builtin.gong_bb_memory",
+      "name": "legacy_bb",
+      "points": [
+        {
+          "construction": "bb72",
+          "distance": 6,
+          "k": 12,
+          "n": 72,
+          "noise_profile": "gong.ibm_circuit_noise.v1",
+          "p": 0.003,
+          "parameters": {
+            "code": "bb72",
+            "hzh": false,
+            "memory_basis": "Z",
+            "noise_profile": "gong.ibm_circuit_noise.v1",
+            "p": 0.003,
+            "rounds": 2
+          },
+          "provider": "builtin.gong_bb_memory",
+          "provider_version": 1,
+          "rounds": 2
+        }
+      ],
+      "sampling": {
+        "backend": "dem",
+        "block_size": 256,
+        "root_seed": 17,
+        "seed_scheme_version": 1,
+        "shots_per_point": 17
+      },
+      "schema_version": 2
+    },
+    "identities": [
+      {
+        "run_id": "86ac38d67c368ff4d87fece3fe9d6e8e1c9ba184b09c2d20e2517cb011f75a48",
+        "science_id": "8d93ace55f1fdcc9b1ea09a68bb9192cce6e95d180e538cd8e179808abadcdad"
+      }
+    ],
+    "parquet_sha256": {
+      "segments/segment-d89f9e8c2ad1494eb8ee82b0bcfe13c2.parquet": "f3111f7bdd9545752f97e4ec19b75cc3682de36f1d0dc568fc57c1c8f7aaaeb5"
+    },
+    "row_digest": {
+      "rows": 10,
+      "sha256": "2003f34153a2e3aa73cd95d262d5bbd2f734d689b888ef23a6df61065459d99a"
+    }
+  },
+  "schema3": {
+    "configuration": {
+      "analysis": {
+        "confidence_level": 0.95,
+        "id": "3bd69cd215319463e2241127875ebf248b007180409867e2c5cee7556bc6d0b4",
+        "interval": "wilson",
+        "metric": "logical_bit_parity_per_round"
+      },
+      "cases": [
+        {
+          "adapter": "relay_bp_matrix",
+          "decoder": "matrix",
+          "id": "matrix:xyz",
+          "metadata": [
+            "relay_bp.iterations",
+            "relay_bp.converged"
+          ],
+          "mode": "xyz",
+          "parameters": {
+            "alpha": null,
+            "alpha_iteration_scaling_factor": 1.0,
+            "data_scale_value": null,
+            "explicit_gammas": null,
+            "gamma0": 0.1,
+            "gamma_dist_interval": [
+              -0.24,
+              0.66
+            ],
+            "implementation": "RelayDecoderF64",
+            "logging": false,
+            "max_data_value": null,
+            "min_log_prior_ratio": null,
+            "num_sets": 300,
+            "pre_iter": 80,
+            "seed": 0,
+            "set_max_iter": 60,
+            "stop_nconv": 1,
+            "stopping_criterion": "nconv"
+          },
+          "preprocessing": {
+            "input_dem": "raw",
+            "merge_policy": "detector_and_observable",
+            "observable_conflicts": "error",
+            "version": 1
+          }
+        },
+        {
+          "adapter": "pymatching",
+          "decoder": "matching",
+          "id": "matching:z_only",
+          "metadata": [],
+          "mode": "z_only",
+          "parameters": {
+            "enable_correlations": false
+          }
+        }
+      ],
+      "generator": "stim.surface_code.rotated_memory_z",
+      "name": "legacy_matrix",
+      "points": [
+        {
+          "distance": 3,
+          "noise": {
+            "after_clifford_depolarization": 0.003,
+            "after_reset_flip_probability": 0.003,
+            "before_measure_flip_probability": 0.003,
+            "before_round_data_depolarization": 0.003
+          },
+          "p": 0.003,
+          "rounds": 3
+        }
+      ],
+      "sampling": {
+        "backend": "dem",
+        "block_size": 256,
+        "confidence_level": 0.95,
+        "error_metric": "logical_mismatch",
+        "max_errors": null,
+        "max_shots": 256,
+        "root_seed": 17,
+        "seed_scheme_version": 1,
+        "target_relative_ci_half_width": null,
+        "version": 1
+      },
+      "schema_version": 3
+    },
+    "identities": [
+      {
+        "point_store_id": "dcf486450cf720f99772c1f25839aff09956f4061009c4b06083bc6589cc03b9",
+        "sample_set_id": "9945f032e8ba7b713a979fdd61cc203ef067973e3b1386b1d207887dae64aa98"
+      }
+    ],
+    "parquet_sha256": {
+      "points/d003_r003_p0p003--dcf486450cf7/segments/segment-30538f6701954d5eb883aa27e0e39fad.parquet": "f2f5a9bb402cd17e9a45350f7e45fa52f553a52a11ff82488dfdec73f5891f43",
+      "points/d003_r003_p0p003--dcf486450cf7/segments/segment-4ff4a3aa0ed14ec9801936badbde5a7a.parquet": "a32723aadb856a197a4727bdb2c799a7d86f6e20b27c0bfd3fe8e8452e2f5763"
+    },
+    "row_digest": {
+      "rows": 512,
+      "sha256": "72cde7ab965131d9f5ba3f1c42cf6809ebc2f4f0e9f22c480313c8db5743c804"
+    }
+  },
+  "schema3_extended": {
+    "rows": 542,
+    "sha256": "f87f72fba241b636bc4253a6ff6087f5861bd2a5de19763c5368f03e9aba9a72"
+  }
+}

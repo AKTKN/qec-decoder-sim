@@ -1,0 +1,33 @@
+schema_version: 3
+experiment:
+  name: legacy_matrix
+  circuit:
+    provider: stim.surface_code.rotated_memory_z
+    provider_version: 1
+    parameters:
+      distances: [3]
+      rounds: 3
+      p_values: [0.003]
+      noise:
+        after_clifford_depolarization: p
+        before_round_data_depolarization: p
+        before_measure_flip_probability: p
+        after_reset_flip_probability: p
+decoders:
+  - id: matrix
+    adapter: relay_bp_matrix
+    views: [xyz]
+    preprocessing:
+      input_dem: raw
+      merge_policy: detector_and_observable
+  - id: matching
+    adapter: pymatching
+    views: [z_only]
+sampling:
+  root_seed: 17
+  max_shots: 256
+execution:
+  cpus: 1
+storage:
+  path: schema3
+  compaction: false
