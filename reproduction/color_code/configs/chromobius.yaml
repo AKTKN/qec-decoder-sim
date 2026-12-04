@@ -22,7 +22,7 @@ sampling:
   error_metric: logical_mismatch
 decoders:
   - id: chromobius
-    adapter: chromobius
+    adapter: chromobius_stock
     views: [xyz]
 execution:
   cpus: 96

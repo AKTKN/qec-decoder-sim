@@ -1,13 +1,16 @@
 # Superdense color Z memory
 
 The pinned uniform CX generator uses four rounds per unit of distance.
-Chromobius evaluates the full detector view and reports original Möbius
-prior cost alongside the estimated observable. The historical d=3
+The canonical configuration uses the official Chromobius 1.1.1 wheel to
+evaluate the full detector view. Its correction weight is the native
+quantized Möbius matching weight, declared in the decoder case descriptor.
+The archived fixed-budget configurations use the historical original-prior
+cost adapter. The historical d=3
 collection used a decomposed graph. The current reconstruction uses the
 strict raw DEM. [Reference and provenance](reference/README.md)
 
-The [canonical sweep](configs/chromobius.yaml) includes 117 combinations
-of distance and probability. The original primary subset includes 12
+The [canonical sweep](configs/chromobius.yaml) selects from 117 reference
+combinations of distance and probability. The original primary subset includes 12
 arms. For example
 
 ```bash

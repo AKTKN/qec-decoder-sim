@@ -26,7 +26,6 @@ dependencies:
   - mypy>=1.13,<2
   - python-build>=1.2,<2
   - git
-  - rust>=1.92
 
 # TeX is intentionally not represented by an unverified Conda package name.
 # Use a site-provided or user-scoped TeX installation and pass the actual rsmf

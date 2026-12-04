@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from qec_decoder_sim.benchmark.config import ExperimentSpec
+from qec_decoder_sim.benchmark.config import CHROMOBIUS_STOCK, ExperimentSpec
 from qec_decoder_sim.benchmark.dataset.policy import StoppingPolicy
 from reproduction.common.plan import (
     CANONICAL_CONFIGS,
@@ -86,6 +86,8 @@ def test_all_original_primary_configs_keep_their_science_in_the_canonical_sweeps
             arm = inventories[family][key]
             assert arm.reference.primary
             assert arm.point == point
+            if case.adapter == "chromobius":
+                case = replace(case, adapter=CHROMOBIUS_STOCK)
             assert arm.case == case
             audited.add((family, arm.reference.reference_id))
     assert len(audited) == 37

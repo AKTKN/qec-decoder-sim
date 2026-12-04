@@ -21,7 +21,7 @@ cd qec-decoder-sim
 ```
 
 The next block checks `origin`, compares the fetched `main` tip with its
-remote readback, and pins the verified executable revision in a detached
+remote readback, and pins the current committed revision in a detached
 sibling worktree. Keep the existing development checkout and any local
 edits there. Reusing a pinned worktree requires the same revision and clean
 tracked files.
@@ -35,7 +35,7 @@ qec_worktree=$(
     https://github.com/AKTKN/qec-decoder-sim|git@github.com:AKTKN/qec-decoder-sim|ssh://git@github.com/AKTKN/qec-decoder-sim) ;;
     *) printf 'Unexpected origin %s\n' "$qec_origin" >&2; exit 1 ;;
   esac
-  qec_frozen=d7051273a81d44eb6af568b1eb2a67569f9f03c9
+  qec_frozen=$(git -C "$qec_clone" rev-parse HEAD)
   qec_ref=refs/heads/main
   [[ "$qec_frozen" =~ ^[0-9a-f]{40}$ ]]
   git -C "$qec_clone" fetch --no-tags origin "$qec_ref" >&2
@@ -72,11 +72,19 @@ fi
 Use a site-approved login or build node. Load the site's Conda module if
 needed. The Conda prefix must be visible to the compute nodes. Stop jobs
 using the environment before changing its installed packages. The bootstrap
-installs a wheel from committed inputs in the `qec-decoder-sim` environment
-and verifies the native Stim, PyMatching, Relay-BP and Chromobius pins.
-If the native pins are already installed, `--offline` builds the project
-wheel without acquiring dependencies. New native builds need a C++ compiler
-and Rust 1.92 or newer. The Chromobius build requires paths without whitespace.
+installs the project wheel from committed inputs in the `qec-decoder-sim`
+environment. It verifies the Stim and PyMatching runtime pins and installs
+official CPython 3.12 wheels for Relay-BP 0.3.0 and Chromobius 1.1.1.
+Their native binary digests distinguish release wheels from older
+same-version installations. The Linux x86-64 Chromobius wheel requires
+glibc 2.27 or newer. If the verified dependencies are installed, `--offline`
+builds the project wheel without acquiring dependencies.
+
+The canonical color YAML selects `chromobius_stock`. It uses the same raw
+DEM and observable prediction and records the upstream quantized matching
+weight under a distinct decoder case identity. Reports can read historical
+original-prior color cases. Use a full case ID to select a result when both
+variants are present for a reference condition.
 
 ```bash
 export CONDA_BASE="${CONDA_BASE:-$(conda info --base)}"
@@ -167,7 +175,7 @@ qec_pilot() {
     "$qec_launcher"
 }
 
-qec_surface_job=$(qec_pilot relay_surface "$qec_surface_pilot_cfg" 11 0.005 64)
+qec_surface_job=$(qec_pilot relay_surface "$qec_surface_pilot_cfg" 11 0.004 64)
 printf 'Surface job %s · %s\n' "$qec_surface_job" "$qec_logs"
 qec_color_job=$(qec_pilot chromobius "$qec_color_pilot_cfg" 3 0.003 256)
 printf 'Color job %s · %s\n' "$qec_color_job" "$qec_logs"
@@ -223,9 +231,9 @@ the case. A cap below the accepted prefix is rejected.
 
 ## Select disjoint production points after cluster validation
 
-The canonical color config covers all 117 source points. The following
+The color config selects conditions from the 117 source points. The following
 examples share the `chromobius_superdense_z_uniform` dataset while selecting
-all configured probabilities for d=5 and d=19 separately. Review the selected
+all configured probabilities for d=5 and d=9 separately. Review the selected
 preflight row and storage upper bounds and the site allocation before
 submitting. To limit either invocation to specific probabilities, add
 `QEC_P=0.001:0.002` to its `-v` list.
@@ -235,10 +243,10 @@ qec_sweep_logs=$(mktemp -d "$PWD/logs/color-sweep.XXXXXXXX")
 qec_color_d5=$(qsub -N cc_d5 -o "$qec_sweep_logs/cc_d5.o" -e "$qec_sweep_logs/cc_d5.e" \
   -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_color_cfg,QEC_DISTANCE=5" \
   "$qec_launcher")
-qec_color_d19=$(qsub -N cc_d19 -o "$qec_sweep_logs/cc_d19.o" -e "$qec_sweep_logs/cc_d19.e" \
-  -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_color_cfg,QEC_DISTANCE=19,QEC_MAX_SHOTS=1000000000" \
+qec_color_d9=$(qsub -N cc_d9 -o "$qec_sweep_logs/cc_d9.o" -e "$qec_sweep_logs/cc_d9.e" \
+  -v "CONDA_BASE=$CONDA_BASE,CONFIG_FILE=$qec_color_cfg,QEC_DISTANCE=9,QEC_MAX_SHOTS=1000000000" \
   "$qec_launcher")
-printf 'Color d=5 job %s\nColor d=19 job %s\n' "$qec_color_d5" "$qec_color_d19"
+printf 'Color d=5 job %s\nColor d=9 job %s\n' "$qec_color_d5" "$qec_color_d9"
 ```
 
 | PBS variable | Benchmark setting |
@@ -302,7 +310,7 @@ qec_color="$qec_pilot_root/chromobius_superdense_z_uniform_pbs_pilot"
 qec_bb="$qec_pilot_root/relay_bb_z_uniform_pbs_pilot"
 
 qec_benchmark summarize "$qec_color" --distance 3 --output build/color-d3-pilot-summary.parquet
-qec_benchmark verify "$qec_surface" --distance 11 --p 0.005 --rows-per-batch 4096
+qec_benchmark verify "$qec_surface" --distance 11 --p 0.004 --rows-per-batch 4096
 qec_benchmark verify "$qec_color" --distance 3 --p 0.003 --rows-per-batch 4096
 qec_benchmark verify "$qec_bb" --distance 12 --p 0.005 --rows-per-batch 4096
 ```
@@ -318,6 +326,9 @@ intervals are nominal for sequentially stopped data. Keep the pilot label
 on a bounded comparison.
 
 Run the following on the cluster using the fixed pilot points above.
+Reference comparisons for Relay require the published decoder parameters
+and the matching detector view. The count verification commands above also
+work with tuned Relay parameters.
 
 ```bash
 qec_analysis() {
@@ -325,7 +336,7 @@ qec_analysis() {
 }
 
 qec_analysis reproduction/surface_code/analyze.py \
-  --dataset "$qec_surface" --distance 11 --p 0.005 --seed 20261203 \
+  --dataset "$qec_surface" --distance 11 --p 0.004 --seed 20261203 \
   --pilot --counts-only --output-dir build/dataset-pilot-counts/surface
 qec_analysis reproduction/color_code/analyze.py \
   --dataset "$qec_color" --distance 3 --p 0.003 --seed 20261203 \

@@ -29,6 +29,11 @@ from qec_decoder_sim.benchmark.models import PreparedView
 from qec_decoder_sim.benchmark.prepare import ViewSpec, prepare_circuit
 from qec_decoder_sim.benchmark.providers import build_circuit
 
+pytestmark = pytest.mark.skipif(
+    getattr(chromobius, "original_prior_api_version", None) != ORIGINAL_PRIOR_API_VERSION,
+    reason="Requires the historical original-prior build",
+)
+
 
 def _view(text):
     dem = stim.DetectorErrorModel(text)

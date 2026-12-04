@@ -18,7 +18,7 @@ import yaml
 from threadpoolctl import threadpool_limits
 
 from .adapters import resolve_factory
-from .config import PAPER_RELAY, ExperimentSpec
+from .config import CHROMOBIUS_STOCK, PAPER_RELAY, ExperimentSpec
 from .dataset.policy import LoggingSpec
 from .legacy_sources import compatible_source_hashes
 from .models import DecoderDescriptor, EvaluatedBatch
@@ -168,10 +168,14 @@ def open_run(path: str | Path) -> RunResult:
 
 
 def _environment(cases) -> dict:
+    from .deployment import pypi_native_source
+
     names = ["stim", "numpy", "scipy", "pyarrow", "psutil", "threadpoolctl"]
     adapters = {case.adapter for case in cases}
     if PAPER_RELAY in adapters:
         adapters.add("relay_bp")
+    if CHROMOBIUS_STOCK in adapters:
+        adapters.add("chromobius")
     for package in ("pymatching", "relay-bp", "chromobius"):
         if package.replace("-", "_") in adapters:
             names.append(package)
@@ -195,8 +199,14 @@ def _environment(cases) -> dict:
     ):
         if package in packages:
             loaded = import_module(module_name)
-            native[package] = {"binary_sha256": _sha256(Path(loaded.__file__).read_bytes())}
-    if "chromobius" in native:
+            digest = _sha256(Path(loaded.__file__).read_bytes())
+            native[package] = {"binary_sha256": digest}
+            pypi_source = pypi_native_source(package, packages[package], digest)
+            if pypi_source is not None:
+                native[package].update(source_commit=pypi_source, release_channel="pypi")
+                if package == "relay-bp":
+                    relay = pypi_source
+    if any(case.adapter == "chromobius" for case in cases):
         from .adapters.chromobius import CHROMOBIUS_FORK_COMMIT, ORIGINAL_PRIOR_API_VERSION
 
         native["chromobius"].update(

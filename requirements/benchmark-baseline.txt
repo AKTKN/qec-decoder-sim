@@ -1,10 +1,9 @@
 # Baseline compatibility target, with upstream API/source inspection recorded
-# in docs/development/DEPENDENCIES.md. The filename does not certify that the
-# complete Conda environment or Relay native build has already been tested.
+# in docs/development/DEPENDENCIES.md.
 # Install only after environment.yml; the parent/integration owner is the
 # single installer for the shared qec-decoder-sim Conda environment.
 stim==1.16.0
 sinter==1.16.0
 pymatching==2.4.0
 rsmf==0.2.1
-relay-bp @ git+https://github.com/trmue/relay.git@5eb5b8fc61b2169066962ef90e4a6826024b5565
+relay-bp==0.3.0

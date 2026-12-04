@@ -22,6 +22,7 @@ COLOR_PROVIDER = "builtin.superdense_color_memory"
 BB_PROVIDER = "builtin.gong_bb_memory"
 PAPER_PROVIDER = "builtin.relay_paper_memory"
 PAPER_RELAY = "paper_relay_check_matrices"
+CHROMOBIUS_STOCK = "chromobius_stock"
 COLOR_PROFILE = "chromobius.uniform_depolarizing.v1"
 BB_PROFILE = "gong.ibm_circuit_noise.v1"
 PAPER_PROFILE = "relay.uniform_circuit.v1"
@@ -725,7 +726,7 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
         ids.add(ident)
         adapter = _string(decoder["adapter"], f"{field}.adapter")
         builtin = adapter in ("pymatching", "relay_bp") or (
-            adapter in ("chromobius", PAPER_RELAY) and modes is None
+            adapter in ("chromobius", CHROMOBIUS_STOCK, PAPER_RELAY) and modes is None
         )
         if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
@@ -757,6 +758,7 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
             "relay_bp": tuple(RELAY_DEFAULTS),
             PAPER_RELAY: (*RELAY_DEFAULTS, "input_dem"),
             "chromobius": (),
+            CHROMOBIUS_STOCK: (),
         }.get(adapter)
         common = _mapping(decoder.get("parameters", {}), f"{field}.parameters", optional=allowed)
         overrides = _mapping(

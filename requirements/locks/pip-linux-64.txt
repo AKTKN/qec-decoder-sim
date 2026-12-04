@@ -1,12 +1,11 @@
-# P00 pip additions to conda-linux-64.explicit.txt, Python 3.12.
-# Install with the Conda Rust toolchain and MATURIN_PEP517_ARGS=--locked.
+# Locked pip additions to conda-linux-64.explicit.txt, Python 3.12.
 # Install the checked-out repository separately with pip install -e .
 dataclasses-json==0.6.7
 deprecated==3.0.1
 marshmallow==3.26.2
 pygltflib==1.16.5
 pymatching==2.4.0
-relay-bp @ git+https://github.com/trmue/relay.git@5eb5b8fc61b2169066962ef90e4a6826024b5565
+relay-bp==0.3.0
 rsmf==0.2.1
 sinter==1.16.0
 stim==1.16.0

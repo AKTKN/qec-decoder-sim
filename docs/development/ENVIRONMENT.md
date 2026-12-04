@@ -1,6 +1,6 @@
 # 開発・検証環境
 
-この文書は、実装担当が構築する Conda 環境と検証手順を定義する。環境名は **`qec-decoder-sim`**、Python は 3.12 とする。ここに記載した環境の作成、Relay のビルド、ベンチマーク、作図は、このファイルを追加した時点では実行していない。`requirements/benchmark-baseline.txt` は採用する基準 version set である。
+この文書は、実装担当が構築する Conda 環境と検証手順を定義する。環境名は **`qec-decoder-sim`**、Python は 3.12 とする。`requirements/benchmark-baseline.txt` は採用する基準 version set である。
 
 ## 1. 環境の作成と所有者
 
@@ -11,32 +11,33 @@
 ```bash
 conda env create --file environment.yml
 conda run --no-capture-output -n qec-decoder-sim python --version
-MATURIN_PEP517_ARGS=--locked conda run --no-capture-output -n qec-decoder-sim bash -c '
-  export PATH="$CONDA_PREFIX/bin:$PATH"
-  rustc --version && cargo --version &&
-    python -m pip install -r requirements/benchmark-baseline.txt
-'
+conda run --no-capture-output -n qec-decoder-sim \
+  python -m pip install --only-binary=:all: \
+    -r requirements/benchmark-baseline.txt -r requirements/code-family-extension.txt
 conda run --no-capture-output -n qec-decoder-sim \
   python -m pip install -c requirements/benchmark-baseline.txt -e .
 conda run --no-capture-output -n qec-decoder-sim python -m pip check
 conda run --no-capture-output -n qec-decoder-sim python scripts/dev/check_native.py
 ```
 
-Put the Conda binary directory first for the Relay build. An inherited Rustup
-path can take precedence even under `conda run`. Maturin's `--locked` option
-builds against the `Cargo.lock` shipped at the pinned source revision.
+Use the [cluster bootstrap](cluster_reproduction/CLUSTER_HANDOFF.md#bootstrap-and-verify-the-paper-inputs)
+to migrate an environment with a same-version source build and record its
+installed wheel identity.
 
 Conda で数値計算・開発用依存関係を導入し、その後に固定した decoder と作図用 package を pip で導入する。最後の editable install は、統合担当が所有する一つの checkout に対してだけ実行する。現行 `pyproject.toml` には `pygltflib` など legacy 用依存関係もあるため、最後の install で解決された追加依存関係も記録する。初期ベンチマークのために `.[full]` 全体を導入する必要はない。pip が既存 Conda package を置き換えた場合は、その差分を環境記録に含める。
 
 `environment.yml` は portable specification であり、OS ごとの解決済み lock ではない。solver failure が起きた場合は、対象 platform と解決不能な制約を記録する。依存関係の pin を無断で外して先へ進めない。
 
-## 2. Relay のビルド条件
+## 2. Relay-BP と Chromobius の wheel
 
-採用する Relay commit は `5eb5b8fc61b2169066962ef90e4a6826024b5565`。upstream の `Cargo.toml` は Rust **1.92 以上**を要求し、Python build backend は maturin である。ソースから導入するため、対応する Rust/Cargo と linker が必要になる。`environment.yml` に Rust の制約を含めるが、各 platform での package 解決と実ビルドを通過して初めて利用可能と判定する。Rust の Conda package が対象 platform で解決できなければ、ユーザー領域の固定 toolchain を使用する案を検討し、選択した toolchain と変更理由を記録する。
+Relay-BP 0.3.0 は固定していた upstream commit
+`5eb5b8fc61b2169066962ef90e4a6826024b5565` の公式リリースである。
+新規の color reproduction は公式 Chromobius 1.1.1 の
+`chromobius_stock` adapter を使う。
 
 platform 側で DEM から sparse `H`、observable map、prior vector を構築し、`relay_bp.RelayDecoderF64` に渡す。Relay の `[stim]` extra や Sinter wrapper を使用するためだけに BeliefMatching を追加しない。古い Relay release への置換は、shot ごとの RNG reset を含む挙動が変わるため、自動的なビルド回避策にしない。
 
-一次資料: [Relay Cargo.toml](https://github.com/trmue/relay/blob/5eb5b8fc61b2169066962ef90e4a6826024b5565/Cargo.toml)、[Python build configuration](https://github.com/trmue/relay/blob/5eb5b8fc61b2169066962ef90e4a6826024b5565/pyproject.toml)。
+[Relay-BP release](https://github.com/trmue/relay/releases/tag/v0.3.0) · [Relay-BP wheels](https://pypi.org/project/relay-bp/0.3.0/#files) · [Chromobius wheels](https://pypi.org/project/chromobius/1.1.1/#files)
 
 ## 3. TeX と rsmf の実描画確認
 
@@ -97,14 +98,14 @@ spawn worker や test subprocess も同じ checkout を import することを�
 
 ## 5. 再現性の記録
 
-環境構築が成功した時点で、Conda の explicit export と pip の解決結果を別々に保存する。Conda export だけで pip/VCS 依存関係まで再現できるとは扱わない。Python、OS/architecture、Stim、PyMatching、Relay commit、rsmf、Matplotlib、Rust/Cargo、TeX engine、PDF rasterizer、build log を記録する。可能なら利用した wheel の hash と VCS direct URL metadata も保存する。
+環境構築が成功した時点で、Conda の explicit export と pip の解決結果を別々に保存する。Python、OS/architecture、Stim、PyMatching、Relay-BP と Chromobius の wheel、rsmf、Matplotlib、TeX engine、PDF rasterizer、build log を記録する。bootstrap は native binary の hash と project wheel の hash を保存する。
 
-The P00 `linux-64` resolution is recorded in the [Conda explicit lock](../../requirements/locks/conda-linux-64.explicit.txt)
+The `linux-64` resolution is recorded in the [Conda explicit lock](../../requirements/locks/conda-linux-64.explicit.txt)
 and the [pip additions](../../requirements/locks/pip-linux-64.txt). On Linux
 x86-64, create a fresh `qec-decoder-sim` environment with `conda create --name
 qec-decoder-sim --file requirements/locks/conda-linux-64.explicit.txt`. Use
 `requirements/locks/pip-linux-64.txt` in place of the baseline requirements in
-the locked Relay build command above, then install the checkout. Resolve the
+the pip command above, then install the checkout. Resolve the
 portable specification on other platforms. TeX and the PDF rasterizer are
 verified separately with the rendering preflight.
 

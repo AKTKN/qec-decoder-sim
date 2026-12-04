@@ -9,11 +9,9 @@ import os
 import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 from importlib import import_module, metadata
 from pathlib import Path
-from urllib.request import urlopen
 
 _DISTRIBUTION = "qec-decoder-sim"
 _PACKAGE = "qec_decoder_sim"
@@ -33,30 +31,26 @@ _REQUIRED_RESOURCES = (
     "benchmark/providers/_color_vendor/LICENSE",
     "benchmark/providers/_color_vendor/SOURCES.json",
 )
-_RELAY = "5eb5b8fc61b2169066962ef90e4a6826024b5565"
-_CHROMOBIUS = "1332b24387d3fca0fe9788201594ed6b0ae65345"
-_RECORDED_CHROMOBIUS_ARCHIVE = "b0997b8962e3026d7a2ad98fe19aed245b936023bcc4c28c10398d7f2cb144af"
-_RECORDED_CHROMOBIUS_BINARY = "2fec6bc1a2ae3eaf8485e5b20b04603657cc14380725c1ce3c439ab35cdcf353"
-_EMBEDDED_SOURCES = {
-    "STIM": (
-        "quantumlib/Stim",
-        "1320ad7eac7de34d2e9c70daa44fbc6d84174450",
-        "5c1cb841d465e3a60787ff91ea20e984276ed39ac9cdfebf64086a37311aebc0",
+RELAY_RELEASE = "0.3.0"
+RELAY_RELEASE_COMMIT = "5eb5b8fc61b2169066962ef90e4a6826024b5565"
+CHROMOBIUS_RELEASE = "1.1.1"
+CHROMOBIUS_RELEASE_COMMIT = "efae0325e4a8fc13be981434d38e499aa06b989f"
+# SHA-256 of the extension inside each official CPython 3.12 wheel, in
+# Linux x86-64, Linux arm64, macOS x86-64 and macOS arm64 order. Index installs
+# do not carry direct_url.json, so the binary distinguishes the released wheel
+# from a source or fork install with the same version.
+_PYPI_NATIVE_BINARIES = {
+    ("relay-bp", RELAY_RELEASE): (
+        "fa0c27b05cbe777764e0d87623f6dde8a44a1ea62313995e409c1b64b3e08453",
+        "b13025961bc0fa5ec888e3dbf4728ae249204429bedace6467e8892cc3015021",
+        "5200660a43848c86a36f7f1059e39821c05dcc6eb9b5ec51eaeaafae4ec628eb",
+        "298aa2ddc08470e3ecaf5d6686671ea5d74554e17ece7d8d3bc56996c6eb0016",
     ),
-    "PYMATCHING": (
-        "oscarhiggott/PyMatching",
-        "08f4f03fc876bd3e13351b677241fc2e160b8b38",
-        "59ddde0e95b58b53f82cea9f7e37b62b6799a71a5a14f1df64637b9fe3364527",
-    ),
-    "GOOGLETEST": (
-        "google/googletest",
-        "58d77fa8070e8cec2dc1ed015d66b454c8d78850",
-        "c6ab3b6b33f51ef7465921f8f8c10c15d7cbc510761a15a18ad85babf6d73278",
-    ),
-    "PYBIND11": (
-        "pybind/pybind11",
-        "95d943ae0ebdf609bbd650d119fda539509929b6",
-        "83e3236452409fc9bb333a7a8545ed05c4af8b7ed0b1cbf42724e2a59d0c0003",
+    ("chromobius", CHROMOBIUS_RELEASE): (
+        "b22d4ca6c19675f06cca08a84daf2c12f173d89bb430ca47a3cff237ef6c6500",
+        "435bfbf6236de1bcf0e83a96a64b9e5fde476d90401ddadcb3357e856625ab10",
+        "5d8fcb034dddfa2e4a60d8e1cd5c91a7dd61a6ab39c0de8188293c5275d6a921",
+        "aa49eea8d219eaa0024a52a6eeaa16ee062b6889374a46842e4690f5cd6bccc0",
     ),
 }
 
@@ -112,13 +106,11 @@ def _archive_hash(direct: dict) -> str | None:
     return direct.get("archive_info", {}).get("hashes", {}).get("sha256")
 
 
-def _is_vcs_pin(direct: dict, owner_project: str, revision: str) -> bool:
-    return (
-        direct.get("url", "").removesuffix(".git").casefold()
-        == f"https://github.com/{owner_project}".casefold()
-        and direct.get("vcs_info", {}).get("vcs") == "git"
-        and direct.get("vcs_info", {}).get("commit_id") == revision
-    )
+def pypi_native_source(package: str, version: str, digest: str) -> str | None:
+    """Resolve the source tag behind a pinned PyPI native binary."""
+    if digest not in _PYPI_NATIVE_BINARIES.get((package, version), ()):
+        return None
+    return {"relay-bp": RELAY_RELEASE_COMMIT, "chromobius": CHROMOBIUS_RELEASE_COMMIT}[package]
 
 
 def _package_files(prefix: Path, source: dict[str, str]) -> tuple[metadata.Distribution, dict]:
@@ -182,46 +174,35 @@ def _native_identity(component: str, prefix: Path) -> dict:
             "pymatching": "pymatching._cpp_pymatching",
         }
         revision = None
-        dist = None
     elif component == "relay":
-        dist = metadata.distribution("relay-bp")
-        if not _is_vcs_pin(_direct_url(dist), "trmue/relay", _RELAY):
-            raise ValueError(f"Relay-BP requires a VCS install pinned to {_RELAY}")
         if not callable(getattr(import_module("relay_bp"), "RelayDecoderF64", None)):
             raise ValueError("Relay-BP is missing RelayDecoderF64")
-        versions = {"relay-bp": dist.version}
+        versions = {"relay-bp": RELAY_RELEASE}
         modules = {"relay-bp": "relay_bp._relay_bp"}
-        revision = _RELAY
+        revision = RELAY_RELEASE_COMMIT
     elif component == "chromobius":
-        dist = metadata.distribution("chromobius")
-        module = import_module("chromobius")
-        if dist.version != "1.1.1" or getattr(module, "original_prior_api_version", None) != 1:
-            raise ValueError("Chromobius requires fork version 1.1.1 with original-prior API 1")
-        versions = {"chromobius": dist.version}
+        versions = {"chromobius": CHROMOBIUS_RELEASE}
         modules = {"chromobius": "chromobius"}
-        revision = _CHROMOBIUS
+        revision = CHROMOBIUS_RELEASE_COMMIT
     else:
         raise ValueError(f"invalid native component: {component}")
 
     binaries = {}
     for name, module_name in modules.items():
+        version = versions[name]
         path = Path(import_module(module_name).__file__).resolve()
         if not path.is_relative_to(prefix):
             raise ValueError(f"{name} imported outside the environment {prefix}: {path}")
-        binaries[name] = {"origin": str(path), "sha256": _file_hash(path)}
-    if component == "chromobius":
-        direct = _direct_url(dist)
-        known_archive = (
-            _archive_hash(direct) == _RECORDED_CHROMOBIUS_ARCHIVE
-            and binaries["chromobius"]["sha256"] == _RECORDED_CHROMOBIUS_BINARY
-        )
-        if not _is_vcs_pin(direct, "AKTKN/chromobius", _CHROMOBIUS) and not known_archive:
-            raise ValueError(f"Chromobius requires a known wheel or VCS pin {_CHROMOBIUS}")
+        digest = _file_hash(path)
+        if component != "runtime" and (
+            metadata.version(name) != version or pypi_native_source(name, version, digest) is None
+        ):
+            raise ValueError(f"{name} requires the official PyPI wheel for {name}=={version}")
+        binaries[name] = {"origin": str(path), "sha256": digest}
     return {
         "versions": versions,
         "source_revision": revision,
         "binaries": binaries,
-        "wheel_sha256": _archive_hash(_direct_url(dist)) if dist else None,
     }
 
 
@@ -299,28 +280,6 @@ def verify(checkout: Path, prefix: Path) -> str:
     return commit
 
 
-def prepare_chromobius_sources(destination: Path) -> list[str]:
-    destination.mkdir(parents=True, exist_ok=True)
-    args = []
-    for name, (repo, commit, expected) in _EMBEDDED_SOURCES.items():
-        url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
-        archive = destination / f"{name.lower()}.tar.gz"
-        if not archive.exists():
-            with urlopen(url, timeout=60) as response, archive.open("xb") as out:
-                while chunk := response.read(1024**2):
-                    out.write(chunk)
-        if _file_hash(archive) != expected:
-            raise ValueError(f"embedded source checksum mismatch: {archive}")
-        with tarfile.open(archive, "r:gz") as tar:
-            roots = {member.name.split("/", 1)[0] for member in tar}
-            if len(roots) != 1:
-                raise ValueError(f"expected one source tree in {archive}")
-            tar.extractall(destination, filter="data")
-        [source_root] = roots
-        args.append(f"-DFETCHCONTENT_SOURCE_DIR_{name}={destination / source_root}")
-    return args
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -333,8 +292,6 @@ def main(argv: list[str] | None = None) -> int:
             subparser.add_argument("--log-identity", action="store_true")
     native = commands.add_parser("check-native")
     native.add_argument("component", choices=("runtime", "relay", "chromobius"))
-    sources = commands.add_parser("prepare-chromobius-sources")
-    sources.add_argument("destination", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "check-checkout":
@@ -343,8 +300,6 @@ def main(argv: list[str] | None = None) -> int:
         prefix = _require_environment()
         if args.command == "check-native":
             print(json.dumps(_native_identity(args.component, prefix), sort_keys=True))
-        elif args.command == "prepare-chromobius-sources":
-            print(" ".join(prepare_chromobius_sources(args.destination.resolve())))
         elif args.command == "record":
             print(json.dumps(record(args.checkout.resolve(), prefix, args.wheel), sort_keys=True))
         else:

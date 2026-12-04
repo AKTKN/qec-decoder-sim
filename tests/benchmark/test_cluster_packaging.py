@@ -1,6 +1,5 @@
 import hashlib
 import json
-import tarfile
 from pathlib import PurePosixPath
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -112,22 +111,36 @@ def test_receipt_native_and_release_identity_and_docs_only_head(tmp_path, monkey
     assert receipt["built_revision"] == "a" * 40
 
 
-def test_embedded_archive_hash_is_checked_before_extraction(tmp_path, monkeypatch):
-    source = tmp_path / "source.txt"
-    source.write_text("pinned source")
-    destination = tmp_path / "archives"
-    destination.mkdir()
-    archive = destination / "stim.tar.gz"
-    with tarfile.open(archive, "w:gz") as handle:
-        handle.add(source, arcname="pinned-tree/source.txt")
-    entry = ("quantumlib/Stim", "a" * 40, "b" * 64)
-    monkeypatch.setattr(deployment, "_EMBEDDED_SOURCES", {"STIM": entry})
-    with pytest.raises(ValueError, match="checksum mismatch"):
-        deployment.prepare_chromobius_sources(destination)
-    assert not (destination / "pinned-tree").exists()
-    valid = (*entry[:2], deployment._file_hash(archive))
-    monkeypatch.setattr(deployment, "_EMBEDDED_SOURCES", {"STIM": valid})
-    assert deployment.prepare_chromobius_sources(destination) == [
-        f"-DFETCHCONTENT_SOURCE_DIR_STIM={destination / 'pinned-tree'}"
-    ]
-    assert (destination / "pinned-tree/source.txt").read_text() == "pinned source"
+@pytest.mark.parametrize(
+    ("component", "package", "version", "source"),
+    [
+        ("relay", "relay-bp", deployment.RELAY_RELEASE, deployment.RELAY_RELEASE_COMMIT),
+        (
+            "chromobius",
+            "chromobius",
+            deployment.CHROMOBIUS_RELEASE,
+            deployment.CHROMOBIUS_RELEASE_COMMIT,
+        ),
+    ],
+)
+def test_native_wheel_identity_rejects_same_version_source_install(
+    tmp_path, monkeypatch, component, package, version, source
+):
+    binary = tmp_path / "native.so"
+    binary.write_bytes(b"official release")
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+    monkeypatch.setitem(deployment._PYPI_NATIVE_BINARIES, (package, version), (digest,))
+    monkeypatch.setattr(deployment.metadata, "version", lambda _: version)
+    monkeypatch.setattr(
+        deployment,
+        "import_module",
+        lambda _: SimpleNamespace(__file__=binary, RelayDecoderF64=lambda: None),
+    )
+    assert deployment._native_identity(component, tmp_path) == {
+        "versions": {package: version},
+        "source_revision": source,
+        "binaries": {package: {"origin": str(binary), "sha256": digest}},
+    }
+    binary.write_bytes(b"source build at the same package version")
+    with pytest.raises(ValueError, match="requires the official PyPI wheel"):
+        deployment._native_identity(component, tmp_path)

@@ -17,7 +17,6 @@ https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h8
 https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-h25fd6f3_3.conda#eb8a0db0aa570124f7d2a93d7c7f596e3390df5e047818d873baad32985fc736
 https://conda.anaconda.org/conda-forge/linux-64/nlohmann_json-3.12.0-h54a6638_2.conda#8f8b554c74b032b3e63a8828fb0ecc7ae4f5c5a6bd0afcf75423d5ff79290cb0
 https://conda.anaconda.org/conda-forge/noarch/python_abi-3.12-9_cp312.conda#ee9c2922e07afc85fc82d5fa82c9ac2c79da3be3283a5e17bf2f2ae38dbd02fb
-https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-unknown-linux-gnu-1.100.1-h480d76f_0.conda#f45db161af8ce8e7867e6a76a05f3da9dcde7e20a30825f7a2ea2b3c5a12e9f0
 https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda#2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf
 https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda#1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9
 https://conda.anaconda.org/conda-forge/noarch/fonts-conda-forge-1-hc364b38_1.conda#54eea8469786bc2291cc40bca5f46438d3e062a399e8f53f013b6a9f50e98333
@@ -125,7 +124,6 @@ https://conda.anaconda.org/conda-forge/linux-64/openjpeg-2.5.4-heb1ab33_2.conda#
 https://conda.anaconda.org/conda-forge/linux-64/orc-2.3.1-h12024f3_5.conda#7c8680b2c731b2f44bdc292dae23edd26acdfc88bc58f58ca21ffc8dc2d4086f
 https://conda.anaconda.org/conda-forge/linux-64/python-3.12.16-h5f976f7_0_cpython.conda#a40188b47c3995bc42a33820be4d780af5c11cc295409413fb925549f0abfe92
 https://conda.anaconda.org/conda-forge/linux-64/re2-2025.11.05-hbf548d4_4.conda#54a40d376a64b91b1a91decb1d4986f189cfb26fd4cdaddd850e5aafa092500d
-https://conda.anaconda.org/conda-forge/linux-64/rust-1.100.1-h7b7a376_0.conda#ae04fd1812ee0bfcfe70837dc31f15f658ccfdc8a134340c89873392b31c9379
 https://conda.anaconda.org/conda-forge/linux-64/xorg-libxext-1.3.7-h7cc23a3_1.conda#aa9bbe8b278aacc194e280ff5037f9f9a1f2c5b33ed97de8e7f01cfbe90dda43
 https://conda.anaconda.org/conda-forge/linux-64/xorg-libxrender-0.9.13-h7cc23a3_0.conda#008d610d6ec1d021ad678024afd5dcf534ff84d9c1e9d2877ff36d112c89896f
 https://conda.anaconda.org/conda-forge/linux-64/aws-c-auth-1.0.4-h08ce118_2.conda#dc0da0c74778508b5f0555482d307722393125a5fe0cab5a43ac7961be30caf1

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from dataclasses import replace
 from functools import lru_cache
 from inspect import getfile
 from pathlib import Path
@@ -12,7 +13,7 @@ from scipy.stats import binomtest
 
 from qec_decoder_sim.benchmark import open_dataset
 from qec_decoder_sim.benchmark.adapters import resolve_factory
-from qec_decoder_sim.benchmark.config import PAPER_RELAY
+from qec_decoder_sim.benchmark.config import CHROMOBIUS_STOCK, PAPER_RELAY
 from qec_decoder_sim.benchmark.dataset.identity import (
     build_point_identity,
     builtin_source_hashes,
@@ -25,7 +26,8 @@ from qec_decoder_sim.benchmark.dataset.identity import (
     view_for_case,
 )
 from qec_decoder_sim.benchmark.dataset.policy import LOGICAL_MISMATCH, StoppingPolicy
-from qec_decoder_sim.benchmark.models import SamplingIdentity
+from qec_decoder_sim.benchmark.deployment import pypi_native_source
+from qec_decoder_sim.benchmark.models import CHROMOBIUS_STOCK_WEIGHT, SamplingIdentity
 from qec_decoder_sim.benchmark.prepare import prepare_point
 from qec_decoder_sim.benchmark.sampling import sample_set_id
 from qec_decoder_sim.benchmark.serial import PointPlan
@@ -111,6 +113,8 @@ def _published(reference, method: str) -> dict:
 
 def _case_recipe(family, arm, record: dict) -> None:
     expected = arm.case
+    if expected.adapter == CHROMOBIUS_STOCK and record["adapter"] == "chromobius":
+        expected = replace(expected, adapter="chromobius")
     if (
         record["adapter"] != expected.adapter
         or record["mode"] != expected.mode
@@ -122,7 +126,7 @@ def _case_recipe(family, arm, record: dict) -> None:
     native = implementation["native_builds"].get(package, {})
     if native.get("version") != version or implementation["packages"].get("stim") != "1.16.0":
         raise ValueError("native build version differs from the paper recipe")
-    full_digest(native.get("binary_sha256"), "native module digest")
+    binary = full_digest(native.get("binary_sha256"), "native module digest")
     factory_path = Path(getfile(resolve_factory(expected.adapter)))
     if implementation.get("factory_sha256") != common._sha256(factory_path) or implementation.get(
         "source_hashes"
@@ -135,16 +139,24 @@ def _case_recipe(family, arm, record: dict) -> None:
         or native.get("original_prior_api_version") != 1
     ):
         raise ValueError("Chromobius native fork or original-prior API differs")
+    if expected.adapter == CHROMOBIUS_STOCK or native.get("release_channel") == "pypi":
+        source = pypi_native_source(package, version, binary)
+        if source is None or native.get("source_commit") != source:
+            raise ValueError("Native build differs from the pinned PyPI release")
     descriptor = record["descriptor"]
     dem_kind = expected.parameters.get(
         "input_dem", "decomposed" if expected.adapter == "pymatching" else "raw"
     )
     weight = descriptor["correction_weight"]
+    expected_weight = (
+        CHROMOBIUS_STOCK_WEIGHT
+        if expected.adapter == CHROMOBIUS_STOCK
+        else ("prior_log_odds_sum", *common.WEIGHT_MODELS[arm.reference.decoder])
+    )
     if (
         descriptor["dem_kind"] != dem_kind
-        or (weight["variable_domain"], weight["probability_source"])
-        != common.WEIGHT_MODELS[arm.reference.decoder]
-        or weight["formula"] != "prior_log_odds_sum"
+        or (weight["formula"], weight["variable_domain"], weight["probability_source"])
+        != expected_weight
         or weight["log_base"] != "e"
         or not weight["model_hash"]
         or record["artifacts"].get("weight.json") != weight["model_hash"]
@@ -213,6 +225,10 @@ def _science(family, arm, snapshot, expected_model) -> dict:
             or weight["representation"] != "relay_bp.paper_check_matrices.v1"
         ):
             raise ValueError("pinned Relay CheckMatrices route differs")
+    if record["adapter"] == CHROMOBIUS_STOCK:
+        weight = json.loads(snapshot.read_case_artifact("weight.json"))
+        if weight["raw_dem_sha256"] != expected_view["raw_dem_sha256"]:
+            raise ValueError("Chromobius native weight model differs from the raw detector model")
     return {
         "dataset": snapshot.row["dataset"],
         "dataset_id": snapshot.dataset_id,
@@ -277,7 +293,7 @@ def report(
 ) -> dict:
     if method not in _INTERVALS:
         raise ValueError(f"Unsupported display interval {method!r}")
-    configured = canonical_inventory(family, root)
+    configured = canonical_inventory(family, root, require_full_coverage=False)
     spec = canonical_spec(family, root)
     p_key = None if p is None else probability(p)
     wanted = {
@@ -300,6 +316,10 @@ def report(
     lookup = {
         (key[0], key[1], key[2], arm.case.adapter, key[4]): arm for key, arm in wanted.items()
     }
+    if family == "color_code":
+        lookup.update(
+            {(key[0], key[1], key[2], "chromobius", key[4]): arm for key, arm in wanted.items()}
+        )
     dataset = open_dataset(dataset_path)
     filters = {
         key: value
@@ -495,7 +515,8 @@ def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> 
     ):
         raise ValueError("Unexpected dataset count export family or analysis schema")
     configured = {
-        arm.reference.reference_id: arm for arm in canonical_inventory(family, root).values()
+        arm.reference.reference_id: arm
+        for arm in canonical_inventory(family, root, require_full_coverage=False).values()
     }
     ids = metadata["reference_ids"]
     if len(set(ids)) != len(ids) or not ids or not set(ids) <= configured.keys():

@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from qec_decoder_sim.benchmark.config import (
+    CHROMOBIUS_STOCK,
     COLOR_PROVIDER,
     PAPER_PROVIDER,
     CircuitSpec,
@@ -60,9 +61,13 @@ def canonical_spec(family: str, root: Path = ROOT) -> DatasetSpec:
     return DatasetSpec.from_yaml(canonical_config(family, root))
 
 
-def canonical_inventory(family: str, root: Path = ROOT) -> dict[ReferenceKey, CanonicalArm]:
-    """Match all canonical science arms to uniquely identified reference observations."""
-    return _canonical_inventory(family, canonical_spec(family, root), root)
+def canonical_inventory(
+    family: str, root: Path = ROOT, *, require_full_coverage: bool = True
+) -> dict[ReferenceKey, CanonicalArm]:
+    """Match the configured science arms to uniquely identified reference observations."""
+    return _canonical_inventory(
+        family, canonical_spec(family, root), root, require_full_coverage=require_full_coverage
+    )
 
 
 def _circuit(family: str, record: Reference, root: Path, extended: bool) -> dict:
@@ -101,7 +106,9 @@ def _circuit(family: str, record: Reference, root: Path, extended: bool) -> dict
     }
 
 
-def _decoders(family: str, records: list[Reference]) -> list[dict]:
+def _decoders(
+    family: str, records: list[Reference], *, stock_chromobius: bool = False
+) -> list[dict]:
     by_decoder = defaultdict(list)
     for record in sorted(records, key=lambda row: (row.decoder, row.view)):
         by_decoder[record.decoder].append(record)
@@ -118,6 +125,8 @@ def _decoders(family: str, records: list[Reference]) -> list[dict]:
                 config["mode_overrides"] = {"z_only": {"input_dem": "decomposed"}}
         elif decoder == "pymatching":
             config["parameters"] = {"enable_correlations": False}
+        elif decoder == "chromobius" and stock_chromobius:
+            config["adapter"] = CHROMOBIUS_STOCK
         configs.append(config)
     return configs
 
@@ -135,7 +144,7 @@ def _reference_point(family: str, reference: Reference, root: Path) -> CircuitSp
 
 
 def _canonical_inventory(
-    family: str, spec: DatasetSpec, root: Path
+    family: str, spec: DatasetSpec, root: Path, *, require_full_coverage: bool = True
 ) -> dict[ReferenceKey, CanonicalArm]:
     references = {row.key: row for row in load_reference(family, root)}
     physical = defaultdict(list)
@@ -155,7 +164,7 @@ def _canonical_inventory(
                 )
             expected_cases = {
                 (case.decoder, case.mode): case
-                for case in _cases(_decoders(family, source_rows), None)
+                for case in _cases(_decoders(family, source_rows, stock_chromobius=True), None)
             }
         else:
             expected_cases = {}
@@ -171,11 +180,15 @@ def _canonical_inventory(
             configured[key] = point, case
     missing = sorted(references.keys() - configured.keys())
     unexpected = sorted(configured.keys() - references.keys())
-    if missing or unexpected:
+    if (missing and require_full_coverage) or unexpected:
         raise ValueError(
             f"Canonical {family} coverage has missing arms {missing} and unexpected arms {unexpected}"
         )
-    return {key: CanonicalArm(row, *configured[key]) for key, row in references.items()}
+    return {
+        key: CanonicalArm(row, *configured[key])
+        for key, row in references.items()
+        if key in configured
+    }
 
 
 def _legacy_recipe(

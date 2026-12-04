@@ -1,6 +1,5 @@
 # Runtime and plotting Python dependencies after creating the Conda environment.
-# PBS jobs need no TeX. The bootstrap verifies native Relay and Chromobius
-# separately through the existing pinned VCS requirements.
+# PBS jobs need no TeX. Relay-BP and Chromobius are in cluster-decoder-wheels.txt.
 numpy>=1.26,<3
 scipy>=1.13,<2
 stim==1.16.0

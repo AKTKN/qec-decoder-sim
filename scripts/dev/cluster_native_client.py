@@ -11,6 +11,7 @@ import numpy as np
 import yaml
 
 from qec_decoder_sim.benchmark import ExperimentSpec, open_run, run
+from qec_decoder_sim.benchmark.config import CHROMOBIUS_STOCK
 
 _COLOR = {
     "schema_version": 2,
@@ -30,7 +31,7 @@ _COLOR = {
         },
     },
     "sampling": {"shots_per_point": 32, "root_seed": 20261203, "backend": "dem"},
-    "decoders": [{"id": "chromobius", "adapter": "chromobius", "views": ["xyz"]}],
+    "decoders": [{"id": "chromobius", "adapter": CHROMOBIUS_STOCK, "views": ["xyz"]}],
     "execution": {"cpus": 2},
     "storage": {},
 }
@@ -84,5 +85,5 @@ def run_cluster(config: Path, output: Path) -> None:
         path = Path(import_module(mod).__file__).resolve()
         assert path.is_relative_to(Path(sys.prefix).resolve()), path
         print(f"Native {dist} {metadata.version(dist)} from {path}")
-    assert import_module("chromobius").original_prior_api_version == 1
+    assert not hasattr(import_module("chromobius"), "original_prior_api_version")
     assert not {"gen", "clorco", "ldpc", "beliefmatching"}.intersection(sys.modules)
