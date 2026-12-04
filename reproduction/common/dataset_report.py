@@ -305,7 +305,7 @@ def report(
     if not wanted:
         raise ValueError("No pinned reference arms match the requested conditions")
 
-    point_by_id = {point.id: point for point in spec.points}
+    point_by_id = {arm.point.id: arm.point for arm in wanted.values()}
 
     @lru_cache(maxsize=1)
     def expected_model(identity: str):

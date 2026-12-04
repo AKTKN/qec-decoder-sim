@@ -64,7 +64,7 @@ def canonical_spec(family: str, root: Path = ROOT) -> DatasetSpec:
 def canonical_inventory(
     family: str, root: Path = ROOT, *, require_full_coverage: bool = True
 ) -> dict[ReferenceKey, CanonicalArm]:
-    """Match the configured science arms to uniquely identified reference observations."""
+    """Validate configured arms and return the full pinned reference inventory."""
     return _canonical_inventory(
         family, canonical_spec(family, root), root, require_full_coverage=require_full_coverage
     )
@@ -150,45 +150,40 @@ def _canonical_inventory(
     physical = defaultdict(list)
     for row in references.values():
         physical[row.key[:3]].append(row)
-    configured = {}
+    inventory = {}
+    for condition, rows in physical.items():
+        point = _reference_point(family, rows[0], root)
+        for case in _cases(_decoders(family, rows, stock_chromobius=True), None):
+            key = (*condition, case.decoder, case.mode)
+            inventory[key] = CanonicalArm(references[key], point, case)
+    configured = set()
     provider = COLOR_PROVIDER if family == "color_code" else PAPER_PROVIDER
     for point in spec.points:
         if not isinstance(point, CircuitSpec) or point.provider != provider:
             raise ValueError(f"Unexpected circuit provider in {family} canonical sweep")
         condition = point.distance, point.rounds, probability(point.p)
-        source_rows = physical.get(condition)
-        if source_rows is not None:
-            if point != _reference_point(family, source_rows[0], root):
-                raise ValueError(
-                    f"Canonical point differs from the pinned {family} recipe at {condition}"
-                )
-            expected_cases = {
-                (case.decoder, case.mode): case
-                for case in _cases(_decoders(family, source_rows, stock_chromobius=True), None)
-            }
-        else:
-            expected_cases = {}
         for case in spec.cases:
             key = (*condition, case.decoder, case.mode)
             if key in configured:
                 raise ValueError(f"Duplicate canonical {family} arm {key}")
-            expected = expected_cases.get((case.decoder, case.mode))
-            if expected is not None and case != expected:
-                raise ValueError(
-                    f"Canonical decoder differs from the pinned {family} recipe at {key}"
-                )
-            configured[key] = point, case
-    missing = sorted(references.keys() - configured.keys())
-    unexpected = sorted(configured.keys() - references.keys())
+            expected = inventory.get(key)
+            if expected is not None:
+                if point != expected.point:
+                    raise ValueError(
+                        f"Canonical point differs from the pinned {family} recipe at {condition}"
+                    )
+                if case != expected.case:
+                    raise ValueError(
+                        f"Canonical decoder differs from the pinned {family} recipe at {key}"
+                    )
+            configured.add(key)
+    missing = sorted(references.keys() - configured)
+    unexpected = sorted(configured - references.keys())
     if (missing and require_full_coverage) or unexpected:
         raise ValueError(
             f"Canonical {family} coverage has missing arms {missing} and unexpected arms {unexpected}"
         )
-    return {
-        key: CanonicalArm(row, *configured[key])
-        for key, row in references.items()
-        if key in configured
-    }
+    return {key: inventory[key] for key in references}
 
 
 def _legacy_recipe(
