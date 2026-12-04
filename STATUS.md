@@ -172,3 +172,23 @@ Local installed-wheel verification passed 174 tests, including native BeamSearch
 agreement and historical schema-2 and schema-3 continuation. A 64-shot local
 BeamSearch run matched a fresh run after continuation with a spawned worker.
 [Verification record](docs/development/VERIFICATION_LOG.md#beamsearch-package-boundary--2026-12-04-jst)
+
+## Lee tri-optimal catalog input
+
+The catalog bridge recognizes the Chromobius coordinate declaration for
+`color/666/color-code-stim-tri-optimal` from catalog provider
+`color_code_stim_tri_optimal` and Lee source revision
+`0eb35935c1e5ff30ba3db9def30a9d35bca2f16d`. It checks each fourth
+coordinate against the declared detector basis and derives ordered colors.
+
+The bridge is integrated on `main`. Prepare the source with catalog revision
+`21c784829d33a489a3ee350652865293ab7d5b14` or load its verified portable lock.
+`prepare_view(source, "full", color_coordinates=True)` keeps the raw DEM, full
+detector ordering, and source observable labels.
+
+Verification used both installed wheels in an isolated environment based on
+Conda `qec-decoder-sim`. The catalog offline suite passed 235 tests and the
+simulator catalog, campaign, and matrix-preparation suites passed 41 tests.
+Stock Chromobius 1.1.1 decoded 128 shots in each X and Z memory basis at
+distance and rounds 5 with `p=0.001`. The adapter's observable predictions
+and correction weights matched the direct native call for all 256 shots.

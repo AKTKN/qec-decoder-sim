@@ -18,6 +18,7 @@ from ..inputs._portable import _artifact_path
 
 _CLORCO_COORDINATE_SOURCE = "c407dd3c8cbac1ace62dcf39d42b7df364461673"
 _CLORCO_COORDINATE_SEMANTICS = "Source flow coordinate 3 encodes color plus basis: 0..2=X, 3..5=Z; listed in detector ID order."
+_LEE_TRI_OPTIMAL_COORDINATE_SOURCE = "0eb35935c1e5ff30ba3db9def30a9d35bca2f16d"
 _COLORS = ("red", "green", "blue")
 
 
@@ -26,13 +27,20 @@ def _record(metadata: dict, model) -> dict:
         metadata[name]
         for name in ("identity", "provenance", "structure", "code", "experiment", "parameters")
     )
+    lee_tri_optimal_coordinates = (
+        identity["recipe_id"] == "color/666/color-code-stim-tri-optimal"
+        and identity["source_id"] == "color_code_stim"
+        and provenance["provider_id"] == "color_code_stim_tri_optimal"
+        and provenance["source"].get("revision") == _LEE_TRI_OPTIMAL_COORDINATE_SOURCE
+        and structure.get("detector_coordinate_convention") == CHROMOBIUS_COORDINATES
+    )
     convention = None
     if (
         identity["source_id"] == "clorco"
         and provenance["provider_id"] == "clorco"
         and provenance["source"].get("revision") == _CLORCO_COORDINATE_SOURCE
         and structure.get("detector_semantics") == _CLORCO_COORDINATE_SEMANTICS
-    ):
+    ) or lee_tri_optimal_coordinates:
         convention = CHROMOBIUS_COORDINATES
     coordinates = model.get_detector_coordinates()
     bases = structure["detector_bases"]
@@ -51,6 +59,7 @@ def _record(metadata: dict, model) -> dict:
             if (
                 basis not in ("X", "Z")
                 or len(coords) < 4
+                or (lee_tri_optimal_coordinates and len(coords) != 4)
                 or coords[3] not in range(offset, offset + 3)
             ):
                 raise ValueError("Catalog detector contradicts declared Chromobius coordinates")
