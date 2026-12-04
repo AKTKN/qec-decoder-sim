@@ -76,6 +76,9 @@ def test_superdense_reference_4d_full_native(distance, p, expected_sha256):
     np.testing.assert_array_equal(result.estimated_obs_value, expected_obs.astype(bool))
     assert result.correction_weight.dtype == np.float64
     np.testing.assert_array_equal(result.correction_weight, expected_weight)
+    empty = decoder.decode_batch(detector_values[:0])
+    assert empty.estimated_obs_value.shape == (0, 1)
+    assert empty.correction_weight.shape == (0,)
     reversed_batch = decoder.decode_batch(detector_values[::-1])
     np.testing.assert_array_equal(
         reversed_batch.estimated_obs_value, result.estimated_obs_value[::-1]

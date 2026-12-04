@@ -84,6 +84,11 @@ class ChromobiusStockAdapter:
             raise ValueError(
                 f"Chromobius requires a bool array of shape (B, {self._num_detectors})"
             )
+        if not len(detectors):
+            return DecoderBatch(
+                np.empty((0, self._num_observables), dtype=np.bool_),
+                np.empty(0, dtype=np.float64),
+            )
         packed = np.ascontiguousarray(np.packbits(detectors, axis=1, bitorder="little"))
         predictions, weights = self._decoder.predict_weighted_obs_flips_from_dets_bit_packed(packed)
         if (
