@@ -337,3 +337,31 @@ The PBS deployment and runtime, cluster packaging, and native paper color
 tests passed all 57 cases against the installed wheel from outside the
 checkout with `PYTHONPATH` unset. `bash -n` passed for the three cluster
 scripts and the 12 Bash blocks in the handoff.
+
+## Editable reproduction configurations · 2026-12-04 JST
+
+The starting revision `cef9e90f4814ac140cf65ab1e05831d4aaced449` rejected the
+edited Surface YAML in `python -m reproduction.common.plan` because its
+Relay parameters differed from the pinned reference. Deployment also
+compared tracked experiment YAMLs against the install receipt. The tested
+fix is `e1506f4fb7aa7ef4853559b0fef55ad2af49be3c`. The tested wheel SHA-256
+is `530f1c54a3bcf585b58634a0ac72b5b928b31a2a0657c0cdab433b1929f7f103`.
+The isolated `qec-decoder-sim` prefix used Python 3.12.16, Stim 1.16.0,
+PyMatching 2.4.0, and the official Relay-BP 0.3.0 and Chromobius 1.1.1
+wheels.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest tests -q -rs --tb=short` with source imports and the legacy LDPC test overlay | 574 passed, 24 skipped, and one existing bit-flip circuit warning. The historical original-prior build ran the 23 skipped native, legacy report and figure cases in separate invocations. The remaining skip exercises the absent-Chromobius import path. |
+| Final source and installed regressions | The focused source rerun passed 16 cases. From outside the checkout with `PYTHONPATH` unset, the installed wheel passed 129 reproduction, PBS, packaging and native tests, with the historical original-prior run as the single skip. The first focused run found one stale test path after the submission template rename. The final runs used the tracked template. |
+| `bootstrap.sh --offline` and `--verify-only`, `pip check`, and external `check_benchmark_wheel.py --fixture cluster-native` | All passed. The external client committed 160 native rows and confirmed wheel imports in the coordinator and spawned workers. The first external probe rejected the Conda prefix nested in the source checkout. The retry used the isolated checkout and a sibling Conda prefix. |
+| `python -m reproduction.common.plan` and `python -m reproduction.common.references verify --role counts --role circuit` | Both passed. The configured maximum decoder rows were 80,000,000 for Surface, 240,000,000 for Color and 50,000,000 for BB144. The published inventories contained 15, 117 and 10 arms respectively. |
+| Simulated PBS launch and report readback | The launcher accepted the edited tracked YAMLs after bootstrap and committed 32 Surface, 16 Color and 8 BB144 rows. `qec-benchmark verify`, the family analyzers with `--audit --counts-only`, and portable PDF and PNG redraw passed for all three datasets. The tuned Relay parameters appear in the exported case records. The repeated Surface launch preserved the committed progress SHA-256. |
+| Receipt and compatibility | The same receipt verified the YAML-only commit `286bc93cbed87bf5c5e2ad43f1730ef21409cb4d` in the isolated checkout. The local Surface wrapper also selected the complete case with identical progress. A modified reference source manifest failed deployment verification with exit 1. An archived color count export redrew successfully. Shell syntax passed for 12 handoff blocks and four bootstrap or launcher scripts. |
+
+The implementation review checked that the receipt still verifies installed
+code and reference manifests, and that tuned cases use distinct IDs with the
+same sample set when the circuit and seed are shared. The review and tests ran
+in the implementation session. Local evidence is under
+`build/configurable-reproduction.Rj4IlQEx/`. Actual allocation and shared
+filesystem validation are part of the compute-node pilot gate.

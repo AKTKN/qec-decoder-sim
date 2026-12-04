@@ -94,7 +94,16 @@ The tested executable revision is
 `127bfe444fac9093d337e13de423bfb67c49819e`. Local bootstrap migration,
 fresh Conda installation, installed-wheel checks, and three bounded
 simulated PBS launches passed. The current tuned Relay configurations
-ran successfully locally. Comparisons against published Relay counts
-require the published decoder recipes. The
+ran successfully locally. At that revision, the analyzer required the
+published Relay recipes for comparison. The
 [verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#upstream-decoder-wheels--2026-12-04-jst)
 details the reference fixtures and the remaining compute-node gate.
+
+## Editable reproduction configurations
+
+The `fix/configurable-reproduction` branch passed local wheel and simulated
+PBS checks with the edited Surface, Color and BB144 YAMLs. The planner uses
+the configured points, views and shot cap. Dataset comparisons use each
+case's committed settings and record differences from the published recipe.
+The deployment status is `READY_FOR_CLUSTER_PILOT`.
+[Verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#editable-reproduction-configurations--2026-12-04-jst)
