@@ -231,12 +231,15 @@ class CorrectionWeightSpec:
         _identity(self.variable_domain, "variable_domain")
         _identity(self.probability_source, "probability_source")
         _identity(self.model_hash, "model_hash")
-        if self.log_base != "e":
-            raise ValueError("correction weight requires base e")
-        if (self.formula, self.variable_domain, self.probability_source) == CHROMOBIUS_STOCK_WEIGHT:
+        stock_weight = (
+            self.formula,
+            self.variable_domain,
+            self.probability_source,
+        ) == CHROMOBIUS_STOCK_WEIGHT
+        if stock_weight and self.log_base == "e":
             return
-        if self.formula != "prior_log_odds_sum":
-            raise ValueError("correction weight must sum original prior log-odds")
+        if self.formula != "prior_log_odds_sum" or self.log_base != "e":
+            raise ValueError("correction weight must sum original prior log-odds in base e")
         builtins = {
             "dem_mechanism": "raw_dem",
             "matching_graph_edge": "pre_correlation_graph",
