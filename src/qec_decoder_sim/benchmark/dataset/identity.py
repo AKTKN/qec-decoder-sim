@@ -18,6 +18,7 @@ import stim
 
 from ..adapters import decoder_requirements, resolve_factory
 from ..config import (
+    CHROMOBIUS_STOCK,
     GENERATOR,
     PAPER_PROVIDER,
     PAPER_RELAY,
@@ -49,6 +50,7 @@ _BUILTIN_NATIVE = {
     "relay_bp": ("relay-bp", "relay_bp._relay_bp"),
     PAPER_RELAY: ("relay-bp", "relay_bp._relay_bp"),
     "chromobius": ("chromobius", "chromobius"),
+    CHROMOBIUS_STOCK: ("chromobius", "chromobius"),
 }
 _NATIVE_WRAPPERS = {
     "pymatching": ("pymatching", "pymatching.matching"),
@@ -203,6 +205,8 @@ def view_for_case(plan: PointPlan, case: DecoderCase) -> PreparedView:
 
 
 def _native_identity(package: str, module_name: str) -> dict:
+    from ..deployment import pypi_native_source
+
     dist = metadata.distribution(package)
     native = import_module(module_name)
     origin = json.loads(dist.read_text("direct_url.json") or "{}")
@@ -217,7 +221,10 @@ def _native_identity(package: str, module_name: str) -> dict:
             for wrapper in _NATIVE_WRAPPERS.get(package, ())
         },
     }
-    if package == "chromobius":
+    pypi_source = pypi_native_source(package, dist.version, record["binary_sha256"])
+    if pypi_source is not None:
+        record.update(source_commit=pypi_source, release_channel="pypi")
+    elif package == "chromobius" and getattr(native, "original_prior_api_version", None) == 1:
         from ..adapters.chromobius import CHROMOBIUS_FORK_COMMIT
 
         record.update(
@@ -243,6 +250,8 @@ def builtin_source_hashes(adapter: str) -> dict[str, str]:
         dependencies.extend(
             sorted((_BENCHMARK_ROOT / "adapters" / "_paper_relay_vendor").glob("*.py"))
         )
+    if adapter == CHROMOBIUS_STOCK:
+        dependencies.append(_BENCHMARK_ROOT / "adapters" / "chromobius.py")
     return {
         path.relative_to(_BENCHMARK_ROOT).as_posix(): file_digest(path) for path in dependencies
     }

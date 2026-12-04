@@ -6,13 +6,21 @@ import importlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from ..config import PAPER_RELAY, RELAY_METADATA, DecoderCase, _freeze, _paper_relay
+from ..config import (
+    CHROMOBIUS_STOCK,
+    PAPER_RELAY,
+    RELAY_METADATA,
+    DecoderCase,
+    _freeze,
+    _paper_relay,
+)
 from ..models import Decoder, DecoderDescriptor, DecoderFactory, PreparedView
 
 _BUILTINS = {
     "pymatching": "qec_decoder_sim.benchmark.adapters.pymatching:create_pymatching",
     "relay_bp": "qec_decoder_sim.benchmark.adapters.relay:create_relay",
     "chromobius": "qec_decoder_sim.benchmark.adapters.chromobius:create_chromobius",
+    CHROMOBIUS_STOCK: "qec_decoder_sim.benchmark.adapters.chromobius_stock:create_chromobius_stock",
     PAPER_RELAY: "qec_decoder_sim.benchmark.adapters.paper_relay:create_paper_relay",
 }
 
@@ -45,6 +53,7 @@ _REQUIREMENTS = {
     "pymatching": DecoderRequirements(decomposed=True),
     "relay_bp": DecoderRequirements(),
     "chromobius": DecoderRequirements(color_coordinates=True),
+    CHROMOBIUS_STOCK: DecoderRequirements(color_coordinates=True),
 }
 
 

@@ -141,7 +141,7 @@ class MetadataSchema:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class DecoderBatch:
-    """Predicted observable flips, original prior LLR cost and typed decoder columns."""
+    """Predicted observable flips, declared correction weight and typed decoder columns."""
 
     estimated_obs_value: NDArray[np.bool_]
     correction_weight: NDArray[np.float64]
@@ -210,9 +210,16 @@ class DecoderBatch:
         schema.validate(self)
 
 
+CHROMOBIUS_STOCK_WEIGHT = (
+    "native_matching_weight",
+    "chromobius_mobius_graph_edge",
+    "quantized_mobius_graph",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class CorrectionWeightSpec:
-    """Original prior log-odds sum for the variables selected by the decoder."""
+    """Declare the score for the correction selected by the decoder."""
 
     formula: str
     variable_domain: str
@@ -221,11 +228,18 @@ class CorrectionWeightSpec:
     log_base: str = "e"
 
     def __post_init__(self) -> None:
-        if self.formula != "prior_log_odds_sum" or self.log_base != "e":
-            raise ValueError("correction weight must sum original prior log-odds in base e")
         _identity(self.variable_domain, "variable_domain")
         _identity(self.probability_source, "probability_source")
         _identity(self.model_hash, "model_hash")
+        stock_weight = (
+            self.formula,
+            self.variable_domain,
+            self.probability_source,
+        ) == CHROMOBIUS_STOCK_WEIGHT
+        if stock_weight and self.log_base == "e":
+            return
+        if self.formula != "prior_log_odds_sum" or self.log_base != "e":
+            raise ValueError("correction weight must sum original prior log-odds in base e")
         builtins = {
             "dem_mechanism": "raw_dem",
             "matching_graph_edge": "pre_correlation_graph",

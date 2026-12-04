@@ -1,3 +1,2 @@
-# Install after the benchmark baseline. See the extension CHROMOBIUS_BUILD.md
-# for the CMake Python executable flag and native dependency pins.
-chromobius @ git+https://github.com/AKTKN/chromobius.git@1332b24387d3fca0fe9788201594ed6b0ae65345
+# Install the upstream wheel for the stock Chromobius adapter.
+chromobius==1.1.1

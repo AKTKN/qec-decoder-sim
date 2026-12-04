@@ -1,5 +1,9 @@
 # 依存関係と採用理由
 
+The table records the original benchmark dependency choices. Current
+installations use the official Relay-BP 0.3.0 and Chromobius 1.1.1 wheels.
+[Cluster handoff](cluster_reproduction/CLUSTER_HANDOFF.md#bootstrap-and-verify-the-paper-inputs)
+
 環境は `environment.yml` と `requirements/benchmark-baseline.txt` に分ける。前者は Python 3.12 と数値計算・storage・開発用 toolchain の portable specification、後者は今回の decoder API と作図方式に対応する固定 version set とする。この基準 version set と integration test の実測結果は別に扱う。環境の解決、native build、adapter 検証、実描画の各結果を別途記録する。
 
 ## 1. 必須依存関係

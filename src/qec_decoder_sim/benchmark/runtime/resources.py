@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from ..config import PAPER_RELAY, ExecutionSpec
+from ..config import CHROMOBIUS_STOCK, PAPER_RELAY, ExecutionSpec
 from .pbs import pbs_limits
 
 if TYPE_CHECKING:
@@ -219,9 +219,9 @@ def case_resources(
             # entire microbatch is extracted. Allow for working arrays and copies.
             scratch += 32 * mechanisms
             model += 256 * mechanisms
-        elif case.adapter == "chromobius":
+        elif case.adapter in ("chromobius", CHROMOBIUS_STOCK):
             mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
-            # Retain the native Möbius/search graphs and the original-cost edge table.
+            # Allow for the native Möbius/search graphs and historical prior edge table.
             model += 384 * mechanisms + 1024 * view.num_detectors
             scratch += 64 * view.num_detectors
         elif case.adapter != "pymatching":

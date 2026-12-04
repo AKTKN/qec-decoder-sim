@@ -8,6 +8,7 @@ import math
 from dataclasses import replace
 from statistics import NormalDist
 
+import chromobius
 import pytest
 import sinter
 from scipy.stats import beta
@@ -313,6 +314,10 @@ def _legacy_spec(path, task=13):
     )
 
 
+@pytest.mark.skipif(
+    getattr(chromobius, "original_prior_api_version", None) != 1,
+    reason="Writes a historical original-prior color run",
+)
 def test_legacy_run_dir_accepts_different_budget_and_keeps_exact_coverage(tmp_path, monkeypatch):
     source = _legacy_spec(tmp_path / "legacy")
     assert run(source).summary["decoder_rows"] == 13

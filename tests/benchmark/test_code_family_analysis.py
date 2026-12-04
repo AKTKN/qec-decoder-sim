@@ -175,6 +175,10 @@ def _pilot_spec(path, family_name, family):
 
 @pytest.mark.parametrize("name", ["color", "bb"])
 def test_native_bounded_report_and_corrupt_artifact_rejected(tmp_path, monkeypatch, name):
+    if name == "color":
+        chromobius = pytest.importorskip("chromobius")
+        if getattr(chromobius, "original_prior_api_version", None) != 1:
+            pytest.skip("Writes the accepted original-prior color benchmark recipe")
     standard = analyze.FAMILIES[name]
     family = replace(standard, series=standard.series[:1], probabilities=(0.0008,), shots=17)
     monkeypatch.setitem(analyze.FAMILIES, name, family)

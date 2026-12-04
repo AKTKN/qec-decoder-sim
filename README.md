@@ -19,10 +19,11 @@ bash scripts/cluster/bootstrap.sh --verify-only
 The bootstrap uses the Python 3.12 Conda environment `qec-decoder-sim`, builds
 and installs a wheel, and records the installed package and native binary
 identities. Runtime pins include Stim and Sinter 1.16.0 and PyMatching 2.4.0.
-Relay-BP uses the pinned F64 build and Chromobius uses the pinned fork with
-original-prior API 1. See the [runtime requirements](requirements/cluster-runtime.txt),
-[Relay pin](requirements/benchmark-baseline.txt), and
-[Chromobius pin](requirements/code-family-extension.txt).
+The bootstrap installs the official Relay-BP 0.3.0 and Chromobius 1.1.1
+wheels and verifies their native binary digests. An existing same-version
+source build is replaced by the release wheel. See the
+[runtime requirements](requirements/cluster-runtime.txt) and
+[decoder wheel requirements](requirements/cluster-decoder-wheels.txt).
 
 See the [development environment guide](docs/development/ENVIRONMENT.md) for
 worktree testing and the TeX and PDF rasterizer setup used to render the
@@ -33,7 +34,7 @@ worktree testing and the TeX and PDF rasterizer setup used to render the
 | Circuit recipe | Validated decoder pairings |
 | --- | --- |
 | Stim rotated surface Z memory | PyMatching and Relay-BP in `xyz` and `z_only` |
-| Superdense color Z memory | Chromobius in both views, with Relay-BP also verified through the public API |
+| Superdense color Z memory | Upstream Chromobius via `chromobius_stock` in both views, with Relay-BP also verified through the public API |
 | Gong bivariate bicycle Z memory | Relay-BP in both views for BB72 and BB144, with all 12 logical observables retained |
 | Pinned Relay paper circuits | PyMatching and the opt-in Relay CheckMatrices adapter for surface, and the CheckMatrices adapter for BB144 |
 
@@ -58,9 +59,11 @@ conda run --no-capture-output -n qec-decoder-sim \
 the circuit, sampling budget and seed, decoder settings, execution budget,
 and output path. Version 1 supports the accepted surface configuration.
 Version 2 makes the circuit provider and each decoder's selected views
-explicit. See the [surface](examples/surface_memory_z/baseline_10k.yaml),
-[superdense color](examples/superdense_memory_z/baseline_10k.yaml), and
-[Gong BB](examples/bb_memory_z/baseline_10k.yaml) fixed-budget examples.
+explicit. See the [surface](examples/surface_memory_z/baseline_10k.yaml) and
+[Gong BB](examples/bb_memory_z/baseline_10k.yaml) fixed-budget examples and the
+[superdense color dataset](reproduction/color_code/configs/chromobius.yaml).
+The [accepted fixed-budget color example](examples/superdense_memory_z/baseline_10k.yaml)
+uses the historical original-prior installation.
 Relative paths resolve from the YAML directory. `execution.cpus` includes
 the coordinator. CPU and batching changes preserve physical sample identity.
 
@@ -100,11 +103,13 @@ Each batch carries evaluated truth, `estimated_obs_value` (`bool[B, K]`),
 receives only detector data. The `xyz` and `z_only` views draw from the
 same strict full-DEM sample, with `z_only` selecting Z detectors.
 
-The correction weight sums original prior log odds for the selected
-correction. Each manifest records the model hash and metadata schema for
-its cases. PyMatching scores pre-correlation merged graph edges, standard
-Relay-BP scores raw DEM mechanisms, and Chromobius scores original merged
-Möbius graph edges. The paper Relay adapter uses the pre-clamp CheckMatrices
+Each manifest records the correction weight definition, model hash and
+metadata schema for its cases. PyMatching scores original prior log odds for
+pre-correlation merged graph edges. Standard Relay-BP scores them for raw DEM
+mechanisms. The stock Chromobius adapter records the quantized Möbius
+matching weight from the same invocation as the observable prediction. The
+historical Chromobius adapter scores original merged Möbius graph edges.
+The paper Relay adapter uses the pre-clamp CheckMatrices
 effective priors for its stochastic variables. Relay records
 `relay_bp.iterations` (`uint32[B]`) and `relay_bp.converged` (`bool[B]`).
 Endpoint counts include all evaluated shots. BB reports include block and

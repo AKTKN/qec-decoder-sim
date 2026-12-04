@@ -174,6 +174,13 @@ def fake_cluster(tmp_path):
         """,
     )
     _executable(
+        fake_bin / "activate",
+        r"""
+        [[ "$*" == qec-decoder-sim ]] || return 78
+        printf '%s\n' "$1" >> "$FAKE_WRAPPER_ACTIVATION"
+        """,
+    )
+    _executable(
         fake_bin / "qsub",
         r"""
         #!/usr/bin/env bash
@@ -238,6 +245,7 @@ def fake_cluster(tmp_path):
         "OMP_NUM_THREADS": "99",
         "FAKE_TRACE": str(tmp_path / "trace.jsonl"),
         "FAKE_ACTIVATION": str(tmp_path / "activation.log"),
+        "FAKE_WRAPPER_ACTIVATION": str(tmp_path / "wrapper-activation.log"),
         "FAKE_JOB_PID": str(tmp_path / "job.pid"),
         "FAKE_FORBIDDEN": str(tmp_path / "forbidden.log"),
         "FAKE_CONDA_BASE": str(conda_base),
@@ -302,6 +310,8 @@ def test_submission_script_selects_yaml_without_qsub_options(fake_cluster):
     assert check["args"] == ["verify", "--checkout", str(workdir), "--log-identity"]
     assert run["args"] == ["run", config, "--revision", "a" * 40]
     assert run["pid"] == int(Path(env["FAKE_JOB_PID"]).read_text())
+    for key in ("FAKE_WRAPPER_ACTIVATION", "FAKE_ACTIVATION"):
+        assert Path(env[key]).read_text().splitlines() == ["qec-decoder-sim"]
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,10 @@
 # Chromobius native build for the extension
 
+This is the E07 original-prior build record. Its commands apply to the E07
+checkout, which contains the corresponding fork requirement. Current
+cluster installs use the official wheel and the stock color recipe.
+[Current cluster handoff](../cluster_reproduction/CLUSTER_HANDOFF.md)
+
 The original-prior API is pinned to
 `AKTKN/chromobius@1332b24387d3fca0fe9788201594ed6b0ae65345` on top of
 Chromobius 1.1.1 (`efae0325e4a8fc13be981434d38e499aa06b989f`). The

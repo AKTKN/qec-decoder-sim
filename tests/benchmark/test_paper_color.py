@@ -1,7 +1,6 @@
-"""Pinned superdense publication circuits and native original-prior decoding."""
+"""Pinned superdense publication circuits and upstream Chromobius decoding."""
 
 import hashlib
-import math
 
 import chromobius
 import numpy as np
@@ -17,7 +16,8 @@ from qec_decoder_sim.benchmark import (
     decoder_requirements,
     prepare_circuit,
 )
-from qec_decoder_sim.benchmark.config import COLOR_PROVIDER
+from qec_decoder_sim.benchmark.config import CHROMOBIUS_STOCK, COLOR_PROVIDER
+from qec_decoder_sim.benchmark.models import CHROMOBIUS_STOCK_WEIGHT
 
 # Circuit-text hashes from the pinned upstream gen_circuits construction
 # with its uniform CX settings and the source sweep's rounds=4*d.
@@ -45,7 +45,7 @@ def test_superdense_reference_4d_full_native(distance, p, expected_sha256):
     assert artifact.provenance["convert_to_cz"] is False
     assert {record.basis for record in artifact.detectors} == {"X", "Z"}
     assert len(artifact.observables) == 1 and artifact.observables[0].basis == "Z"
-    spec = DecoderSpec("chromobius")
+    spec = DecoderSpec(CHROMOBIUS_STOCK)
     prepared = prepare_circuit(artifact, (ViewSpec("xyz"),), decoder_requirements(spec))
     full = prepared.views["xyz"]
     assert full.decomposed_dem is None
@@ -53,19 +53,34 @@ def test_superdense_reference_4d_full_native(distance, p, expected_sha256):
     raw = artifact.to_stim().detector_error_model()
     assert full.raw_dem == str(raw) == prepared.sampling_model.raw_dem
 
-    assert chromobius.original_prior_api_version == 1
     detector_values, _, _ = raw.compile_sampler(seed=20261203).sample(shots=32, bit_packed=False)
     assert np.any(detector_values)
     packed = np.ascontiguousarray(np.packbits(detector_values, bitorder="little", axis=1))
     native = chromobius.compile_decoder_for_dem(stim.DetectorErrorModel(full.raw_dem))
-    expected_obs, expected_cost, chosen_edges = (
-        native.predict_obs_and_prior_cost_from_dets_bit_packed(packed, return_edges=True)
+    expected_obs, expected_weight = native.predict_weighted_obs_flips_from_dets_bit_packed(packed)
+    np.testing.assert_array_equal(
+        expected_obs, native.predict_obs_flips_from_dets_bit_packed(packed)
     )
-    endpoints, weights = native.original_mobius_graph()
-    priors = {tuple(pair): value for pair, value in zip(endpoints, weights, strict=True)}
-    for cost, edges in zip(expected_cost, chosen_edges, strict=True):
-        witness = math.fsum(priors[tuple(sorted(edge))] for edge in edges)
-        assert math.isclose(cost, witness, rel_tol=3e-14, abs_tol=3e-14)
-    result = compile_decoder(spec, full).decode_batch(detector_values)
+    decoder = compile_decoder(spec, full)
+    weight = decoder.descriptor.correction_weight
+    assert (
+        weight.formula,
+        weight.variable_domain,
+        weight.probability_source,
+    ) == CHROMOBIUS_STOCK_WEIGHT
+    assert (
+        decoder.weight_artifact["raw_dem_sha256"]
+        == hashlib.sha256(full.raw_dem.encode()).hexdigest()
+    )
+    result = decoder.decode_batch(detector_values)
     np.testing.assert_array_equal(result.estimated_obs_value, expected_obs.astype(bool))
-    np.testing.assert_array_equal(result.correction_weight, expected_cost)
+    assert result.correction_weight.dtype == np.float64
+    np.testing.assert_array_equal(result.correction_weight, expected_weight)
+    empty = decoder.decode_batch(detector_values[:0])
+    assert empty.estimated_obs_value.shape == (0, 1)
+    assert empty.correction_weight.shape == (0,)
+    reversed_batch = decoder.decode_batch(detector_values[::-1])
+    np.testing.assert_array_equal(
+        reversed_batch.estimated_obs_value, result.estimated_obs_value[::-1]
+    )
+    np.testing.assert_array_equal(reversed_batch.correction_weight, result.correction_weight[::-1])
