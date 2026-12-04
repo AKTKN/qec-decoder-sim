@@ -287,3 +287,51 @@ and Decimal parity products. The tracked inventory SHA-256 is
 `6570fbb725ad3b280fe69e9fc6a60f58785c2bf172270f4c23eaa7784fb89304`.
 The separate one-CPU surface replay also exited 0 with 96 verified rows.
 The README and usage guide examples passed their installed-wheel checks.
+
+## DM06 · Release and deployment verification
+
+Frozen release input `10f90d62e3e3b74f0376a5bb81d21d0d7fe26199`,
+package source tree `c9fc7ca825b048e67eedbb4b18f1d0cbe6996d5d`.
+The [test evidence index](TEST_EVIDENCE.md) connects all 45 mandatory
+scenarios with their tests and receipts.
+
+| Installed verification | Result |
+| --- | --- |
+| `bash scripts/cluster/bootstrap.sh --offline` and `--verify-only` in the isolated named Conda clone | Both exited 0. The wheel built from the Git archive, installed 224 package files, passed `pip check`, and matched the deployment receipt and all official native binary hashes. The shared environment retained its historical builds and receipt. |
+| Wheel ZIP, installed file manifest and notices | Release SHA-256 `6a6e06f1dde6a4801dd06f87300475cb8bb34e089458a6d726418a0bbb56b244`. All 224 installed package files matched Git and wheel RECORD. The manager Apache license and source inventory, the exact fixed-run source receipt and the original paper notices were present. The mandatory package dependencies include no decoder package. |
+| Installed decoder-free probe, outside checkout with `PYTHONPATH` unset | Exit 0. The manager and legacy utility constructed matrices with decoder and benchmark imports blocked. |
+| Separate external-client wheel and spawned run from outside the checkout | Exit 0. Example wheel SHA-256 `abec55fff270ce468f257d7b5128ea9d7c4680e84d49d4e7e3d829705e44ae44`. The installed example and native Relay cases consumed the same prepared model. A spawned worker committed and verified 96 rows across native Relay, external matrix, and PyMatching cases. Both package imports resolved to the installed paths. |
+| `python -I scripts/dev/check_benchmark_wheel.py --wheel <release-wheel> --fixture <fixture>` | All three exited 0, with `surface` 64 rows, `relay-color` 64 rows, and `cluster-native` 160 rows. Coordinator and spawned workers imported from isolated wheel installations outside the checkout. |
+| `bash scripts/cluster/cluster_run_simulation.sh` with a local PBS nodefile and fake `qstat` | Both exited 0 and passed installed `qec-benchmark verify`. The matrix surface configuration committed 48 rows and the stock color configuration 16 rows, each with a spawned worker. This was local native execution under simulated scheduler inputs. |
+| Ruff and source readback | Ruff passed on new packages, scripts, tests and affected benchmark modules. In the legacy utility file Ruff reported the same 21 unrelated pre-existing import and typing diagnostics as main. `git diff --check cf17aaa` and the cluster Bash syntax checks passed. |
+
+The deployment reviewer independently checked the installed archive and
+receipt, verified them again from outside the checkout, and recounted the
+two simulated PBS stores using the installed reader. The scientific review
+reopened all eight legacy fixtures and their feature replays, compared 25
+case records and row prefixes, and verified the unchanged scientific
+sources and inputs against stable main.
+
+### Complete source suites
+
+All commands used `python -m pytest tests -q -rs --tb=short -p no:cacheprovider`
+in `qec-decoder-sim`, with the selected checkout's `src` and verified
+official native and legacy ldpc/tqdm overlays. The historical subset used the
+original-prior Chromobius native module and compared against verified stock
+Chromobius where required.
+
+| Input and gate | Results |
+| --- | --- |
+| Unmodified feature checkout at the frozen revision, operational YAMLs | Exit 1. **651 passed, 7 failed, 24 skipped**. All seven failing test IDs and error messages match untouched main. They are strict published-reference coverage/recipe checks on operational tuned inputs. There are 86 additional passing tests and zero new errors or failures. All 390 sampled input hashes matched before and after. |
+| Disposable source archive, with three published sweep YAMLs from `720e39bf7b14db9baa572377cac06051c36460e5` and the active stock color alias | Exit 0. **658 passed, 24 skipped, zero failures**. All 363 sampled inputs matched before and after. The initial archive command used the base interpreter in the shell test subprocess, yielding one shell error and 657 passes. Putting the named Conda environment first on PATH fixed the subprocess and the full rerun passed. |
+| Historical original-prior native and analysis subset | Exit 0. **26 passed, zero failures or skips**. It covers the 23 stock-run skips that require the historical native API and supporting native and analysis checks. |
+
+The one remaining skip exercises the missing-Chromobius import path
+when Chromobius is absent. Both full runs reported the existing legacy
+bit-flip warning about single-round circuit generation. The untouched
+checkout and published-archive results are both recorded because they
+use different experiment inputs. No tracked reproduction YAMLs were
+changed. The failure comparison receipt is
+`dm06-verify/regression-comparison.json`, SHA-256
+`b3aae24980ca2edfc8787bfe6c579539b907d2e9dfd605898b54020f2ffdd649`.
+The corrected full-suite receipt is `dm06/full-published-final.json`.

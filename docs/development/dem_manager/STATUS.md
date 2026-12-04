@@ -17,7 +17,7 @@
 | DM03 | Verified benchmark preparation and legacy continuation |
 | DM04 | Verified native Relay and installed external consumer |
 | DM05 | Verified 312 bounded native rows and adaptive continuation |
-| DM06 | Pending |
+| DM06 | Verified source suites, release wheel and local simulated PBS |
 | DM07 | Pending |
 
 [Decisions](DECISIONS.md) · [Verification log](VERIFICATION_LOG.md)
