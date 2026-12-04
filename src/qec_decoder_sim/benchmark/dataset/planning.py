@@ -29,6 +29,7 @@ class PreparedDatasetPoint:
     descriptors: dict[str, DecoderDescriptor]
     cases: dict[str, CaseIdentity]
     layouts: dict[str, BatchLayout]
+    matrix_resources: dict[str, tuple[int, int]]
 
     def runtime(
         self, spec: DatasetSpec, allocation: ResourceSnapshot, active: tuple[str, ...]
@@ -42,7 +43,9 @@ class PreparedDatasetPoint:
                     self.identity.sample_set_id, self.cases[profile.case_id].decoder_case_id
                 ),
             )
-            for profile in case_resources(plan, self.descriptors)
+            for profile in case_resources(
+                plan, self.descriptors, matrix_resources=self.matrix_resources
+            )
         )
         # The result queue remains charged until synchronous delivery. Separately
         # reserve partial atoms, ownership copies and statistics scratch.
@@ -83,7 +86,10 @@ def prepare_dataset_point(
     executor = PointExecutor(plan, cache_bytes=0)
     descriptors = executor.descriptors
     cases = {
-        case.id: build_case_identity(plan, case, executor.decoders[case.id]) for case in spec.cases
+        case.id: build_case_identity(
+            plan, case, executor.decoders[case.id], view=executor.views[case.id]
+        )
+        for case in spec.cases
     }
     layouts = {
         case.id: BatchLayout(
@@ -101,4 +107,9 @@ def prepare_dataset_point(
         stopping_decision(
             CaseCounts.empty(layout.num_observables, convergence=convergence), spec.policy
         )
-    return PreparedDatasetPoint(plan, identity, descriptors, cases, layouts)
+    matrix_resources = {
+        case_id: (model.nbytes, model.num_mechanisms)
+        for case_id, view in executor.views.items()
+        if (model := view.matrix_model) is not None
+    }
+    return PreparedDatasetPoint(plan, identity, descriptors, cases, layouts, matrix_resources)

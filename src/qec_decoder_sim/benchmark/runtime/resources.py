@@ -200,9 +200,16 @@ class CaseResources:
 
 
 def case_resources(
-    point: PointPlan, descriptors: Mapping[str, DecoderDescriptor]
+    point: PointPlan,
+    descriptors: Mapping[str, DecoderDescriptor],
+    *,
+    matrix_resources: Mapping[str, tuple[int, int]] | None = None,
 ) -> tuple[CaseResources, ...]:
-    """Conservative startup estimates based on the prepared DEMs and typed columns."""
+    """Estimate startup costs using DEMs, typed columns and prepared matrix sizes.
+
+    A matrix resource entry gives the retained model bytes and variable count.
+    Shared immutable model buffers are conservatively charged per case.
+    """
     import stim
 
     profiles = []
@@ -213,6 +220,8 @@ def case_resources(
         metadata_bytes = descriptor.metadata_schema.bytes_per_shot
         scratch = 8 * (full_detectors + view.num_detectors) + 2 * metadata_bytes
         model = 6 * (len(view.raw_dem.encode()) + len((view.decomposed_dem or "").encode()))
+        if matrix_resources is not None and case.id in matrix_resources:
+            model += matrix_resources[case.id][0]
         if case.adapter in ("relay_bp", PAPER_RELAY):
             mechanisms = stim.DetectorErrorModel(view.raw_dem).num_errors
             # Detailed native results retain float64 posterior arrays until the

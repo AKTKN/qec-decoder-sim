@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from collections.abc import Mapping
@@ -12,6 +13,8 @@ from typing import Literal, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
+
+from ..dem_manager import DemMatrixModel
 
 _METADATA_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 _METADATA_DTYPES = {
@@ -250,6 +253,12 @@ class CorrectionWeightSpec:
             raise ValueError(f"{self.variable_domain} requires {expected_source} probabilities")
 
 
+def _matrix_correction_weight(model_hash: str) -> CorrectionWeightSpec:
+    return CorrectionWeightSpec(
+        "prior_log_odds_sum", "dem_matrix_variable", "dem_matrix_original_priors", model_hash
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class PreparedView:
     """Fixed model inputs and map from view detector IDs to full detector IDs."""
@@ -262,6 +271,7 @@ class PreparedView:
     decomposed_dem: str | None
     model_hash: str
     color_coordinates: bool = False
+    matrix_model: DemMatrixModel | None = None
 
     def __post_init__(self) -> None:
         _identity(self.mode, "mode")
@@ -280,6 +290,26 @@ class PreparedView:
         object.__setattr__(self, "num_detectors", detectors)
         object.__setattr__(self, "num_observables", observables)
         object.__setattr__(self, "detector_map", detector_map)
+        if self.matrix_model is not None:
+            model = self.matrix_model
+            if not isinstance(model, DemMatrixModel):
+                raise TypeError("matrix_model must be a DemMatrixModel")
+            if (model.num_detectors, model.num_observables, model.detector_map) != (
+                detectors,
+                observables,
+                detector_map,
+            ):
+                raise ValueError("matrix_model dimensions or detector map do not match the view")
+            selected = self.raw_dem if model.spec.input_dem == "raw" else self.decomposed_dem
+            if (
+                selected is None
+                or hashlib.sha256(selected.encode()).hexdigest() != model.input_dem_sha256
+            ):
+                raise ValueError("matrix_model input DEM does not match the view")
+
+    def __setstate__(self, state: list) -> None:
+        # Older positional pickle states omit the optional case matrix model.
+        self.__init__(*state)
 
 
 @dataclass(frozen=True, slots=True)

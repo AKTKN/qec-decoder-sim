@@ -125,3 +125,51 @@ strict error comparisons against pinned BeliefMatching. Against pinned
 PriorTilt it matched four alias-free models and confirmed differences for
 observable aliases and repeated targets within a component. Upstream source
 files used by the oracle remain in ignored local evidence storage.
+
+## DM03 · Benchmark preparation and identities
+
+Starting revision `0432716f82f645185a83f3fc305b9e59ca16a121`.
+The fixed-run baseline inventory contains 71 Python source hashes,
+independently matched to the actual v1 run manifest and original Git tree.
+The post-upgrade inventory is in the packaged
+`legacy_dem_manager_sources.json` receipt. The continuation gate tests
+refusal of unknown current source bytes and external-factory fingerprints.
+
+From the feature worktree, `python scripts/dev/capture_dem_baseline.py resume
+<fresh-output> --capture-directory <original-fixtures> --workers 2` exited
+0 in both environments. The five official-wheel stores and three historical
+stores reopened and continued using the originally recorded prefixes. Full
+fixed run, dataset root, point/store, sample and case identities, descriptor
+and ordered H/O/prior and row digests matched the captured originals. The
+legacy source-built Relay, guarded paper Relay, PyMatching, stock
+Chromobius and historical Chromobius paths were exercised.
+
+The real pre-feature protocol-4 pickle
+`3e8fb98098f2dece3cb43663f3927a4aae287c6ee8595ebcedc88b4ad12dd76c`
+restored the old prepared view, requirements, decoder spec and case. All four
+received the appropriate absent-field defaults and retained equality after
+a new pickle round trip.
+
+The independent review reproduced a package-fingerprint edge for
+`qec_decoder_sim.benchmark.adapters.relay:create_relay` used as an external
+adapter. The sample ID and raw model hash agreed, while the case ID changed
+with the complete simulator package source inventory. The tracked
+configurations use the registered built-in aliases. Separate external
+packages retain their own fingerprint scope. Archived case artifacts remain
+readable under their original IDs.
+
+The independent matrix and regression gate exited 0 with 115 passes, zero
+failures and zero skips. The first probe used an unsupported v2 surface
+provider in the test fixture and failed that one case. The verified test now
+uses the existing v2 superdense recipe. The root's final source-snapshot
+replay of the matrix, dataset identity, transaction, reader and legacy
+resume tests exited 0 with 65 passes. The separate legacy native/control
+integration run exited 0 with 165 passes. The 12 resource and cluster
+package checks passed.
+
+The tests cover raw and decomposed inputs, two distinct factories sharing
+one model, direct and YAML preparation, malformed descriptor rejection,
+serialized plans, spawned sampling and model replay, a new case on the
+existing physical prefix, manifest regeneration, forced artifact name
+collisions, and registration retry. Frozen benchmark snapshot SHA-256
+`78159c872082f7eda3ba130c3f9f096d1f5feb5b760a35527957eb9a06cbfda8`.

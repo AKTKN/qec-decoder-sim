@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
+from ..dem_manager import DemMatrixSpec
+
 if TYPE_CHECKING:
     from .dataset.policy import LoggingSpec
 
@@ -303,16 +305,23 @@ class DecoderCase:
     mode: str
     parameters: Mapping[str, Any]
     metadata: tuple[str, ...]
+    preprocessing: DemMatrixSpec | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters", _freeze(self.parameters, "parameters"))
         object.__setattr__(self, "metadata", tuple(self.metadata))
+        if self.preprocessing is not None and not isinstance(self.preprocessing, DemMatrixSpec):
+            raise TypeError("preprocessing must be a DemMatrixSpec")
+
+    def __setstate__(self, state: list) -> None:
+        # Frozen slotted dataclasses pickle positionally. Older cases omit preprocessing.
+        self.__init__(*state)
 
     def parameter_dict(self) -> dict[str, Any]:
         return _plain(self.parameters)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "id": self.id,
             "decoder": self.decoder,
             "adapter": self.adapter,
@@ -320,6 +329,9 @@ class DecoderCase:
             "parameters": self.parameter_dict(),
             "metadata": list(self.metadata),
         }
+        if self.preprocessing is not None:
+            result["preprocessing"] = self.preprocessing.to_dict()
+        return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,6 +412,10 @@ class ExperimentSpec:
     schema_version: int = 1
     analysis: AnalysisSpec | None = None
     logging: LoggingSpec | None = None
+
+    def __post_init__(self) -> None:
+        if any(case.preprocessing is not None for case in self.cases):
+            raise ValueError("Decoder preprocessing requires a schema-v3 dataset")
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> ExperimentSpec:
@@ -707,16 +723,31 @@ def _finish_v2(root, experiment, provider, points, base_dir) -> ExperimentSpec:
     )
 
 
-def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, ...]:
+def _matrix_spec(value: Any, field: str) -> DemMatrixSpec:
+    selection = _mapping(
+        value, field, optional=("version", "input_dem", "merge_policy", "observable_conflicts")
+    )
+    try:
+        return DemMatrixSpec(**selection)
+    except ValueError as error:
+        raise ValueError(f"{field}: {error}") from error
+
+
+def _cases(
+    decoders: Any, modes: tuple[str, ...] | None, *, allow_preprocessing: bool = False
+) -> tuple[DecoderCase, ...]:
     cases = []
     ids = set()
+    optional = ("parameters", "mode_overrides", "metadata")
+    if allow_preprocessing:
+        optional += ("preprocessing",)
     for index, value in enumerate(_sequence(decoders, "decoders")):
         field = f"decoders[{index}]"
         decoder = _mapping(
             value,
             field,
             required=("id", "adapter") if modes is not None else ("id", "adapter", "views"),
-            optional=("parameters", "mode_overrides", "metadata"),
+            optional=optional,
         )
         ident = _string(decoder["id"], f"{field}.id")
         if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]*", ident):
@@ -730,6 +761,11 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
         )
         if not builtin and not re.fullmatch(_FACTORY_PATH, adapter):
             raise ValueError(f"{field}.adapter must be a built-in name or module:factory")
+        preprocessing = None
+        if "preprocessing" in decoder:
+            if builtin:
+                raise ValueError(f"{field}.preprocessing is unsupported by {adapter}")
+            preprocessing = _matrix_spec(decoder["preprocessing"], f"{field}.preprocessing")
         requested = modes
         if requested is None:
             requested = tuple(
@@ -780,7 +816,11 @@ def _cases(decoders: Any, modes: tuple[str, ...] | None) -> tuple[DecoderCase, .
                 parameters = _relay(parameters, f"{field} ({mode})")
             elif adapter == PAPER_RELAY:
                 parameters = _paper_relay(parameters, f"{field} ({mode})")
-            cases.append(DecoderCase(f"{ident}:{mode}", ident, adapter, mode, parameters, metadata))
+            cases.append(
+                DecoderCase(
+                    f"{ident}:{mode}", ident, adapter, mode, parameters, metadata, preprocessing
+                )
+            )
     return tuple(cases)
 
 

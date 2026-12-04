@@ -9,7 +9,7 @@ from time import perf_counter
 import numpy as np
 import stim
 
-from .adapters import create_decoder
+from .adapters import _MatrixCache, create_decoder
 from .config import DecoderCase, ExperimentSpec, SamplingSpec
 from .models import DecoderBatch, DecoderDescriptor, EvaluatedBatch, SamplingIdentity
 from .prepare import PreparedPoint, prepare_point
@@ -67,15 +67,18 @@ class PointExecutor:
         if plan.dataset_semantics:
             from .dataset.identity import view_for_case
 
-            views = {case.id: view_for_case(plan, case) for case in plan.cases}
+            matrix_cache: _MatrixCache = {}
+            self.views = {
+                case.id: view_for_case(plan, case, matrix_cache=matrix_cache) for case in plan.cases
+            }
         else:
-            views = {case.id: plan.prepared.views[case.mode] for case in plan.cases}
-        self.decoders = {case.id: create_decoder(case, views[case.id]) for case in plan.cases}
+            self.views = {case.id: plan.prepared.views[case.mode] for case in plan.cases}
+        self.decoders = {case.id: create_decoder(case, self.views[case.id]) for case in plan.cases}
         self._descriptors = {ident: decoder.descriptor for ident, decoder in self.decoders.items()}
         if expected_descriptors is not None and self._descriptors != dict(expected_descriptors):
             raise ValueError("worker decoder descriptors differ from preflight")
         self.detector_indices = {
-            case.id: np.asarray(views[case.id].detector_map, dtype=np.intp) for case in plan.cases
+            case.id: np.asarray(self.views[case.id].detector_map, dtype=np.intp) for case in plan.cases
         }
 
     @property

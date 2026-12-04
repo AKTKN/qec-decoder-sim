@@ -10,6 +10,7 @@ import re
 import shutil
 import stat
 from collections.abc import Mapping
+from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,8 @@ from uuid import uuid4
 
 import yaml
 
-from ..models import SamplingIdentity
+from ..config import _matrix_spec
+from ..models import SamplingIdentity, _matrix_correction_weight
 from ..sampling import sample_set_id
 from ..storage.coordinator import _sync_directory, atomic_write, run_lock
 from .identity import (
@@ -446,9 +448,40 @@ def _validate_case(record: Mapping[str, Any]) -> dict:
         raise ValueError("Malformed resolved decoder case")
     if material["mode"] not in ("xyz", "z_only") or not isinstance(material["adapter"], str):
         raise ValueError("Malformed decoder adapter or mode")
+    if "preprocessing" in view or "matrix_model_hash" in view:
+        spec = _matrix_spec(view.get("preprocessing"), "stored matrix preprocessing")
+        model_hash = full_digest(view.get("matrix_model_hash"), "matrix_model_hash")
+        descriptor = material["descriptor"]
+        if (
+            view["preprocessing"] != spec.to_dict()
+            or f"view.{spec.input_dem}.dem" not in hashes
+            or hashes.get("weight.json") != model_hash
+            or descriptor.get("dem_kind") != spec.input_dem
+            or descriptor.get("correction_weight") != asdict(_matrix_correction_weight(model_hash))
+        ):
+            raise ValueError("Decoder case preprocessing does not match its matrix model")
     if case_id != identity_digest("decoder-case", material):
         raise ValueError("Decoder case digest does not match the stored model")
     return material
+
+
+def _check_matrix_manifest(material: dict, content: bytes) -> None:
+    view = material["view"]
+    spec = view["preprocessing"]
+    try:
+        manifest = json.loads(content, object_pairs_hook=_unique_object)
+        if not isinstance(manifest, dict) or canonical_json(manifest) != content:
+            raise ValueError("matrix manifest must be a canonical JSON object")
+    except (ValueError, TypeError) as error:
+        raise ValueError(f"Malformed matrix manifest: {error}") from error
+    if (
+        manifest.get("spec") != spec
+        or manifest.get("input_dem_sha256") != view[f"{spec['input_dem']}_dem_sha256"]
+        or manifest.get("num_detectors") != view["num_detectors"]
+        or manifest.get("num_observables") != view["num_observables"]
+        or content_digest(canonical_json(manifest.get("detector_map"))) != view["detector_map_sha256"]
+    ):
+        raise ValueError("Matrix manifest does not match decoder case input and detector map")
 
 
 def _case_parent(path: Path, *, create: bool = False) -> Path:
@@ -484,6 +517,8 @@ def save_case_artifacts(path: Path, bundle: CaseIdentity) -> dict:
         name: content_digest(content) for name, content in bundle.files.items()
     }:
         raise ValueError("Decoder case artifacts do not match their declared digests")
+    if "preprocessing" in material["view"]:
+        _check_matrix_manifest(material, bundle.files["weight.json"])
     cases = _case_parent(path, create=True)
     _collect_case_staging(cases)
     target = cases / id_prefix(case_id)
@@ -518,4 +553,6 @@ def read_case(path: Path, record: Mapping[str, Any], *, verify_artifacts: bool =
         raise ValueError(f"Mismatched committed decoder case identity at {directory}")
     if verify_artifacts:
         _verify_artifacts(directory, material["artifacts"])
+        if "preprocessing" in material["view"]:
+            _check_matrix_manifest(material, (directory / "weight.json").read_bytes())
     return dict(record)

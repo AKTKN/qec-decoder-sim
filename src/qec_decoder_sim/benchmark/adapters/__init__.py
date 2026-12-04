@@ -4,17 +4,25 @@ from __future__ import annotations
 
 import importlib
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from ...dem_manager import DemMatrixModel, DemMatrixSpec, build_dem_matrices
 from ..config import (
     CHROMOBIUS_STOCK,
     PAPER_RELAY,
     RELAY_METADATA,
     DecoderCase,
+    _digest,
     _freeze,
     _paper_relay,
 )
-from ..models import Decoder, DecoderDescriptor, DecoderFactory, PreparedView
+from ..models import (
+    Decoder,
+    DecoderDescriptor,
+    DecoderFactory,
+    PreparedView,
+    _matrix_correction_weight,
+)
 
 _BUILTINS = {
     "pymatching": "qec_decoder_sim.benchmark.adapters.pymatching:create_pymatching",
@@ -29,15 +37,24 @@ _BUILTINS = {
 class DecoderRequirements:
     decomposed: bool = False
     color_coordinates: bool = False
+    matrix_input: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.matrix_input) is not bool:
+            raise TypeError("matrix_input must be a boolean")
+
+    def __setstate__(self, state: list) -> None:
+        self.__init__(*state)
 
 
 @dataclass(frozen=True, slots=True)
 class DecoderSpec:
-    """Resolved native adapter parameters, independent of the circuit and scheduler."""
+    """Resolved adapter parameters and optional independent DEM preprocessing."""
 
     adapter: str
     parameters: Mapping[str, object] = field(default_factory=dict)
     metadata: tuple[str, ...] | None = None
+    preprocessing: DemMatrixSpec | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.adapter, str) or not self.adapter:
@@ -47,6 +64,11 @@ class DecoderSpec:
         object.__setattr__(self, "parameters", _freeze(self.parameters, "decoder parameters"))
         if self.metadata is not None:
             object.__setattr__(self, "metadata", tuple(self.metadata))
+        if self.preprocessing is not None and not isinstance(self.preprocessing, DemMatrixSpec):
+            raise TypeError("preprocessing must be a DemMatrixSpec")
+
+    def __setstate__(self, state: list) -> None:
+        self.__init__(*state)
 
 
 _REQUIREMENTS = {
@@ -74,16 +96,61 @@ def decoder_requirements(spec: DecoderSpec | DecoderCase) -> DecoderRequirements
     """Describe required model derivatives before compiling a decoder."""
     if spec.adapter == PAPER_RELAY:
         params = _paper_relay(spec.parameters, PAPER_RELAY)
-        return DecoderRequirements(decomposed=params["input_dem"] == "decomposed")
-    if spec.adapter in _REQUIREMENTS:
-        return _REQUIREMENTS[spec.adapter]
-    # Existing external factories received both artifacts. Explicit requirements opt into raw-only.
-    provided = getattr(
-        resolve_factory(spec.adapter), "requirements", DecoderRequirements(decomposed=True)
-    )
+        provided = DecoderRequirements(decomposed=params["input_dem"] == "decomposed")
+    elif spec.adapter in _REQUIREMENTS:
+        provided = _REQUIREMENTS[spec.adapter]
+    else:
+        # Existing external factories receive both artifacts by default.
+        provided = getattr(
+            resolve_factory(spec.adapter), "requirements", DecoderRequirements(decomposed=True)
+        )
     if not isinstance(provided, DecoderRequirements):
         raise TypeError(f"Invalid preparation requirements from {spec.adapter!r}")
+    if spec.preprocessing is not None:
+        if not provided.matrix_input:
+            raise ValueError(f"{spec.adapter} does not support matrix preprocessing")
+        if spec.preprocessing.input_dem == "decomposed":
+            return replace(provided, decomposed=True)
     return provided
+
+
+_MatrixCache = dict[tuple[str, DemMatrixSpec], DemMatrixModel]
+
+
+def _with_matrix_model(
+    view: PreparedView, preprocessing: DemMatrixSpec | None, *, cache: _MatrixCache | None = None
+) -> PreparedView:
+    """Attach the requested representation using a cache scoped to one prepared point."""
+    if preprocessing is None:
+        return view if view.matrix_model is None else replace(view, matrix_model=None)
+    if view.matrix_model is not None:
+        if view.matrix_model.spec != preprocessing:
+            raise ValueError("Prepared view matrix_model does not match the preprocessing spec")
+        return view
+    key = (view.mode, preprocessing)
+    model = cache.get(key) if cache is not None else None
+    if model is None:
+        selected = view.raw_dem if preprocessing.input_dem == "raw" else view.decomposed_dem
+        if selected is None:
+            raise ValueError(
+                f"Matrix preprocessing requires a strict decomposed DEM for {view.mode}"
+            )
+        model = build_dem_matrices(selected, spec=preprocessing, detector_map=view.detector_map)
+        if cache is not None:
+            cache[key] = model
+    return replace(view, matrix_model=model)
+
+
+def _check_matrix_decoder(
+    adapter: str, decoder: Decoder, descriptor: DecoderDescriptor, model: DemMatrixModel
+) -> None:
+    if descriptor.correction_weight != _matrix_correction_weight(model.model_hash):
+        raise ValueError(f"{adapter} correction_weight does not describe the prepared matrix model")
+    if descriptor.dem_kind != model.spec.input_dem:
+        raise ValueError(f"{adapter} dem_kind does not match the prepared matrix input DEM")
+    artifact = getattr(decoder, "weight_artifact", None)
+    if artifact is not None and _digest(artifact) != model.model_hash:
+        raise ValueError(f"{adapter} weight_artifact does not match the prepared matrix manifest")
 
 
 def compile_decoder(spec: DecoderSpec, view: PreparedView) -> Decoder:
@@ -93,12 +160,15 @@ def compile_decoder(spec: DecoderSpec, view: PreparedView) -> Decoder:
         raise ValueError(f"{spec.adapter} requires a strict decomposed DEM for view {view.mode}")
     if requirements.color_coordinates and not view.color_coordinates:
         raise ValueError(f"{spec.adapter} requires basis/color coordinates in view {view.mode}")
+    view = _with_matrix_model(view, spec.preprocessing)
     decoder = resolve_factory(spec.adapter)(view, spec.parameters)
     descriptor = getattr(decoder, "descriptor", None)
     if not isinstance(descriptor, DecoderDescriptor) or not callable(
         getattr(decoder, "decode_batch", None)
     ):
         raise TypeError(f"Decoder {spec.adapter} must supply a DecoderDescriptor and decode_batch")
+    if view.matrix_model is not None:
+        _check_matrix_decoder(spec.adapter, decoder, descriptor, view.matrix_model)
     requested = spec.metadata
     if requested is None and spec.adapter in _BUILTINS:
         requested = RELAY_METADATA if spec.adapter in ("relay_bp", PAPER_RELAY) else ()
@@ -114,4 +184,6 @@ def create_decoder(case: DecoderCase, view: PreparedView) -> Decoder:
     """Build one evaluation case against its selected view."""
     if case.mode != view.mode:
         raise ValueError(f"Decoder case {case.id} requires view {case.mode}, found {view.mode}")
-    return compile_decoder(DecoderSpec(case.adapter, case.parameters, case.metadata), view)
+    return compile_decoder(
+        DecoderSpec(case.adapter, case.parameters, case.metadata, case.preprocessing), view
+    )

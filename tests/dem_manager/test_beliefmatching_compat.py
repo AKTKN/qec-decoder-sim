@@ -45,6 +45,7 @@ def _assert_csc(actual, expected):
     assert actual.shape == expected.shape
     assert actual.dtype == expected.dtype
     assert actual.has_canonical_format
+    assert actual.data.flags.writeable
     for attr in ("indptr", "indices", "data"):
         np.testing.assert_array_equal(getattr(actual, attr), getattr(expected, attr))
 
@@ -100,7 +101,7 @@ def test_graphlike_edges_and_merged_hyperedges_keep_distinct_source_orders():
     )
     _assert_csc(model.hyperedge_to_edge_matrix, [[1, 0, 0], [1, 1, 0], [0, 0, 1]])
     np.testing.assert_array_equal(model.priors, [0.40625, 0.25, 0.5])
-    assert model.priors.dtype == np.float64
+    assert model.priors.dtype == np.float64 and model.priors.flags.writeable
     for edges, full in (
         (model.edge_check_matrix, model.check_matrix),
         (model.edge_observables_matrix, model.observables_matrix),
@@ -165,7 +166,7 @@ def test_partially_undecomposed_terms_keep_their_usable_edges_if_allowed():
     np.testing.assert_array_equal(model.priors, [0.125, 0.25])
     _assert_same_fields(legacy_wrapper(source), model)
     with pytest.raises(ValueError, match="not decomposed"):
-        legacy_wrapper(source, allow_undecomposed_hyperedges=False)
+        legacy_wrapper(source, decompose_errors=True, allow_undecomposed_hyperedges=False)
 
 
 @pytest.mark.parametrize("decompose", [False, True])

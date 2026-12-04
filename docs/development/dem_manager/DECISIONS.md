@@ -56,3 +56,22 @@
   extraction. PriorTilt supplies a comparison of mathematical conventions
   on alias-free, parity-unambiguous inputs. The guarded paper Relay code and
   original raw converter keep their existing source hashes.
+
+## DM03
+
+- The coordinator and each executor resolve models once per view and spec.
+  They verify the descriptor against the actual model. The spawn plan
+  carries source artifacts and resolved specs. Workers construct their own
+  matrix buffers. A case supplies its compiled view to identity generation.
+- The dataset case records the resolved spec and model hash in its view
+  metadata. `weight.json` stores the canonical manifest in the existing
+  artifact transaction. The selected DEM and detector map already have
+  durable artifacts. Existing case snapshots expose these bytes.
+- The fixed-run compatibility receipt ties the exact pre-manager benchmark
+  source list and reviewed post-upgrade snapshots to the legacy source
+  check. The surrounding continuation check still requires identical
+  canonical science, native environment and case/artifact descriptors.
+  External factory fingerprints are independently compared.
+- Fully qualified factories inside the simulator retain the existing external
+  package fingerprint contract. Their source inventory includes the entire
+  simulator package. The built-in aliases are the audited continuation paths.

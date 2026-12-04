@@ -64,6 +64,7 @@ include-package-data = false
 where = ["src"]
 
 [tool.setuptools.package-data]
+"qec_decoder_sim.benchmark" = ["legacy_dem_manager_sources.json"]
 "qec_decoder_sim.benchmark.providers" = ["GONG_LICENSE.txt"]
 "qec_decoder_sim.benchmark.providers._color_vendor" = ["LICENSE", "SOURCES.json"]
 "qec_decoder_sim.benchmark.adapters._paper_relay_vendor" = ["LICENSE*", "SOURCES.json"]
