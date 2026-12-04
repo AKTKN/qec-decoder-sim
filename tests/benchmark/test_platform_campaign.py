@@ -137,3 +137,15 @@ def test_campaign_dry_run_inventory_and_tamper_detection(tmp_path):
     bad.write_bytes(b"error(0.3) D0 L0")
     with pytest.raises(ValueError, match="checksum mismatch"):
         load_campaign_lock(plan.path)
+
+
+def test_pbs_auto_memory_respects_discovery_without_qstat(tmp_path):
+    from qec_decoder_sim.benchmark.runtime.resources import ResourceSnapshot
+    from qec_decoder_sim.campaign.execution import _execution
+
+    profile = _runtime(tmp_path / "runtime.yaml", cpus=2, pbs=True)
+    fallback_bytes = 2 * 1024**3
+    discovered = ResourceSnapshot(1, fallback_bytes, memory_is_fallback=True)
+    adjusted = _execution(profile, discovered)
+    assert adjusted.memory_limit == fallback_bytes
+    assert adjusted.cpus == 1

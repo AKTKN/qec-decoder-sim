@@ -53,9 +53,7 @@ def _execution(runtime: RuntimeProfile, allocation: ResourceSnapshot) -> Executi
     scheduler = runtime.scheduler
     if scheduler.kind == "pbs":
         cpus = min(selected.cpus or scheduler.cpus_per_node, allocation.cpu_limit)
-        memory = _scheduler_memory(scheduler.memory)
-        if not allocation.memory_is_fallback:
-            memory = min(memory, allocation.memory_limit)
+        memory = min(_scheduler_memory(scheduler.memory), allocation.memory_limit)
         selected = replace(
             selected, cpus=cpus, memory_limit=min(selected.memory_limit or memory, memory)
         )
