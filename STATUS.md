@@ -101,9 +101,11 @@ details the reference fixtures and the remaining compute-node gate.
 
 ## Editable reproduction configurations
 
-The `fix/configurable-reproduction` branch passed local wheel and simulated
-PBS checks with the edited Surface, Color and BB144 YAMLs. The planner uses
-the configured points, views and shot cap. Dataset comparisons use each
-case's committed settings and record differences from the published recipe.
+The editable reproduction workflow is integrated on `main`. Executable
+revision `e1506f4fb7aa7ef4853559b0fef55ad2af49be3c` passed local wheel and
+simulated PBS checks with the edited Surface, Color and BB144 YAMLs. The
+planner uses the configured points, views and shot cap. Dataset comparisons
+use each case's committed settings and record differences from the published
+recipe.
 The deployment status is `READY_FOR_CLUSTER_PILOT`.
 [Verification record](docs/development/cluster_reproduction/VERIFICATION_LOG.md#editable-reproduction-configurations--2026-12-04-jst)
