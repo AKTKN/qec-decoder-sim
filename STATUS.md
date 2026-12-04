@@ -122,3 +122,17 @@ The merged tree passed 660 tests on the tracked reproduction configurations.
 
 See the [integration handoff](docs/development/dem_manager/HANDOFF.md) and
 [verification status](docs/development/dem_manager/STATUS.md).
+
+## Platform integration
+
+The platform feature branch is **READY_FOR_CLUSTER_PILOT**. It owns the
+standalone decoder registry and API, catalog and portable DEM inputs, MERO
+matrix adapter, and common schema-4 local and PBS frontend. The final
+executable is `f4b618bd7cdbb4e4fcc904748b78d70f8e66c8e2`. The locally
+verified fixed-shot subset covers 24 points and 1,280,000 decoder rows.
+See the [verification and release receipts](docs/development/platform_integration/verification.md)
+and the [prepared campaign commands](docs/development/platform_integration/campaign.md).
+
+The offline deployment bundle and local PBS continuation checks passed.
+Actual compute-node scheduler validation awaits a working cluster login.
+Figure state is **AWAITING_USER_REVIEW**.
