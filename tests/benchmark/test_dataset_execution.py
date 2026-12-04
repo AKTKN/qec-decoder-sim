@@ -249,6 +249,27 @@ def test_partial_atom_rejects_missing_metadata_before_assembly():
     assert not admission.partial
 
 
+def test_writer_atom_owns_split_rows_without_retaining_the_task():
+    from qec_decoder_sim.benchmark import EvaluatedBatch
+    from qec_decoder_sim.benchmark.dataset.admission import _rekey_slice
+
+    truth = np.ones((1024, 1), dtype=bool)
+    predicted = np.zeros_like(truth)
+    weights = np.arange(1024, dtype=np.float64)
+    metadata = {"fixture.count": np.arange(1024, dtype=np.int32)}
+    batch = EvaluatedBatch("sample", "local", 0, DecoderBatch(predicted, weights, metadata), truth)
+    atom = _rekey_slice(batch, "stored", 768, 1024)
+    assert atom.decoder_case_id == "stored" and atom.count == 256
+    for column, source in (
+        (atom.actual_obs_value, truth),
+        (atom.decoder.estimated_obs_value, predicted),
+        (atom.decoder.correction_weight, weights),
+        (atom.decoder.metadata["fixture.count"], metadata["fixture.count"]),
+    ):
+        assert not np.shares_memory(column, source)
+        np.testing.assert_array_equal(column, source[768:])
+
+
 def test_preflight_checks_committed_segments_before_reporting_completion(tmp_path):
     spec = DatasetSpec.from_mapping(_mapping(tmp_path / "corrupt", shots=7)).select(
         decoders=["slow"],

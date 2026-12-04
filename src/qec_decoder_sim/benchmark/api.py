@@ -317,7 +317,7 @@ def _preflight_record(spec: ExperimentSpec, prepared: _PreparedRun) -> dict:
         "staging_path": str(spec.storage.scratch_directory or spec.storage.path),
         "package_origin": str(Path(__file__).resolve()),
         "environment": prepared.manifest["environment"],
-        "point_policies": {key: asdict(policy) for key, policy in prepared.policies.items()},
+        "point_policies": {key: policy.to_dict() for key, policy in prepared.policies.items()},
     }
 
 
@@ -606,7 +606,7 @@ def _runtime_plan(prepared: _PreparedRun, store: ParquetStore, revision: str | N
     path = store.path
     return {
         "revision": revision,
-        "point_policies": {key: asdict(value) for key, value in prepared.policies.items()},
+        "point_policies": {key: policy.to_dict() for key, policy in prepared.policies.items()},
         "storage": {
             "writer_bytes": store.writer_bytes,
             "row_group_bytes": store.row_group_bytes,

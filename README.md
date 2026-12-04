@@ -79,6 +79,28 @@ uses the historical original-prior installation.
 Relative paths resolve from the YAML directory. `execution.cpus` includes
 the coordinator. CPU and batching changes preserve physical sample identity.
 
+### Runtime allocation
+
+Omit these settings or use `auto` to size the worker pool, tasks and IPC result
+queue from the discovered CPU and memory allocation.
+
+```yaml
+execution:
+  cpus: auto
+  memory_limit: auto
+  tuning:
+    task_shots: auto
+    decoder_microbatch_shots: auto
+    max_in_flight_tasks: auto
+    ipc_buffer_bytes: auto
+```
+
+`execution.tuning.ipc_buffer_bytes` accepts a positive integer in bytes or a
+size using `B`, `KiB`, `MiB`, `GiB` or `TiB`. It sets a memory reservation limit for outstanding
+results. A `64MiB` cap reproduces the previous queue limit for comparisons.
+The [PBS runtime guide](docs/development/package_first/PBS.md#ipc-budget-and-task-sizing)
+shows a 96-CPU example, plan diagnostics and continuation commands.
+
 ## Portable campaigns
 
 Schema 4 prepares builtin and catalog sources for the same installed local

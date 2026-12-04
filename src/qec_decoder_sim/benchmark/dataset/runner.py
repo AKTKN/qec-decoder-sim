@@ -195,7 +195,7 @@ def _preflight_prepared(
                     "point_store_id": prepared.identity.point_store_id,
                     "path": str(path),
                     "cases": decisions,
-                    "runtime_plan": asdict(runtime),
+                    "runtime_plan": runtime.to_dict(),
                     "max_additional_decoder_rows": expected_rows,
                     "planning_storage_bytes": estimate + (128 * _MIB if active else 0),
                 }
@@ -432,7 +432,7 @@ def _run_point(
         observations["observed_data_generation"] = observations.pop("durable_generation")
         store.set_runtime(
             {
-                "plan": asdict(runtime),
+                "plan": runtime.to_dict(),
                 "decision_reserve_bytes": decision_memory,
                 "observations": observations,
                 "writer_peak_buffered_bytes": store.peak_buffered_bytes,

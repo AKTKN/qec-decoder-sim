@@ -37,7 +37,10 @@ from qec_decoder_sim.benchmark.serial import PointExecutor, PointPlan, TaskResul
 _GIB = 1024**3
 
 
-def _synthetic_plan(cap, case_ids, *, n_workers, in_flight, task=1, width=0):
+def _synthetic_plan(
+    cap, case_ids, *, n_workers, in_flight, task=1, width=0, ipc=None, memory=48 * _GIB,
+    microbatch=1,
+):
     plan = SimpleNamespace(
         sample_set_id="mock-sample",
         sampling=SamplingSpec(cap, 10),
@@ -47,8 +50,8 @@ def _synthetic_plan(cap, case_ids, *, n_workers, in_flight, task=1, width=0):
         CaseResources(case_id, "synthetic", 4, 1, width, 0, 4096, True, bool(width), width + 80)
         for case_id in case_ids
     )
-    tuning = ExecutionTuning(task, 1, in_flight)
-    resources = ResourceSnapshot(cpu_limit=n_workers + 1, memory_limit=48 * _GIB)
+    tuning = ExecutionTuning(task, microbatch, in_flight, ipc_buffer_bytes=ipc)
+    resources = ResourceSnapshot(cpu_limit=n_workers + 1, memory_limit=memory)
     policy = plan_resources(
         ExecutionSpec(tuning=tuning), task_profiles=profiles, snapshot=resources
     )
@@ -164,7 +167,98 @@ def test_delayed_first_result_keeps_successors_charged_and_range_lazy(monkeypatc
     assert sum(event["discarded_rows"] for event in completed) == slots - 1
     assert max(event.get("reserved_bytes", 0) for event in events) == policy.result_bytes
     assert max(event.get("in_flight", 0) for event in events) == slots
-    assert any(event["event"] == "backpressure" for event in events)
+    [pressure] = [e for e in events if e["event"] == "backpressure"]
+    assert pressure["reason"] == "no_result_capacity"
+    [summary] = [e for e in events if e["event"] == "backpressure_totals"]
+    assert summary["counts"] == {"no_result_capacity": 256}
+
+
+@pytest.mark.parametrize(("ipc", "slots"), [(64 * 2**20, 8), (None, 190), (2 * _GIB, 190)])
+def test_fixed_tasks_fill_large_allocation_queue_with_real_reservations(monkeypatch, ipc, slots):
+    cases = ("wide:xyz",)
+    size = 16384
+    budget = 193 * size + 7
+    plan, policy = _synthetic_plan(
+        budget, cases, n_workers=95, in_flight=None, task=size, width=73, ipc=ipc,
+        memory=350 * _GIB,
+    )
+    # Use lightweight fake reports. Admission still charges the full declared width.
+    _script_executor(monkeypatch, plan.sample_set_id)
+    events, ranges = [], []
+
+    def consume(result):
+        [batch] = result.batches
+        ranges.append((batch.shot_start, batch.shot_stop))
+
+    workers.execute_point(
+        plan, policy, [(0, budget, cases)], consume, ordered=True, on_event=events.append
+    )
+    first_delivery = next(i for i, event in enumerate(events) if event["event"] == "completed")
+    first_wave = [event for event in events[:first_delivery] if event["event"] == "submitted"]
+    assert len(first_wave) == policy.ipc_target_slots == slots
+    for index, event in enumerate(first_wave, start=1):
+        assert event["in_flight"] == index
+        assert event["reserved_bytes"] == index * policy.reserved_result_bytes(size, cases)
+    [pressure] = [e for e in events if e["event"] == "backpressure"]
+    assert pressure["reason"] == ("fixed_task_capacity" if slots == 8 else "max_in_flight_tasks")
+    assert max(e.get("reserved_bytes", 0) for e in events) <= policy.result_bytes
+    assert [start for start, _ in ranges] == list(range(0, budget, size))
+    assert ranges[-1][1] - ranges[-1][0] == 7
+
+
+def test_auto_sizes_grow_within_queue_share_and_use_the_live_roster(monkeypatch):
+    cases = ("fast:xyz", "slow:xyz")
+    budget = 18_451
+    plan, policy = _synthetic_plan(
+        budget, cases, n_workers=3, in_flight=6, task=None, width=128, ipc=3 * 2**20
+    )
+    attempts = _script_executor(monkeypatch, plan.sample_set_id, width=128)
+    events, accepted = [], dict.fromkeys(cases, 0)
+
+    def consume(result):
+        for batch in result.batches:
+            assert batch.shot_start == accepted[batch.decoder_case_id]
+            accepted[batch.decoder_case_id] = batch.shot_stop
+
+    workers.execute_point(
+        plan, policy, [(0, budget, cases)], consume, ordered=True, on_event=events.append,
+        active_case=lambda case: case == cases[1] or accepted[case] < 2048,
+    )
+    assert len(attempts) == 1
+    assert accepted[cases[1]] == budget
+    submitted = [event for event in events if event["event"] == "submitted"]
+    assert max(event["in_flight"] for event in submitted) == policy.ipc_target_slots == 6
+    assert max(event["reserved_bytes"] for event in submitted) <= policy.result_bytes
+    assert submitted[0]["stop"] == 16
+    assert 0 < submitted[-1]["stop"] - submitted[-1]["start"] < 256
+    for roster in (cases, cases[1:]):
+        counts = [e["stop"] - e["start"] for e in submitted if e["case_ids"] == roster]
+        share = policy.result_bytes // policy.ipc_target_slots
+        assert all(policy.reserved_result_bytes(count, roster) <= share for count in counts)
+        assert max(counts) == policy.result_capacity_shots(roster, share) // 256 * 256
+
+
+def test_calibration_can_still_fill_a_native_batch_above_the_queue_share(monkeypatch):
+    cases = ("wide:xyz",)
+    plan, policy = _synthetic_plan(
+        1027, cases, n_workers=3, in_flight=6, task=None, width=4096, ipc=2 * 2**20,
+        microbatch=None,
+    )
+    _script_executor(monkeypatch, plan.sample_set_id)
+    events = []
+    workers.execute_point(
+        plan, policy, [(0, 1027, cases)], lambda _: None, ordered=True, on_event=events.append,
+    )
+    sizes = policy.microbatch_shots[cases[0]]
+    share = policy.result_bytes // policy.ipc_target_slots
+    share_shots = policy.result_capacity_shots(cases, share)
+    assert share_shots < max(sizes)
+    calibration = [e for e in events if e["event"] == "calibration"]
+    assert tuple(e["tested_size"] for e in calibration) == sizes
+    assert calibration[-1]["complete"]
+    steady = [e for e in events[events.index(calibration[-1]) + 1:] if e["event"] == "submitted"]
+    assert all(0 < e["stop"] - e["start"] <= share_shots for e in steady)
+    assert max(e.get("reserved_bytes", 0) for e in events) <= policy.result_bytes
 
 
 @pytest.mark.parametrize("failure", ["submit", "result"])

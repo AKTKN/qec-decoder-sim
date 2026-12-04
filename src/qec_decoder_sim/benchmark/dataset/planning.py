@@ -59,7 +59,7 @@ class PreparedDatasetPoint:
         # reserve partial atoms, ownership copies and statistics scratch.
         decision_rows = min(DECISION_SHOTS, spec.policy.max_shots)
         atom_bytes = sum(
-            DECISION_SHOTS * (6 * profile.result_bytes_per_shot + 8) + profile.result_fixed_bytes
+            DECISION_SHOTS * (profile.reserved_result_bytes_per_shot + 8) + profile.result_fixed_bytes
             for profile in profiles
         )
         staging = spec.storage.scratch_directory

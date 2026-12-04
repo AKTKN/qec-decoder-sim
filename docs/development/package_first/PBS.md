@@ -63,6 +63,99 @@ submission directory for the exact arguments, scheduler ID and logs.
 Paths with spaces stay single arguments. Use scheduler-supported shared
 paths for the job script and logs.
 
+## IPC budget and task sizing
+
+Leave execution settings on `auto` for the requested allocation to be used
+subject to job, affinity, cgroup and host limits at execution time. This
+runtime profile requests one 96-CPU node with 350 GiB of memory. Set the
+storage path to the durable dataset directory.
+
+```yaml
+schema_version: 1
+storage:
+  path: /shared/qec/results
+execution:
+  cpus: auto
+  memory_limit: auto
+  tuning:
+    task_shots: auto
+    decoder_microbatch_shots: auto
+    max_in_flight_tasks: auto
+    ipc_buffer_bytes: auto
+scheduler:
+  kind: pbs
+  cpus_per_node: 96
+  memory: 350gb
+  walltime: "02:00:00"
+  environment:
+    kind: conda
+    name: qec-decoder-sim
+```
+
+The auto budget starts at one eighth of the usable memory, nominally
+43.75 GiB here. The planner can clip it to leave room for more workers
+or increase it to admit enough explicitly sized tasks. One CPU is
+reserved for the coordinator in multiprocessing runs. The default
+in-flight window is twice the worker count. Auto task sizing uses
+its timing target, the writer's task capacity and a per-slot share of
+the IPC budget. The planner reduces the target slot count if the
+full roster at minimum task size cannot fill the window.
+
+Set `execution.tuning.ipc_buffer_bytes` to a positive integer in bytes
+or a size such as `2GiB`, `4GiB` or `64MiB`. An explicit cap reserves
+room in the memory plan. Allocation of result memory happens as tasks
+run. A fixed `task_shots` must fit both an empty IPC queue and the writer
+capacity. A low cap can limit concurrent tasks even when more workers
+fit the allocation. Writer buffering still follows `storage.tuning`.
+
+Preflight reports `result_bytes`, `requested_ipc_buffer_bytes` (null for
+auto), `workers`, `max_in_flight_tasks`, `ipc_target_slots`, full-roster
+`task_capacity_shots` and `fair_share_task_shots` for auto-sized tasks.
+Point summaries record the actual plan, peak reserved bytes, peak
+in-flight task count and backpressure counts by cause. The counts are
+refill attempts that met a limit. The count-limit tally uses known work
+without reading ahead. `ordered_wait_seconds` sums coordinator wall time
+inside successful oldest-future retrievals. It includes worker completion
+and IPC wait. `writer_seconds` is synchronous result delivery time,
+including any checkpoints triggered during delivery. It excludes final
+flush and compaction. Sampled process-tree RSS can count shared pages
+in more than one process.
+
+### Update the simulator and continue a prepared campaign
+
+After the previous jobs have stopped, build a simulator wheel from the
+updated checkout on a build host and transfer it to the cluster.
+
+```sh
+python -m pip wheel --no-deps --wheel-dir /shared/qec/wheels "$SIM"
+conda activate qec-decoder-sim
+python -m pip install --no-deps --force-reinstall /shared/qec/wheels/qec_decoder_sim-0.1.0-py3-none-any.whl
+python -m pip check
+```
+
+Keep the existing prepared lock, native decoder installations and durable
+storage path. Edit a copy of the runtime profile for the next launch. If
+the profile names a strict deployment receipt, refresh that receipt for the
+updated installation. Preflight and render fresh scripts so they bind the
+updated runtime hash.
+
+```sh
+lock="$PWD/work/prepared/benchmark.lock.json"
+runtime="$PWD/runtime.resume.pbs.yaml"
+jobs="$PWD/work/jobs/ipc-resume-2"
+qec-benchmark preflight --lock "$lock" --runtime "$runtime"
+qec-benchmark submit --lock "$lock" --runtime "$runtime" --shard "$SHARD" \
+  --attempt 2 --dry-run --output "$jobs"
+qsub -o "$jobs/$SHARD.out" -e "$jobs/$SHARD.err" "$jobs/$SHARD.pbs"
+```
+
+Set `SHARD` to the full `point_store_id` from preflight. The standard
+launcher commands below can also render and submit the new attempt. To
+compare budgets, use separate fresh dataset paths and identical prepared
+inputs, shot limits and writer settings. Regenerate the scripts for each
+profile. Set `ipc_buffer_bytes` to `64MiB`, `auto`, or a larger explicit
+cap that fits the allocation.
+
 ## Continue and retry
 
 Use a new attempt after inspecting the previous scheduler jobs. With an

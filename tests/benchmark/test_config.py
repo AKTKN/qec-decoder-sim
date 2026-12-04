@@ -75,7 +75,33 @@ def test_yaml_paths_and_manual_values(baseline, tmp_path, monkeypatch):
     assert spec.execution.tuning.task_shots == 8192
     assert spec.execution.tuning.decoder_microbatch_shots == 16
     assert spec.execution.tuning.max_in_flight_tasks is None
+    assert spec.execution.tuning.ipc_buffer_bytes is None
     assert json.loads(json.dumps(spec.to_dict(), allow_nan=False)) == spec.to_dict()
+
+
+@pytest.mark.parametrize("value", ["2GiB", "2048MiB", 2**31])
+def test_normalized_execution_ipc_budget_roundtrips(baseline, value):
+    baseline["execution"] = {
+        "cpus": 8,
+        "memory_limit": "24GiB",
+        "tuning": {
+            "task_shots": 137,
+            "decoder_microbatch_shots": 16,
+            "max_in_flight_tasks": 8,
+            "ipc_buffer_bytes": value,
+        },
+    }
+    spec = ExperimentSpec.from_mapping(baseline)
+    baseline["execution"] = yaml.safe_load(yaml.safe_dump(spec.to_dict()["execution"]))
+    assert baseline["execution"]["tuning"]["ipc_buffer_bytes"] == 2**31
+    assert ExperimentSpec.from_mapping(baseline).execution == spec.execution
+
+
+@pytest.mark.parametrize("value", [True, False, 0, -1, 0.5, "0GiB", "512MB", "2.5GiB"])
+def test_invalid_ipc_buffer_sizes_have_field_context(baseline, value):
+    baseline["execution"]["tuning"] = {"ipc_buffer_bytes": value}
+    with pytest.raises(ValueError, match=r"execution\.tuning\.ipc_buffer_bytes"):
+        ExperimentSpec.from_mapping(baseline)
 
 
 def test_configuration_identity_separates_science_and_tuning(baseline):
@@ -85,7 +111,10 @@ def test_configuration_identity_separates_science_and_tuning(baseline):
     reordered["experiment"]["modes"].reverse()
     reordered["decoders"].reverse()
     reordered["experiment"]["name"] = "new label"
-    reordered["execution"] = {"cpus": 8, "tuning": {"task_shots": 137}}
+    reordered["execution"] = {
+        "cpus": 8,
+        "tuning": {"task_shots": 137, "ipc_buffer_bytes": "64MiB"},
+    }
     reordered["storage"] = {"path": "/tmp/alternate", "checkpoint_interval": "1s"}
     assert ExperimentSpec.from_mapping(reordered).science_id == original.science_id
 

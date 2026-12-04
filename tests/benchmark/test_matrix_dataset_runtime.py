@@ -23,7 +23,7 @@ _PRECISION = 0.12
 _WRITER_BYTES = 128 * 1024
 
 
-def _spec(path, scratch, *, cpus, task, microbatch):
+def _spec(path, scratch, *, cpus, task, microbatch, ipc="auto"):
     parameters = {"pre_iter": 1, "num_sets": 0, "set_max_iter": 0}
     return DatasetSpec.from_mapping(
         {
@@ -58,7 +58,10 @@ def _spec(path, scratch, *, cpus, task, microbatch):
             ],
             "execution": {
                 "cpus": cpus,
-                "tuning": {"task_shots": task, "decoder_microbatch_shots": microbatch},
+                "tuning": {
+                    "task_shots": task, "decoder_microbatch_shots": microbatch,
+                    "ipc_buffer_bytes": ipc,
+                },
             },
             "storage": {
                 "path": str(path),
@@ -130,7 +133,7 @@ def test_matrix_and_raw_native_adaptive_stops_resume_and_extend(tmp_path):
     scratch = tmp_path / "scratch"
     scratch.mkdir()
     cpus = min(3, discover_resources().cpu_limit)
-    fixed = _spec(tmp_path / "fixed", scratch, cpus=cpus, task=107, microbatch=13)
+    fixed = _spec(tmp_path / "fixed", scratch, cpus=cpus, task=107, microbatch=13, ipc="64MiB")
     events = []
     fixed_result = run_dataset(fixed, on_progress=events.append)
     assert fixed_result.complete and fixed_result.decoder_rows == 2 * _CAP
@@ -165,7 +168,7 @@ def test_matrix_and_raw_native_adaptive_stops_resume_and_extend(tmp_path):
     for rows in reference.values():
         np.testing.assert_array_equal(rows["truth"], original_truth)
 
-    adaptive = _spec(tmp_path / "adaptive", scratch, cpus=1, task=137, microbatch=7)
+    adaptive = _spec(tmp_path / "adaptive", scratch, cpus=1, task=137, microbatch=7, ipc="64MiB")
     seed = run_dataset(adaptive, decoders=["raw"], policy=replace(adaptive.policy, max_shots=7))
     reader = open_dataset(seed.path)
     assert seed.complete and seed.decoder_rows == 7
@@ -202,7 +205,10 @@ def test_matrix_and_raw_native_adaptive_stops_resume_and_extend(tmp_path):
         execution=replace(
             adaptive.execution,
             cpus=min(2, cpus),
-            tuning=replace(adaptive.execution.tuning, task_shots=101, decoder_microbatch_shots=19),
+            tuning=replace(
+                adaptive.execution.tuning, task_shots=101, decoder_microbatch_shots=19,
+                ipc_buffer_bytes=None,
+            ),
         ),
     )
     continued_events = []
@@ -253,6 +259,7 @@ def test_matrix_and_raw_native_adaptive_stops_resume_and_extend(tmp_path):
     progress = load_progress(point_root, dataset=True)
     runtime = progress["runtime"]
     assert runtime["observations"]["logging_level"] == "summary"
+    assert runtime["plan"]["requested_ipc_buffer_bytes"] is None
     assert runtime["observations"]["peak_reserved_result_bytes"] <= runtime["plan"]["result_bytes"]
     assert runtime["writer_peak_buffered_bytes"] <= _WRITER_BYTES
     assert sum(segment["rows"] for segment in progress["segments"]) == sum(final_caps.values())

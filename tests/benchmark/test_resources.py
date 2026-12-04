@@ -15,6 +15,7 @@ from qec_decoder_sim.benchmark.runtime.resources import (
 )
 
 MIB = 2**20
+GIB = 2**30
 MATCHING = CaseResources("matching:xyz", "pymatching", 720, 1, 0, 24 * MIB, 1000, True)
 RELAY = CaseResources("relay:xyz", "relay_bp", 720, 1, 5, 24 * MIB, 512_000, True, 2)
 MACHINE = ResourceSnapshot(8, 2048 * MIB)
@@ -156,7 +157,7 @@ def test_overrides_are_respected_or_rejected_before_execution():
             snapshot=MACHINE,
             task_profiles=CASES,
         )
-    with pytest.raises(ValueError, match="bounded IPC"):
+    with pytest.raises(ValueError, match="task_shots.*writer capacity"):
         plan_resources(
             ExecutionSpec(tuning=ExecutionTuning(task_shots=10_000_000)),
             snapshot=MACHINE,
@@ -209,3 +210,113 @@ def test_writer_budget_also_caps_a_task():
     assert plan.result_capacity_shots((case.case_id,)) == 11
     with pytest.raises(ValueError, match="writer buffer"):
         plan_resources(ExecutionSpec(), task_profiles=(case,), snapshot=MACHINE, writer_bytes=1024)
+
+
+def test_large_allocation_fits_default_slots_for_the_wide_result_witness():
+    # Ten metadata fields contribute 73 bytes per shot and 5 KiB of fixed overhead.
+    case = replace(MATCHING, metadata_bytes_per_shot=73, num_metadata_fields=10)
+    allocation = ResourceSnapshot(96, 350 * GIB)
+    cases = (case.case_id,)
+    auto = plan_resources(ExecutionSpec(), task_profiles=(case,), snapshot=allocation)
+    assert auto.workers == 95
+    assert auto.max_in_flight_tasks == auto.ipc_target_slots == 190
+    assert auto.result_bytes == allocation.memory_limit // 8
+    task_bytes = auto.reserved_result_bytes(16384, cases)
+    assert task_bytes == 8_168_448
+    assert auto.result_bytes >= 190 * task_bytes
+    assert auto.to_dict()["fair_share_task_shots"] >= 16384
+    assert auto.writer_bytes == 64 * MIB
+
+    for cap, slots in ((64 * MIB, 8), (2 * GIB, 190)):
+        tuning = ExecutionTuning(task_shots=16384, ipc_buffer_bytes=cap)
+        plan = plan_resources(
+            ExecutionSpec(tuning=tuning), task_profiles=(case,), snapshot=allocation,
+        )
+        assert plan.workers == 95 and plan.max_in_flight_tasks == 190
+        assert plan.result_bytes == plan.requested_ipc_buffer_bytes == cap
+        assert plan.ipc_target_slots == min(190, cap // task_bytes) == slots
+        assert plan.to_dict()["fair_share_task_shots"] is None
+        if slots < 95:
+            assert any("IPC budget limits" in reason for reason in plan.reasons)
+
+
+@pytest.mark.parametrize(("memory", "workers"), [(2 * GIB, 8), (4 * GIB, 19)])
+def test_auto_ipc_yields_memory_to_resident_workers(memory, workers):
+    plan = plan_resources(
+        ExecutionSpec(), task_profiles=CASES, snapshot=ResourceSnapshot(96, memory),
+        parent_bytes=128 * MIB,
+    )
+    minimum_worker_bytes = plan.worker_model_bytes + RELAY.scratch_bytes_per_shot
+    available = memory * 9 // 10 - plan.parent_bytes - 2 * plan.writer_bytes
+    assert available // minimum_worker_bytes == plan.workers == workers
+    assert (available - memory // 8) // minimum_worker_bytes < workers
+    assert plan.result_bytes == available - workers * minimum_worker_bytes
+    assert plan.scratch_bytes_per_worker >= RELAY.scratch_bytes_per_shot
+    assert plan.parent_bytes + 2 * plan.writer_bytes + plan.result_bytes + workers * (
+        plan.worker_model_bytes + plan.scratch_bytes_per_worker
+    ) <= memory * 9 // 10
+
+
+def test_fixed_task_above_legacy_cap_can_raise_auto_budget_for_useful_slots():
+    case = replace(MATCHING, model_bytes=0, metadata_bytes_per_shot=118)
+    tuning = ExecutionTuning(task_shots=100_000)
+    plan = plan_resources(
+        ExecutionSpec(tuning=tuning), task_profiles=(case,),
+        snapshot=ResourceSnapshot(9, 2 * GIB), writer_bytes=24 * MIB, parent_bytes=128 * MIB,
+    )
+    result = plan.reserved_result_bytes(tuning.task_shots, (case.case_id,))
+    assert result > 64 * MIB
+    assert plan.workers == plan.ipc_target_slots == 8
+    assert plan.result_bytes == 8 * result > plan.memory_limit // 8
+    assert plan.task_shots == tuning.task_shots
+    with pytest.raises(ValueError, match="ipc_buffer_bytes=.*cannot fit task_shots"):
+        plan_resources(
+            ExecutionSpec(tuning=replace(tuning, ipc_buffer_bytes=64 * MIB)),
+            task_profiles=(case,), snapshot=MACHINE, parent_bytes=128 * MIB,
+        )
+
+
+def test_serial_budget_charges_native_construction_and_model_once():
+    # Retained bytes include the isolated native process and its model buffers.
+    native = replace(
+        RELAY, adapter="tesseract_upstream_matrix", model_bytes=1100 * MIB,
+        construction_extra_bytes=300 * MIB, scratch_bytes_per_shot=20 * MIB,
+        microbatch_capable=True,
+    )
+    plan = plan_resources(
+        ExecutionSpec(cpus=1, tuning=ExecutionTuning(decoder_microbatch_shots=16)),
+        task_profiles=(native,), snapshot=MACHINE, parent_bytes=220 * MIB,
+    )
+    assert plan.workers == 0 and plan.ipc_target_slots == 1
+    assert plan.microbatch_shots[native.case_id] == (16,)
+    assert plan.scratch_bytes_per_worker == 320 * MIB
+    assert (
+        plan.parent_bytes + 2 * plan.writer_bytes + plan.result_bytes + native.model_bytes
+        + plan.cache_bytes + plan.scratch_bytes_per_worker
+    ) == plan.memory_limit * 9 // 10
+    with pytest.raises(ValueError, match="ipc_buffer_bytes=.*exceeds available memory"):
+        plan_resources(
+            ExecutionSpec(tuning=ExecutionTuning(ipc_buffer_bytes=GIB)),
+            task_profiles=(native,), snapshot=MACHINE, parent_bytes=plan.parent_bytes,
+        )
+
+
+def test_explicit_ipc_and_in_flight_limits_are_independent():
+    caps = {"decoder_microbatch_shots": 1, "max_in_flight_tasks": 1, "ipc_buffer_bytes": MIB}
+    plan = plan_resources(
+        ExecutionSpec(tuning=ExecutionTuning(**caps)), task_profiles=CASES, snapshot=MACHINE,
+    )
+    assert plan.workers == 7 and plan.ipc_target_slots == plan.max_in_flight_tasks == 1
+    assert plan.result_bytes == MIB
+    assert any("max_in_flight_tasks limit" in reason for reason in plan.reasons)
+    for cap in (True, 0, -1, "4GiB"):
+        with pytest.raises(ValueError, match="ipc_buffer_bytes must be a positive integer"):
+            plan_resources(
+                ExecutionSpec(tuning=ExecutionTuning(ipc_buffer_bytes=cap)),
+                task_profiles=CASES, snapshot=MACHINE,
+            )
+    with pytest.raises(ValueError, match="cannot fit one shot"):
+        plan_resources(
+            ExecutionSpec(tuning=ExecutionTuning(ipc_buffer_bytes=4096)),
+            task_profiles=CASES, snapshot=MACHINE,
+        )

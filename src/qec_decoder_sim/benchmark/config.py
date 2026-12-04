@@ -294,6 +294,7 @@ class ExecutionTuning:
     task_shots: int | None = None
     decoder_microbatch_shots: int | None = None
     max_in_flight_tasks: int | None = None
+    ipc_buffer_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -778,13 +779,18 @@ def _auto(mapping: Mapping[str, Any], key: str, field: str, parse: Any) -> Any:
 
 def _execution(value: Any) -> ExecutionSpec:
     execution = _mapping(value, "execution", optional=("cpus", "memory_limit", "tuning"))
-    fields = tuple(ExecutionTuning.__dataclass_fields__)
+    fields = ("task_shots", "decoder_microbatch_shots", "max_in_flight_tasks", "ipc_buffer_bytes")
     tuning = _mapping(execution.get("tuning", {}), "execution.tuning", optional=fields)
     return ExecutionSpec(
         cpus=_auto(execution, "cpus", "execution", _int),
         memory_limit=_auto(execution, "memory_limit", "execution", _bytes),
         tuning=ExecutionTuning(
-            **{key: _auto(tuning, key, "execution.tuning", _int) for key in fields}
+            task_shots=_auto(tuning, "task_shots", "execution.tuning", _int),
+            decoder_microbatch_shots=_auto(
+                tuning, "decoder_microbatch_shots", "execution.tuning", _int
+            ),
+            max_in_flight_tasks=_auto(tuning, "max_in_flight_tasks", "execution.tuning", _int),
+            ipc_buffer_bytes=_auto(tuning, "ipc_buffer_bytes", "execution.tuning", _bytes),
         ),
     )
 
