@@ -12,7 +12,7 @@
 | Phase | Status |
 | --- | --- |
 | DM00 | Verified baseline, audit and continuation fixtures |
-| DM01 | Pending |
+| DM01 | Verified standalone conversion and joint distribution |
 | DM02 | Pending |
 | DM03 | Pending |
 | DM04 | Pending |

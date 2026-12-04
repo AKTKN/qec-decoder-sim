@@ -32,3 +32,15 @@
   shots per point and eight CPUs including the coordinator, with a smaller
   BB144 cap. Capture matrix sizes, input/model hashes, native runtime, and
   process memory, alongside independently replayed results.
+
+## DM01
+
+- Model identity hashes canonical JSON containing the ordered array digests
+  and exact input digest. The explicit-map marker distinguishes caller-supplied
+  full IDs from a local identity map. Conflicts count changes to the retained
+  observable support during the flattened detector-only conversion.
+- CSR accessors create fresh wrappers backed by the model's immutable buffers.
+  Consumers can obtain writable SciPy copies. The separate sparse matrices
+  and their effective priors identify a correction domain. In the evaluator,
+  selected endpoints contribute signed infinity and a mixed-sign infinite
+  sum raises an error.

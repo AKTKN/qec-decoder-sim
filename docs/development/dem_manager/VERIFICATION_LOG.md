@@ -52,3 +52,44 @@ agents completed their read-only and ignored-output assignments.
 
 The tracked fixture tool passed Ruff. Its reviewed copy rechecked all five
 official fixtures on unchanged main and preserved the exact prefixes.
+
+## DM01 · Standalone model
+
+Starting revision `1388ecf3623d11a9654b64024673663f94046f26`. The
+review snapshot in `dm01/core.json` contains matching before/after hashes
+for the manager, core tests, and frozen legacy converter.
+
+- `python -m pytest -q -rs --tb=short -p no:cacheprovider tests/dem_manager tests/benchmark/test_dem.py`
+  exited 0 with 45 passes and zero failures or skips. This includes the
+  verifier's 37 independent tests. They compare finite joint probability
+  masses using rational arithmetic, independently compute parity products
+  at high precision, replay correlated Stim error vectors, and check
+  source ordering, sparse ownership, and endpoint scoring.
+- The standalone blocked-import subprocess constructed a model with the
+  benchmark and all decoder modules blocked. The official native Relay F64
+  probe consumed the model's read-only H and priors and reproduced the
+  nonzero test syndrome. Ruff and format checks passed. No pre-existing
+  benchmark file changed in this phase.
+
+For Gong BB144 at p=0.003 and 12 rounds, raw `none` matched the legacy
+ordered CSR arrays and priors exactly. Conversion times and peak process RSS
+are from independent, separate Python processes. Retained bytes include
+sparse arrays, priors, lineage, map and manifest.
+
+| View | D / K | Columns raw → merged | H/O nnz raw → merged | Retained bytes raw → merged | Build time raw / merged | Peak RSS raw / merged |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| XYZ | 1,728 / 12 | 69,912 → 67,752 | 399,960 / 130,535 → 391,320 / 128,095 | 3,848,708 → 3,776,047 | 0.841 / 0.936 s | 161.00 / 168.32 MiB |
+| Z-only | 936 / 12 | 10,368 → 8,784 | 35,424 / 20,868 → 30,672 / 18,184 | 489,780 → 439,946 | 0.099 / 0.091 s | 92.02 / 92.25 MiB |
+
+The merged hashes are
+`38f9d4300ed64b33649d10900e7cb02fcb313ec5c5d2b3e7d29db8e70c449f5b`
+(XYZ) and
+`91eb790b62b671e944d86b6f7e054c921157c8da4774ee3230e77f8453770332`
+(Z-only). Raw and merged manifests are in
+`dm01-verify/frozen-bb144-*.json`. These measurements cover local conversion.
+
+The read-only reviewer matched the frozen source digests, reran all 41 new
+tests, and checked 64 independently generated decomposed models against
+native Stim replay, including zero dimensions and pickled model ownership.
+A second probe verified the smallest positive binary64 subnormal and the
+nearest binary64 value below one. The review reported no blocking findings.
