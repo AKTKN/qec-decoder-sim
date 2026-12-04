@@ -157,3 +157,16 @@ with pip. Schema-4 preparation records the current case implementations,
 and the shell launcher prepares and submits generic PBS campaigns. The
 extended archive remains available for reproducing its historical cases.
 [Installation](docs/development/package_first/INSTALL.md) · [PBS workflow](docs/development/package_first/PBS.md)
+
+## Lee tri-optimal catalog input
+
+The catalog bridge recognizes the Chromobius coordinate declaration for
+`color/666/color-code-stim-tri-optimal` from catalog provider
+`color_code_stim_tri_optimal` and Lee source revision
+`0eb35935c1e5ff30ba3db9def30a9d35bca2f16d`. It checks each fourth
+coordinate against the declared detector basis and derives ordered colors.
+
+Prepare the source with the matching catalog feature revision or load its
+verified portable lock. `prepare_view(source, "full", color_coordinates=True)`
+keeps the raw DEM, full detector ordering and source observable labels. The
+recorded annotation authority is scoped to the pinned tri-optimal recipe.
