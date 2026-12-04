@@ -364,3 +364,37 @@ working copy. The status closure records `AWAITING_USER_REVIEW`.
 The user explicitly approved the published P08 result in the follow-up
 conversation. [STATUS.md](../../STATUS.md) records `ACCEPTED` for the report
 published at `7c9f8c83f0d6de55332c55650cfd10b266f760e7`.
+
+## BeamSearch package boundary · 2026-12-04 JST
+
+The feature branch is based on `ca3bab60a13f770c4afc274ccc0d0cd25d006d2f`.
+The local wheel build used `conda run --no-capture-output -n qec-decoder-sim`
+with `python -I -m build --wheel --no-isolation`. The source manifest SHA-256
+is `872433007a322345db183f3420535d4d554c22afa398b8dff8bebb0453e93caf`.
+The simulator wheel SHA-256 is
+`a6e0d124fd335aa7c80b40c8ad42e6612f8a89cf21095061e2fe384725c48f8f`.
+Tests ran from outside the checkout with `PYTHONPATH` unset and both the
+simulator and archived BeamSearch `0.1.0+qec.1` wheel loaded from an isolated
+environment. The BeamSearch wheel SHA-256 is
+`3c5c1df6a2d8b045a1d6213fe917b9b139e472608eb278d392827e0c22611134`.
+
+`python -I -m pytest -q -rs --tb=short` passed 174 tests with no skips. The
+run covered the BeamSearch, extended native and matrix contract tests, the
+platform registry, campaign, contract, inputs, legacy, MERO, PriorTilt and
+historical Tesseract suites, and the cluster packaging, PBS deployment and
+PBS runtime tests. `python -I -m pip check`, the BeamSearch package doctor
+import, `ruff check` on changed Python files, and `git diff --check` passed.
+
+An initial test run found that the inherited Chromobius build used the
+original-prior API and that the schema-2 fixture needed a new audited source
+snapshot. Rerunning with the official Chromobius wheel and the new snapshot
+passed both formerly failing tests. The source audit confirmed that the
+retained BeamSearch factory and its scoring source matched the base revision
+and that all six protocol-1 source mappings resolved to their audited values.
+The installed wheel inventory excluded the retired BeamSearch modules.
+
+A local schema-4 surface pilot prepared with `beamsearch_matrix` committed
+19 shots with one CPU, then continued to 64 with one spawned worker under a
+two-CPU allocation. Shot IDs, truth, predictions, original-prior costs and
+metadata matched a fresh 64-shot serial run. `open_dataset().verify()` also
+read and verified 64 previously committed `beamsearch_upstream_matrix` rows.

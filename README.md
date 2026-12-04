@@ -15,8 +15,10 @@ python -m pip install '.[benchmark]'
 ```
 
 Install the catalog and the selected decoder distributions independently.
-The tested Python, native wheels, source build commands, constraints and
-single-package update workflow are documented in the [installation guide](docs/development/package_first/INSTALL.md).
+For BeamSearch, use `beamsearch_matrix` with an externally supplied package
+that implements its native contract. The installation guide covers compatible
+packages, import checks, constraints and single-package updates.
+[Installation guide](docs/development/package_first/INSTALL.md)
 
 ### Reproduce the historical cluster environment
 

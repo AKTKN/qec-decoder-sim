@@ -21,7 +21,6 @@ _MODULES = {
     "tesseract-decoder": "tesseract_decoder",
 }
 _TOOLS = {
-    "beam-search-decoder": ("git", "c++"),
     "mero-bp": ("c++", "cmake", "make", "ninja"),
     "priortilt-rs": ("git", "rustc", "cargo", "cc"),
 }

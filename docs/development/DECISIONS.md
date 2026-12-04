@@ -40,3 +40,16 @@ replace required metadata/plotting to make a gate pass.
   raw DEM is also graphlike, but the P02 probe showed that decomposing it can
   change merged edge probabilities. Each arm persists the exact DEM and edge
   graph used to score its correction.
+
+## BeamSearch package ownership · 2026-12-04 JST
+
+- **D019.** An independently supplied BeamSearch package owns the native
+  implementation and build. The `beamsearch_matrix` adapter uses the reviewed
+  native contract v1 and retains its case identity. The original upstream
+  binding relied on allocator configuration to compensate for an uninitialized
+  counter. Retire `beamsearch_upstream_matrix` with that workaround. Its cases
+  resume in their original simulator and decoder environment. Migration to
+  `beamsearch_matrix` requires preparing a new case. The audited registry
+  digest and fixed-run source snapshot track the removal for protocol-1
+  continuation. Verify registry discovery, native BeamSearch agreement, and
+  historical continuation with the archived fixtures.

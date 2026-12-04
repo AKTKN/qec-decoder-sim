@@ -332,22 +332,6 @@ _STANDARD = (
         check_installation=f"{_ADAPTERS}.tesseract:check_installation",
     ),
     _Adapter(
-        "beamsearch_upstream_matrix",
-        f"{_ADAPTERS}.beamsearch_upstream:create_beamsearch",
-        DecoderRequirements(matrix_input=True),
-        defaults=f"{_ADAPTERS}.beamsearch_upstream:METADATA",
-        sources=(f"{_ADAPTERS}._matrix_score", f"{_ADAPTERS}._beamsearch_upstream_process"),
-        dependencies=(
-            ImplementationDependency("beam-search-decoder", "beam_search_decoder"),
-            ImplementationDependency("beam-search-decoder", "beam_search_decoder._beam_search_decoder"),
-            ImplementationDependency("ldpc", "ldpc.helpers.scipy_helpers"),
-        ),
-        resolve=f"{_ADAPTERS}.beamsearch_upstream:resolve_beamsearch",
-        estimate=f"{_ADAPTERS}.beamsearch_upstream:estimate_beamsearch",
-        isolated_origins=f"{_ADAPTERS}.beamsearch_upstream:implementation_origins",
-        profile="beamsearch-upstream-matrix-defaults-v1",
-    ),
-    _Adapter(
         "tesseract_upstream_matrix",
         f"{_ADAPTERS}.tesseract_upstream:create_tesseract_upstream",
         DecoderRequirements(matrix_input=True),
@@ -389,6 +373,12 @@ def adapter_ids() -> tuple[str, ...]:
 def _definition(adapter: str) -> _Adapter:
     if adapter in _BY_NAME:
         return _BY_NAME[adapter]
+    if adapter == "beamsearch_upstream_matrix":
+        raise ValueError(
+            "beamsearch_upstream_matrix was retired. Use the original simulator revision "
+            "and decoder environment to resume that case, or prepare a new beamsearch_matrix "
+            "case with a compatible external BeamSearch package."
+        )
     factory = _import_symbol(adapter)
     if not callable(factory):
         raise TypeError(f"Decoder factory {adapter!r} does not resolve to a callable")

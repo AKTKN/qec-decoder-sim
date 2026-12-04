@@ -44,7 +44,7 @@ such as Make or Ninja. In the tested online install pip acquired the CMake
 build dependency automatically. A compatible prebuilt MERO wheel needs
 only the runtime dependencies.
 
-### PriorTilt and BeamSearch
+### PriorTilt
 
 Install the upstream PriorTilt Rust package from the pinned decoder
 subdirectory. This route uses Git, a Rust compiler, Cargo and a linker.
@@ -57,40 +57,22 @@ PRIORTILT='git+https://github.com/ionq-publications/PriorTiltDecoder.git@8eefd37
 CARGO_BUILD_JOBS=1 python -m pip install -c "$CONSTRAINTS" "$PRIORTILT"
 ```
 
-The standalone BeamSearch wheel uses the upstream C++ and generated Cython
-sources at `5100dc0520672ed2c5b3801f02e62eeb88bd3613`. The build script adds
-Python package metadata and verifies source hashes. It requires Git and a
-C++20 compiler and was tested with GCC 11.4. It installs the isolated build
-requirements from PyPI and needs no Cython regeneration. Set `PYTHON` to the
-absolute interpreter path. Use a new wheel output directory for the build.
-The optional third argument to the build script is a local Git checkout
-that already contains the exact upstream revision.
-
-```sh
-PYTHON=$(python -c 'import sys; print(sys.executable)')
-BEAM_WHEELS="$PWD/beamsearch-wheels"
-bash "$SIM/scripts/cluster/build_beamsearch_upstream.sh" "$PYTHON" "$BEAM_WHEELS"
-python -m pip install -c "$CONSTRAINTS" --find-links "$BEAM_WHEELS" \
-  'beam-search-decoder==0.1.0+upstream.5100dc0'
-python -m pip check
-```
-
-Keep the IonQ decoders and their notices under their CC BY-NC-SA 4.0
-license. Store native wheels and source/build receipts in your permitted
-research environment. [PriorTilt source](https://github.com/ionq-publications/PriorTiltDecoder/tree/8eefd37d694b5942fe60ec6d5c82ce97f3d2a450/decoder), [BeamSearch source](https://github.com/ionq-publications/BeamSearchDecoder/tree/5100dc0520672ed2c5b3801f02e62eeb88bd3613)
+Keep the PriorTilt wheel and its CC BY-NC-SA 4.0 license in your permitted
+research environment. [PriorTilt source](https://github.com/ionq-publications/PriorTiltDecoder/tree/8eefd37d694b5942fe60ec6d5c82ce97f3d2a450/decoder)
 
 ### Check platform and imports
 
 The doctor reports the selected interpreter, ABI, architecture, C library,
 pip-compatible tags, and the actual paths and SHA-256 values of requested
 modules. Run it without package names to inspect the host before installation.
-Use `--source` for any native source builds you plan to run. Each requested
+Use `--source` to check the build tools for MERO or PriorTilt. Each requested
 package imports in its own process, and the command returns a failure status
 for a missing package or failed import.
 
 ```sh
+PYTHON=$(python -c 'import sys; print(sys.executable)')
 sh "$SIM/scripts/cluster/package_doctor.sh" "$PYTHON" \
-  --source mero-bp --source priortilt-rs --source beam-search-decoder
+  --source mero-bp --source priortilt-rs
 sh "$SIM/scripts/cluster/package_doctor.sh" "$PYTHON" \
   qec-decoder-sim qec-benchmark-catalog mero-bp relay-bp priortilt-rs \
   beam-search-decoder tesseract-decoder
@@ -108,11 +90,22 @@ the required ABI, libc and C++ runtime. The tested wheel needs
 in a dedicated child process because importing the wheel changes the
 loading thread's floating-point environment. [Official PyPI release](https://pypi.org/project/tesseract-decoder/0.1.1.dev20261117025421/#files)
 
-For BeamSearch select `beamsearch_upstream_matrix`. The earlier
-`beamsearch_matrix` and `tesseract_matrix` case IDs select the historical
-patched engines and their own metadata contracts. Keep the earlier wheels
-and strict deployment receipt in the separate historical
-`qec-platform-extended-pbs.tar.gz` reproduction environment. [Historical native release](../extended_decoders/native_sources.md)
+The historical `tesseract_matrix` case uses the patched wheel and metadata
+contract in the `qec-platform-extended-pbs.tar.gz` reproduction environment.
+[Historical native release](../extended_decoders/native_sources.md)
+
+### Use an externally supplied BeamSearch package
+
+Select `beamsearch_matrix` with a BeamSearch package that implements the
+reviewed native contract v1. The archived `beam-search-decoder==0.1.0+qec.1`
+wheel is the reference for that contract. Use the doctor to check the
+installed module's version and file identity.
+
+`beamsearch_upstream_matrix` was retired along with its workaround for the
+original upstream binding. Resume those cases with the simulator revision
+and BeamSearch build recorded for the original campaign. Switching to
+`beamsearch_matrix` requires preparing a new case.
+[Historical native release](../extended_decoders/native_sources.md)
 
 ## Install or replace individual wheels offline
 
@@ -132,15 +125,12 @@ python -m pip download -c "$CONSTRAINTS" --index-url https://pypi.org/simple \
   'tesseract-decoder===0.1.1.dev20261117025421'
 CARGO_BUILD_JOBS=1 python -m pip wheel -c "$CONSTRAINTS" \
   --wheel-dir "$WHEELS" "$PRIORTILT"
-bash "$SIM/scripts/cluster/build_beamsearch_upstream.sh" "$PYTHON" "$WHEELS"
-python -m pip wheel -c "$CONSTRAINTS" --find-links "$WHEELS" \
-  --wheel-dir "$WHEELS" 'beam-search-decoder==0.1.0+upstream.5100dc0'
 ```
 
 Transfer the required wheels and their hashes and notices. On the compute
 host, point `WHEELS` and `CONSTRAINTS` at the transferred directory and
 constraints file. For an update, transfer the changed wheel and any changed
-dependencies. The following commands use the five matrix engines.
+dependencies. Select the wheels for the engines in your campaign.
 
 The PriorTilt source build leaves its top-level license outside the wheel.
 Keep the pinned source license alongside that wheel. [PriorTilt license](https://github.com/ionq-publications/PriorTiltDecoder/blob/8eefd37d694b5942fe60ec6d5c82ce97f3d2a450/LICENSE)
@@ -149,7 +139,7 @@ Keep the pinned source license alongside that wheel. [PriorTilt license](https:/
 python -m pip install --no-index --find-links "$WHEELS" -c "$CONSTRAINTS" \
   'qec-decoder-sim[benchmark]' qec-benchmark-catalog
 python -m pip install --no-index --find-links "$WHEELS" -c "$CONSTRAINTS" \
-  mero-bp relay-bp priortilt-rs beam-search-decoder \
+  mero-bp relay-bp priortilt-rs \
   'tesseract-decoder===0.1.1.dev20261117025421'
 python -m pip check
 ```
