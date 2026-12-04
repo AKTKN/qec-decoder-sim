@@ -13,7 +13,7 @@
 | --- | --- |
 | DM00 | Verified baseline, audit and continuation fixtures |
 | DM01 | Verified standalone conversion and joint distribution |
-| DM02 | Pending |
+| DM02 | Verified legacy API, pinned comparison and paper Relay |
 | DM03 | Pending |
 | DM04 | Pending |
 | DM05 | Pending |

@@ -93,3 +93,35 @@ tests, and checked 64 independently generated decomposed models against
 native Stim replay, including zero dimensions and pickled model ownership.
 A second probe verified the smallest positive binary64 subnormal and the
 nearest binary64 value below one. The review reported no blocking findings.
+
+## DM02 · Historical conversion
+
+Starting revision `6a2d43e4092cf0d92a67330300bbe69b0e8d66fa`.
+`python -m pytest -q -rs --tb=short tests/benchmark/test_paper_relay.py tests/benchmark/test_relay_paper_artifacts.py tests/benchmark/test_relay_native.py`
+exited 0 with 29 passes and zero skips, using the official Relay F64 wheel
+and verified local copies of the pinned circuit caches. The benchmark
+source tree is byte-identical to the preceding phase. The review's pinned
+BeliefMatching AST probe tested strict and permissive conversion on 96
+deterministically generated DEMs. All 146 successful conversions had
+byte-equal CSC layout and ordered float64 priors, and all 46 strict
+rejections matched the upstream error text.
+
+A wheel built from the reviewed DM02 snapshot with
+`python -I -m build --wheel --no-isolation` contained the license and source
+inventory. Its SHA-256 is
+`b31f434e024f3c64819dd1f6f349fc109457bdd7317f5193a1a6ed6a7339b75d`.
+The packaged Apache license matches pinned SHA-256
+`c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`.
+The extracted converter SHA-256 is
+`6ecafad42ed70db4f24789c9e5d1f1947aa58ca04fb28dc184787b97cc139923`.
+The separate paper Relay vendor inputs remain frozen.
+
+The independently captured full manager, legacy DEM, native Relay and
+paper artifact gate exited 0 with 84 passes and zero skips. Source digests
+matched before and after, including the compatibility test at
+`ce48e58cf4659e0bbcbb665f7d82624faee12b2f5864538efe6995d7137d43bf`.
+The independent source oracle passed 30 exact six-field comparisons and six
+strict error comparisons against pinned BeliefMatching. Against pinned
+PriorTilt it matched four alias-free models and confirmed differences for
+observable aliases and repeated targets within a component. Upstream source
+files used by the oracle remain in ignored local evidence storage.

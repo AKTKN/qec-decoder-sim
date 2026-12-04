@@ -44,3 +44,15 @@
   and their effective priors identify a correction domain. In the evaluator,
   selected endpoints contribute signed infinity and a mixed-sign infinite
   sum raises an error.
+
+## DM02
+
+- The six-field converter preserves BeliefMatching 0.2.0's writable CSC
+  outputs, first-seen ID allocation and legacy observable alias resolution.
+  The public helper defaults to strict handling of undecomposed components.
+  The existing utility keeps its permissive default and the circuit extraction
+  switch. The edge relation can represent a partial decomposition.
+- The packaged Apache source record and license cover the BeliefMatching
+  extraction. PriorTilt supplies a comparison of mathematical conventions
+  on alias-free, parity-unambiguous inputs. The guarded paper Relay code and
+  original raw converter keep their existing source hashes.
