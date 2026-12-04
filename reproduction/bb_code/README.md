@@ -6,8 +6,9 @@ shots with any observable mismatch. Figures use the source Sinter
 transform with `values=12`. The analysis reports Relay nonconvergence
 and its union with mismatches separately. [Reference and provenance](reference/README.md)
 
-The [canonical sweep](configs/relay_bb144.yaml) covers five probabilities
-and 10 reference arms.
+The [simulation YAML](configs/relay_bb144.yaml) selects the Z-only view
+at five probabilities. The published inventory covers 10 reference arms
+across both views.
 
 ```bash
 qec-benchmark preflight reproduction/bb_code/configs/relay_bb144.yaml --p .005

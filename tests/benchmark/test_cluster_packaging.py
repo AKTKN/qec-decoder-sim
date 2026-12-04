@@ -9,11 +9,14 @@ import pytest
 from qec_decoder_sim.benchmark import deployment
 
 
-def test_release_hashes_track_sources_and_exclude_docs(tmp_path, monkeypatch):
+def test_release_hashes_exclude_reproduction_yaml_and_docs(tmp_path, monkeypatch):
     files = {
         "src/qec_decoder_sim/__init__.py": b"pass\n",
         "reproduction/example/README.md": b"notes\n",
         "reproduction/example/config.yaml": b"schema_version: 2\n",
+        "reproduction/example/config.yml": b"schema_version: 3\n",
+        "reproduction/example/reference/sources.json": b"{}\n",
+        "environment.yml": b"name: qec-decoder-sim\n",
     }
     items = []
     sha = "1" * 40
@@ -23,19 +26,24 @@ def test_release_hashes_track_sources_and_exclude_docs(tmp_path, monkeypatch):
         path.write_bytes(data)
         oid = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
         items.append(f"100644 blob {oid}\t{name}\0")
-    git = Mock(side_effect=[str(tmp_path).encode(), sha.encode(), b"sha1", "".join(items).encode()])
+    git_args = [str(tmp_path).encode(), sha.encode(), b"sha1", "".join(items).encode()]
+    git = Mock(side_effect=git_args)
     monkeypatch.setattr(deployment, "_git", git)
-    assert deployment.checkout_identity(tmp_path) == (
-        sha,
-        {
-            path: hashlib.sha256(data).hexdigest()
-            for path, data in files.items()
-            if path != "reproduction/example/README.md"
-        },
-    )
-    filespec = "reproduction/example/config.yaml"
-    (tmp_path / filespec).write_bytes(b"changed\n")
-    git.side_effect = [str(tmp_path).encode(), sha.encode(), b"sha1", "".join(items).encode()]
+    expected = {
+        name: hashlib.sha256(files[name]).hexdigest()
+        for name in (
+            "src/qec_decoder_sim/__init__.py",
+            "reproduction/example/reference/sources.json",
+            "environment.yml",
+        )
+    }
+    assert deployment.checkout_identity(tmp_path) == (sha, expected)
+    (tmp_path / "reproduction/example/config.yaml").write_bytes(b"changed\n")
+    (tmp_path / "reproduction/example/config.yml").unlink()
+    git.side_effect = git_args
+    assert deployment.checkout_identity(tmp_path) == (sha, expected)
+    (tmp_path / "reproduction/example/reference/sources.json").write_bytes(b"changed\n")
+    git.side_effect = git_args
     with pytest.raises(ValueError, match="checkout file differs"):
         deployment.checkout_identity(tmp_path)
 
@@ -96,6 +104,10 @@ def test_receipt_native_and_release_identity_and_docs_only_head(tmp_path, monkey
         deployment.verify(checkout, prefix)
     deployment.record(checkout, prefix, wheel)
     assert deployment.verify(checkout, prefix) == "a" * 40
+    receipt_path = prefix / deployment._RECEIPT
+    receipt = json.loads(receipt_path.read_text())
+    receipt["checkout_files"]["reproduction/example/config.yaml"] = "legacy receipt digest"
+    receipt_path.write_text(json.dumps(receipt))
     git.return_value = ("b" * 40, source.copy())
     assert deployment.verify(checkout, prefix) == "b" * 40
     installed["native"]["chromobius"] = "unexpected replacement"
@@ -107,7 +119,7 @@ def test_receipt_native_and_release_identity_and_docs_only_head(tmp_path, monkey
     wheel.write_text("a different wheel")
     with pytest.raises(ValueError, match="project SHA-256 does not match"):
         deployment.record(checkout, prefix, wheel)
-    receipt = json.loads((prefix / deployment._RECEIPT).read_text())
+    receipt = json.loads(receipt_path.read_text())
     assert receipt["built_revision"] == "a" * 40
 
 

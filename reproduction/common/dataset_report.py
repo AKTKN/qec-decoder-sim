@@ -4,37 +4,26 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from dataclasses import replace
-from functools import lru_cache
-from inspect import getfile
 from pathlib import Path
 
 from scipy.stats import binomtest
 
 from qec_decoder_sim.benchmark import open_dataset
-from qec_decoder_sim.benchmark.adapters import resolve_factory
 from qec_decoder_sim.benchmark.config import CHROMOBIUS_STOCK, PAPER_RELAY
 from qec_decoder_sim.benchmark.dataset.identity import (
-    build_point_identity,
-    builtin_source_hashes,
     canonical_json,
     case_science,
-    content_digest,
     full_digest,
     identity_digest,
     point_store_id,
-    view_for_case,
 )
-from qec_decoder_sim.benchmark.dataset.policy import LOGICAL_MISMATCH, StoppingPolicy
-from qec_decoder_sim.benchmark.deployment import pypi_native_source
-from qec_decoder_sim.benchmark.models import CHROMOBIUS_STOCK_WEIGHT, SamplingIdentity
-from qec_decoder_sim.benchmark.prepare import prepare_point
+from qec_decoder_sim.benchmark.dataset.policy import StoppingPolicy
+from qec_decoder_sim.benchmark.models import SamplingIdentity
 from qec_decoder_sim.benchmark.sampling import sample_set_id
-from qec_decoder_sim.benchmark.serial import PointPlan
 from qec_decoder_sim.benchmark.statistics import CaseCounts, stopping_decision, wilson
 
 from . import analyze as common
-from .plan import METRIC, canonical_inventory, canonical_spec
+from .plan import METRIC, CanonicalArm, ReferenceKey, canonical_inventory
 from .references import ROOT, probability
 
 _INTERVALS = {"wilson", "clopper_pearson"}
@@ -111,124 +100,69 @@ def _published(reference, method: str) -> dict:
     }
 
 
-def _case_recipe(family, arm, record: dict) -> None:
-    expected = arm.case
-    if expected.adapter == CHROMOBIUS_STOCK and record["adapter"] == "chromobius":
-        expected = replace(expected, adapter="chromobius")
-    if (
-        record["adapter"] != expected.adapter
-        or record["mode"] != expected.mode
-        or canonical_json(record["parameters"]) != canonical_json(expected.parameter_dict())
-    ):
-        raise ValueError("decoder parameters, adapter, or view differ")
-    implementation = record["implementation"]
-    package, version = common.PUBLISHED_VERSIONS[arm.reference.decoder]
-    native = implementation["native_builds"].get(package, {})
-    if native.get("version") != version or implementation["packages"].get("stim") != "1.16.0":
-        raise ValueError("native build version differs from the paper recipe")
-    binary = full_digest(native.get("binary_sha256"), "native module digest")
-    factory_path = Path(getfile(resolve_factory(expected.adapter)))
-    if implementation.get("factory_sha256") != common._sha256(factory_path) or implementation.get(
-        "source_hashes"
-    ) != builtin_source_hashes(expected.adapter):
-        raise ValueError("Benchmark decoder implementation differs from the pinned recipe")
-    if expected.adapter == PAPER_RELAY and native.get("source_commit") != common.RELAY_SOURCE:
-        raise ValueError("native Relay source differs")
-    if expected.adapter == "chromobius" and (
-        native.get("fork_source") != common.CHROMOBIUS_FORK_COMMIT
-        or native.get("original_prior_api_version") != 1
-    ):
-        raise ValueError("Chromobius native fork or original-prior API differs")
-    if expected.adapter == CHROMOBIUS_STOCK or native.get("release_channel") == "pypi":
-        source = pypi_native_source(package, version, binary)
-        if source is None or native.get("source_commit") != source:
-            raise ValueError("Native build differs from the pinned PyPI release")
-    descriptor = record["descriptor"]
-    dem_kind = expected.parameters.get(
-        "input_dem", "decomposed" if expected.adapter == "pymatching" else "raw"
-    )
-    weight = descriptor["correction_weight"]
-    expected_weight = (
-        CHROMOBIUS_STOCK_WEIGHT
-        if expected.adapter == CHROMOBIUS_STOCK
-        else ("prior_log_odds_sum", *common.WEIGHT_MODELS[arm.reference.decoder])
-    )
-    if (
-        descriptor["dem_kind"] != dem_kind
-        or (weight["formula"], weight["variable_domain"], weight["probability_source"])
-        != expected_weight
-        or weight["log_base"] != "e"
-        or not weight["model_hash"]
-        or record["artifacts"].get("weight.json") != weight["model_hash"]
-        or record["view"]["num_observables"] != common.WIDTH[family]
-    ):
-        raise ValueError("decoder preprocessing, observable count, or cost definition differs")
+def _reference_key(point: dict, adapter: str, mode: str) -> ReferenceKey:
+    decoder = {PAPER_RELAY: "relay_bp", CHROMOBIUS_STOCK: "chromobius"}.get(adapter, adapter)
+    return point["distance"], point["rounds"], probability(point["p"]), decoder, mode
 
 
-def _point_recipe(family, arm, manifest: dict) -> None:
+def _reference_differences(arm: CanonicalArm, manifest: dict, case: dict) -> list[str]:
     physical = manifest["physical_identity"]
     point = physical["point"]
     if (
-        any(
-            canonical_json(point.get(key)) != canonical_json(value)
-            for key, value in arm.point.to_dict().items()
-        )
-        or physical["provenance"].get("source_commit") != common.PROVIDER_SOURCE[family]
+        _reference_key(point, case["adapter"], case["mode"]) != arm.reference.key
+        or point["provider"] != arm.point.provider
+        or point["construction"] != arm.point.construction
         or point["memory_basis"] != "Z"
-        or point["k"] != common.WIDTH[family]
+        or point["k"] != arm.point.k
         or any(observable["basis"] != "Z" for observable in point["observables"])
     ):
-        raise ValueError("physical provider, parameters, or observable recipe differs")
-    if family != "color_code" and (
-        physical["artifacts"]["circuit.stim"] != arm.point.parameters["sha256"]
+        raise ValueError("Circuit family, reference condition, or observable layout differs")
+    expected = arm.point.to_dict()
+    return [
+        field
+        for field, actual, published in (
+            ("circuit_parameters", point["parameters"], expected["parameters"]),
+            ("circuit_provider_version", point["provider_version"], arm.point.provider_version),
+            ("decoder_adapter", case["adapter"], arm.case.adapter),
+            ("decoder_parameters", case["parameters"], arm.case.parameter_dict()),
+        )
+        if canonical_json(actual) != canonical_json(published)
+    ]
+
+
+def _check_model_binding(manifest: dict, case: dict) -> None:
+    physical = manifest["physical_identity"]
+    view, descriptor = case["view"], case["descriptor"]
+    weight_hash = full_digest(descriptor["correction_weight"]["model_hash"], "weight model digest")
+    if (
+        view["num_observables"] != physical["point"]["k"]
+        or not view.get(f"{descriptor['dem_kind']}_dem_sha256")
+        or case["artifacts"].get("weight.json") != weight_hash
+        or (
+            case["mode"] == "xyz"
+            and view["raw_dem_sha256"] != physical["artifacts"]["sampling.raw.dem"]
+        )
     ):
-        raise ValueError("physical circuit differs from the pinned Relay artifact")
+        raise ValueError("Committed view or correction weight disagrees with its model")
 
 
-def _science(family, arm, snapshot, expected_model) -> dict:
+def _provenance(snapshot, differences: list[str]) -> dict:
     manifest, state = snapshot.manifest, snapshot.state
     record = state.record
-    _point_recipe(family, arm, manifest)
-    _case_recipe(family, arm, record)
-    if state.policy.error_metric != LOGICAL_MISMATCH:
-        raise ValueError("paper comparison requires endpoint logical-mismatch stopping")
-    expected, plan = expected_model(arm.point.id)
-    view = view_for_case(plan, arm.case)
-    projection = plan.prepared.z_circuit if arm.case.mode == "z_only" else None
-    expected_view = {
-        "model_hash": view.model_hash,
-        "num_detectors": view.num_detectors,
-        "num_observables": view.num_observables,
-        "color_coordinates": view.color_coordinates,
-        "detector_map_sha256": content_digest(canonical_json(view.detector_map)),
-        "raw_dem_sha256": content_digest(view.raw_dem.encode()),
-        "decomposed_dem_sha256": (
-            None if view.decomposed_dem is None else content_digest(view.decomposed_dem.encode())
-        ),
-        "projection_sha256": None if projection is None else content_digest(projection.encode()),
-    }
-    if (
-        manifest["physical_point_id"] != expected.physical_point_id
-        or manifest["sampling_identity"]["sample_model_hash"] != plan.prepared.sample_model_hash
-        or any(record["view"][key] != value for key, value in expected_view.items())
-    ):
-        raise ValueError("strict sampling or selected detector/observable model differs")
-    if arm.case.adapter == PAPER_RELAY:
+    _check_model_binding(manifest, record)
+    if record["adapter"] in (PAPER_RELAY, CHROMOBIUS_STOCK):
         weight = json.loads(snapshot.read_case_artifact("weight.json"))
-        dem_kind = record["descriptor"]["dem_kind"]
-        dem_hash = record["view"][f"{dem_kind}_dem_sha256"]
-        if (
-            weight["relay_check_matrices_commit"] != common.RELAY_SOURCE
-            or weight["dem_kind"] != dem_kind
-            or weight["input_dem_sha256"] != dem_hash
-            or weight["route"] != record["view"]["preprocessing_route"]
-            or weight["representation"] != "relay_bp.paper_check_matrices.v1"
-        ):
-            raise ValueError("pinned Relay CheckMatrices route differs")
-    if record["adapter"] == CHROMOBIUS_STOCK:
-        weight = json.loads(snapshot.read_case_artifact("weight.json"))
-        if weight["raw_dem_sha256"] != expected_view["raw_dem_sha256"]:
-            raise ValueError("Chromobius native weight model differs from the raw detector model")
+        view = record["view"]
+        if record["adapter"] == PAPER_RELAY:
+            dem_kind = record["descriptor"]["dem_kind"]
+            if (
+                weight["dem_kind"] != dem_kind
+                or weight["input_dem_sha256"] != view[f"{dem_kind}_dem_sha256"]
+                or weight["route"] != view["preprocessing_route"]
+            ):
+                raise ValueError("Relay CheckMatrices artifact differs from its declared model")
+        elif weight["raw_dem_sha256"] != view["raw_dem_sha256"]:
+            raise ValueError("Chromobius native weight model differs from its raw detector model")
     return {
         "dataset": snapshot.row["dataset"],
         "dataset_id": snapshot.dataset_id,
@@ -237,6 +171,7 @@ def _science(family, arm, snapshot, expected_model) -> dict:
         "progress_generation": snapshot.progress_generation,
         "progress_sha256": snapshot.progress_sha256,
         "policy": state.policy.to_dict(),
+        "recipe_differences": differences,
     }
 
 
@@ -293,33 +228,17 @@ def report(
 ) -> dict:
     if method not in _INTERVALS:
         raise ValueError(f"Unsupported display interval {method!r}")
-    configured = canonical_inventory(family, root, require_full_coverage=False)
-    spec = canonical_spec(family, root)
+    inventory = canonical_inventory(family, root)
     p_key = None if p is None else probability(p)
     wanted = {
         key: arm
-        for key, arm in configured.items()
+        for key, arm in inventory.items()
         if (distance is None or arm.reference.d == distance)
         and (p_key is None or arm.reference.p == p_key)
     }
     if not wanted:
         raise ValueError("No pinned reference arms match the requested conditions")
 
-    point_by_id = {arm.point.id: arm.point for arm in wanted.values()}
-
-    @lru_cache(maxsize=1)
-    def expected_model(identity: str):
-        prepared = prepare_point(point_by_id[identity], spec.cases)
-        plan = PointPlan(prepared, spec.sampling, spec.cases, dataset_semantics=True)
-        return build_point_identity(plan), plan
-
-    lookup = {
-        (key[0], key[1], key[2], arm.case.adapter, key[4]): arm for key, arm in wanted.items()
-    }
-    if family == "color_code":
-        lookup.update(
-            {(key[0], key[1], key[2], "chromobius", key[4]): arm for key, arm in wanted.items()}
-        )
     dataset = open_dataset(dataset_path)
     filters = {
         key: value
@@ -349,8 +268,7 @@ def report(
         row = snapshot.row
         if row["p"] <= 0:
             continue
-        key = row["distance"], row["rounds"], probability(row["p"]), row["adapter"], row["mode"]
-        arm = lookup.get(key)
+        arm = wanted.get(_reference_key(row, row["adapter"], row["mode"]))
         if arm is None:
             continue
         reference = arm.reference
@@ -362,7 +280,7 @@ def report(
                 "Dataset generation changed since the streaming audit. Retry the report."
             )
         try:
-            provenance = _science(family, arm, snapshot, expected_model)
+            differences = _reference_differences(arm, snapshot.manifest, snapshot.state.record)
         except ValueError as error:
             incompatible.append(
                 {
@@ -377,16 +295,16 @@ def report(
             prior = matches[reference.reference_id][1]
             raise ValueError(
                 f"Ambiguous dataset cases for {reference.reference_id} at "
-                f"{prior['manifest']['point_store_id']} and {row['point_store_id']}. "
+                f"{prior['manifest']['point_store_id']}/{prior['case']['decoder_case_id']} and "
+                f"{row['point_store_id']}/{row['decoder_case_id']}. "
                 "Select a seed or full case ID."
             )
+        provenance = _provenance(snapshot, differences)
         matches[reference.reference_id] = (snapshot.state.counts, provenance)
         if not row["complete"]:
             incomplete.append(reference.reference_id)
     if incomplete and not allow_incomplete:
         raise ValueError(f"Incomplete selected cases {sorted(incomplete)}. Use --allow-incomplete.")
-    if not matches and incompatible:
-        raise ValueError(f"No compatible dataset cases matched the paper recipe: {incompatible}")
 
     references = [arm.reference for arm in wanted.values()]
     scope = "dataset_pilot" if pilot else "dataset"
@@ -401,9 +319,9 @@ def report(
     metadata = {
         "coverage": {
             "configured_reference_cases": len(wanted),
-            "full_reference_cases": len(configured),
+            "full_reference_cases": len(inventory),
             "full_primary_reference_cases": sum(
-                arm.reference.primary for arm in configured.values()
+                arm.reference.primary for arm in inventory.values()
             ),
             "available": list(arms),
             "missing": sorted({ref.reference_id for ref in references} - matches.keys()),
@@ -432,6 +350,12 @@ def _emit(family, scope, method, published, simulated, evidence, output, counts_
         if family == "color_code"
         else ""
     )
+    changed = sum(bool(arm.get("recipe_differences")) for arm in evidence["arms"].values())
+    if changed:
+        qualification += (
+            f" {changed} simulation arms use circuit or decoder settings that differ from the "
+            "reference recipe. Their settings are recorded in the report provenance."
+        )
     reasons = Counter(row["stop_reason"] or "incomplete" for row in simulated)
     unmet = sum(row["complete"] and row["precision_met"] is False for row in simulated)
     stopping = (
@@ -476,7 +400,7 @@ def _emit(family, scope, method, published, simulated, evidence, output, counts_
     return metadata
 
 
-def _check_portable_arm(family: str, arm, record: dict) -> None:
+def _check_portable_arm(arm: CanonicalArm, record: dict) -> list[str]:
     manifest, case = record["manifest"], record["case"]
     point_id = identity_digest("physical-point", manifest["physical_identity"])
     sample_id = sample_set_id(SamplingIdentity(**manifest["sampling_identity"]))
@@ -496,8 +420,11 @@ def _check_portable_arm(family: str, arm, record: dict) -> None:
     ):
         raise ValueError("Portable export has inconsistent scientific identities")
     full_digest(record["progress_sha256"], "progress digest")
-    _point_recipe(family, arm, manifest)
-    _case_recipe(family, arm, case)
+    _check_model_binding(manifest, case)
+    differences = _reference_differences(arm, manifest, case)
+    if record.get("recipe_differences", differences) != differences:
+        raise ValueError("Portable export has inconsistent settings differences")
+    return differences
 
 
 def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> dict:
@@ -514,14 +441,14 @@ def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> 
         or scope not in ("dataset", "dataset_pilot")
     ):
         raise ValueError("Unexpected dataset count export family or analysis schema")
-    configured = {
+    inventory = {
         arm.reference.reference_id: arm
-        for arm in canonical_inventory(family, root, require_full_coverage=False).values()
+        for arm in canonical_inventory(family, root).values()
     }
     ids = metadata["reference_ids"]
-    if len(set(ids)) != len(ids) or not ids or not set(ids) <= configured.keys():
+    if len(set(ids)) != len(ids) or not ids or not set(ids) <= inventory.keys():
         raise ValueError("Invalid pinned reference selection in dataset count export")
-    published = [_published(configured[ident].reference, method) for ident in ids]
+    published = [_published(inventory[ident].reference, method) for ident in ids]
     tables = common._read_count_tables(directory, metadata["count_files_sha256"], _TABLES)
     arms = metadata["arms"]
     simulations, seen = [], set()
@@ -529,9 +456,9 @@ def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> 
         ident = raw["reference_id"]
         if ident not in ids or ident not in arms or ident in seen:
             raise ValueError(f"Unexpected or duplicate exported simulation arm {ident}")
-        arm = configured[ident]
+        arm = inventory[ident]
         provenance = arms[ident]
-        _check_portable_arm(family, arm, provenance)
+        provenance["recipe_differences"] = _check_portable_arm(arm, provenance)
         counts = CaseCounts(
             int(raw["shots"]),
             int(raw["errors"]),
@@ -539,7 +466,7 @@ def redraw(family: str, directory: Path, output: Path, *, root: Path = ROOT) -> 
             tuple(json.loads(raw["observable_errors"])),
             int(raw["mismatch_or_nonconverged"]) if raw["mismatch_or_nonconverged"] else None,
         )
-        counts.validate(common.WIDTH[family], convergence=arm.case.adapter == PAPER_RELAY)
+        counts.validate(common.WIDTH[family], convergence=arm.reference.decoder == "relay_bp")
         simulations.append(_simulation(arm.reference, counts, provenance, scope, method))
         seen.add(ident)
     if seen != arms.keys() or metadata["simulation_cases"] != len(simulations):

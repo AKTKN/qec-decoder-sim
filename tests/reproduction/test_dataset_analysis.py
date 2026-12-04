@@ -11,13 +11,14 @@ from statistics import NormalDist
 import chromobius
 import pytest
 import sinter
+import yaml
 from scipy.stats import beta
 
-from qec_decoder_sim.benchmark import ExperimentSpec, open_dataset, run, run_dataset
+from qec_decoder_sim.benchmark import DatasetSpec, ExperimentSpec, open_dataset, run, run_dataset
 from qec_decoder_sim.benchmark.config import ExecutionTuning
 from qec_decoder_sim.benchmark.dataset.identity import case_science, identity_digest
 from reproduction.common import analyze, dataset_report
-from reproduction.common.plan import canonical_spec
+from reproduction.common.plan import canonical_config, canonical_spec
 from reproduction.common.references import ROOT, load_reference
 
 _FAMILY = "color_code"
@@ -181,6 +182,73 @@ def test_seed_variants_are_ambiguous_and_explicit_filters_do_not_pool(complete_c
     assert missing["coverage"]["missing"] == missing["reference_ids"]
 
 
+def test_tuned_relay_yaml_runs_and_compares_committed_settings(tmp_path):
+    family = "surface_code"
+    root = tmp_path / "reproduction"
+    config_path = canonical_config(family, root)
+    config_path.parent.mkdir(parents=True)
+    (root / family / "reference").symlink_to(ROOT / family / "reference", target_is_directory=True)
+    config = yaml.safe_load(canonical_config(family).read_text())
+    config["experiment"]["circuit"]["parameters"]["p_values"] = [0.005]
+    config["sampling"].update(
+        max_shots=7,
+        max_errors=None,
+        target_relative_ci_half_width=None,
+        error_metric="logical_or_nonconverged",
+    )
+    relay = next(case for case in config["decoders"] if case["id"] == "relay_bp")
+    relay.update(id="tuned_relay", views=["z_only"], mode_overrides={})
+    relay["parameters"].update(gamma0=0.2, input_dem="raw", pre_iter=3, num_sets=0)
+    config["decoders"] = [relay]
+    config["execution"]["cpus"] = 1
+    config["storage"]["path"] = str(tmp_path / "dataset")
+    config_path.write_text(yaml.safe_dump(config))
+    spec = DatasetSpec.from_yaml(config_path)
+    assert run_dataset(spec).decoder_rows == 7
+
+    relay["parameters"]["gamma0"] = 0.25
+    config["sampling"]["max_shots"] = 9
+    config_path.write_text(yaml.safe_dump(config))
+    assert run_dataset(DatasetSpec.from_yaml(config_path)).decoder_rows == 9
+    config_path.unlink()
+
+    dataset = spec.storage.path
+    cases = open_dataset(dataset).verify().to_pylist()
+    assert {row["shots"] for row in cases} == {7, 9}
+    assert len({row["sample_set_id"] for row in cases}) == 1
+    assert len({row["decoder_case_id"] for row in cases}) == 2
+    with pytest.raises(ValueError, match="Ambiguous dataset cases"):
+        dataset_report.report(family, dataset, tmp_path / "ambiguous", root=root, counts_only=True)
+
+    original = next(row for row in cases if row["shots"] == 7)
+    output = tmp_path / "counts"
+    evidence = dataset_report.report(
+        family,
+        dataset,
+        output,
+        root=root,
+        case_id=original["decoder_case_id"],
+        counts_only=True,
+        audit=True,
+    )
+    [row] = _rows(output / "simulation_counts.csv")
+    assert evidence["simulation_cases"] == 1
+    assert evidence["coverage"]["full_reference_cases"] == 15
+    assert evidence["coverage"]["incompatible_variants"] == []
+    assert len(evidence["coverage"]["missing"]) == 14
+    assert int(row["shots"]) == 7
+    assert int(row["errors"]) == original["errors"]
+    assert row["error_metric"] == "logical_or_nonconverged"
+    assert row["decoder"] == "relay_bp" and row["view"] == "z_only"
+    [provenance] = evidence["arms"].values()
+    assert provenance["recipe_differences"] == ["decoder_parameters"]
+    assert provenance["case"]["parameters"]["gamma0"] == 0.2
+    assert provenance["case"]["descriptor"]["dem_kind"] == "raw"
+    assert "settings that differ from the reference recipe" in (output / "caption.md").read_text()
+    redraw = dataset_report.redraw(family, output, tmp_path / "redraw", root=root)
+    assert redraw["count_files_sha256"] == evidence["count_files_sha256"]
+
+
 def test_natively_interrupted_prefix_and_missing_conditions_are_explicit(tmp_path):
     spec = _color_spec(tmp_path / "incomplete", cap=513, precision=None, task=256)
     interrupted = False
@@ -244,7 +312,7 @@ def test_portable_redraw_and_science_tamper_rejection(complete_color, tmp_path):
     case["parameters"] = {"unregistered_parameter": 1}
     case["decoder_case_id"] = identity_digest("decoder-case", case_science(case))
     metadata_path.write_text(json.dumps(modified))
-    with pytest.raises(ValueError, match="decoder parameters, adapter, or view differ"):
+    with pytest.raises(ValueError, match="inconsistent settings differences"):
         dataset_report.redraw(_FAMILY, counts, images)
 
 

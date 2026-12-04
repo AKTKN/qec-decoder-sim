@@ -2,8 +2,10 @@
 
 Each schema-v3 configuration defines one scientific sweep and one dataset.
 Separate local or PBS jobs can fill disjoint selections. Your simulation
-budget and stopping criteria apply to the selected cases. The published
-counts are observations used in the comparison.
+budget and stopping criteria apply to the selected cases. Edit the YAML
+to select points, detector views, decoder parameters and sampling limits.
+The plan reports the configured row limit and the full published reference
+inventory. The installed wheel can be reused after YAML edits.
 
 | Track | Canonical config | Dataset under the family’s `outputs/` | Reference arms |
 | --- | --- | --- | ---: |
@@ -11,11 +13,10 @@ counts are observations used in the comparison.
 | [Superdense color](color_code/README.md) | [chromobius.yaml](color_code/configs/chromobius.yaml) | `chromobius_superdense_z_uniform` | 117 |
 | [BB144](bb_code/README.md) | [relay_bb144.yaml](bb_code/configs/relay_bb144.yaml) | `relay_bb_z_uniform` | 10 |
 
-The default policy stops each case at 100,000,000 accepted shots, 1,600
+The default policy stops each case at 10,000,000 accepted shots, 1,600
 logical mismatches, or a 5% relative half-width of the 95% Wilson interval,
 whichever condition is first met at a decision boundary. These defaults
-are planning parameters. The color sweep covers all nine distances and
-13 probabilities. Use explicit selectors for bounded jobs.
+are planning parameters. Use explicit selectors for bounded jobs.
 
 ## Verify the release and reference inputs
 
@@ -36,6 +37,7 @@ conda run --no-capture-output -n qec-decoder-sim python -m reproduction.common.p
 an upper bound on remaining rows. Select several distances or probabilities
 with repeated flags. Reissuing the same selection resumes or verifies it.
 Raise the shot cap and adjust optional stopping criteria to continue a case.
+Changing a decoder's parameters creates a distinct case in the dataset.
 The [dataset usage guide](../docs/development/dataset_adaptive/USAGE.md) and
 [PBS handoff](../docs/development/cluster_reproduction/CLUSTER_HANDOFF.md)
 provide commands and deployment checks.
@@ -43,10 +45,11 @@ provide commands and deployment checks.
 ## Export counts and render
 
 For example, compare the available color cases against the pinned source.
-The analyzer checks the circuit and selected decoder model, reports missing
-reference conditions, and rejects ambiguous seed or decoder variants
-unless a filter resolves the match. Use `--seed`, `--case-id`, `--distance`,
-or `--p` to narrow the comparison.
+The analyzer pairs committed results by circuit family, distance, rounds,
+probability, decoder and view. It reports missing reference conditions
+and records the actual settings and differences from the published recipe
+in `plot_metadata.json`. Use `--seed` or a full `--case-id` to choose an
+ambiguous variant. Use `--distance` or `--p` to narrow the reference selection.
 
 ```bash
 python reproduction/color_code/analyze.py \

@@ -296,7 +296,7 @@ def test_submission_script_selects_yaml_without_qsub_options(fake_cluster):
     (workdir / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
 
     completed = subprocess.run(
-        ["qsub", str(ROOT / "scripts/submit_cluster_simulation.sh")],
+        ["qsub", str(ROOT / "scripts/submit_cluster_simulation_template.sh")],
         check=False,
         env=env,
         text=True,

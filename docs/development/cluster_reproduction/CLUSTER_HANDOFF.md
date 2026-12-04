@@ -23,8 +23,8 @@ cd qec-decoder-sim
 The next block checks `origin`, compares the fetched `main` tip with its
 remote readback, and pins the current committed revision in a detached
 sibling worktree. Keep the existing development checkout and any local
-edits there. Reusing a pinned worktree requires the same revision and clean
-tracked files.
+edits there. Reusing a pinned worktree requires the same revision. Local
+reproduction YAML edits can carry over between submissions from that worktree.
 
 ```bash
 qec_worktree=$(
@@ -50,8 +50,10 @@ qec_worktree=$(
   if [[ -e "$qec_pinned" ]]; then
     test "$(git -C "$qec_pinned" rev-parse --show-toplevel)" = "$qec_pinned"
     test "$(git -C "$qec_pinned" rev-parse HEAD)" = "$qec_frozen"
-    if [[ -n "$(git -C "$qec_pinned" status --porcelain=v1 --untracked-files=no)" ]]; then
-      printf 'Pinned worktree has tracked edits at %s\n' "$qec_pinned" >&2
+    qec_changes=$(git -C "$qec_pinned" status --porcelain=v1 --untracked-files=no -- \
+      . ':(exclude,glob)reproduction/**/*.yaml' ':(exclude,glob)reproduction/**/*.yml')
+    if [[ -n "$qec_changes" ]]; then
+      printf 'Pinned worktree has tracked release edits at %s\n' "$qec_pinned" >&2
       exit 1
     fi
   else
@@ -113,7 +115,9 @@ on shared storage under the reference caches used by the canonical YAMLs.
 Use the wheel receipt and the bootstrap log under `build/cluster/install.*/`
 to record the actual installed wheel SHA-256 for this installation. The
 PBS launcher checks the same receipt and emits installed and checkout
-identity in the job logs.
+identity in the job logs. Reproduction YAMLs can be edited in that checkout
+and submitted with the installed wheel. The dataset stores the resolved
+configuration and scientific identities used by the run.
 
 ## Submit a bounded compute-node pilot
 
@@ -266,12 +270,12 @@ prefixes. [Dataset usage](../dataset_adaptive/USAGE.md)
 ## Submit with a YAML path set in the PBS script
 
 From the prepared checkout root, make a local copy of the
-[submission script](../../../scripts/submit_cluster_simulation.sh).
+[submission script template](../../../scripts/submit_cluster_simulation_template.sh).
 The `cluster/` directory is Git-ignored.
 
 ```bash
 mkdir -p cluster logs
-cp -n scripts/submit_cluster_simulation.sh cluster/cluster_run_simulation.sh
+cp -n scripts/submit_cluster_simulation_template.sh cluster/cluster_run_simulation.sh
 ```
 
 Set `CONFIG_FILE` in the local script to the YAML path, either absolute or
@@ -327,9 +331,9 @@ intervals are nominal for sequentially stopped data. Keep the pilot label
 on a bounded comparison.
 
 Run the following on the cluster using the fixed pilot points above.
-Reference comparisons for Relay require the published decoder parameters
-and the matching detector view. The count verification commands above also
-work with tuned Relay parameters.
+The comparison accepts tuned Relay settings at matching reference conditions.
+The report records the actual decoder parameters and identifies variants that
+differ from the published recipe.
 
 ```bash
 qec_analysis() {

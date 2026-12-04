@@ -13,15 +13,13 @@ import yaml
 
 from qec_decoder_sim.benchmark.config import (
     CHROMOBIUS_STOCK,
-    COLOR_PROVIDER,
-    PAPER_PROVIDER,
     CircuitSpec,
     DecoderCase,
     _cases,
 )
 from qec_decoder_sim.benchmark.dataset.config import DatasetSpec
 
-from .references import FAMILIES, ROOT, Reference, load_reference, probability, source_entries
+from .references import FAMILIES, ROOT, Reference, load_reference, source_entries
 
 SEED = 20261203
 PILOT_SHOTS = 256
@@ -61,13 +59,19 @@ def canonical_spec(family: str, root: Path = ROOT) -> DatasetSpec:
     return DatasetSpec.from_yaml(canonical_config(family, root))
 
 
-def canonical_inventory(
-    family: str, root: Path = ROOT, *, require_full_coverage: bool = True
-) -> dict[ReferenceKey, CanonicalArm]:
-    """Validate configured arms and return the full pinned reference inventory."""
-    return _canonical_inventory(
-        family, canonical_spec(family, root), root, require_full_coverage=require_full_coverage
-    )
+def canonical_inventory(family: str, root: Path = ROOT) -> dict[ReferenceKey, CanonicalArm]:
+    """Read the pinned reference inventory independently of the simulation YAML."""
+    references = {row.key: row for row in load_reference(family, root)}
+    physical = defaultdict(list)
+    for row in references.values():
+        physical[row.key[:3]].append(row)
+    inventory = {}
+    for condition, rows in physical.items():
+        point = _reference_point(family, rows[0], root)
+        for case in _cases(_decoders(family, rows, stock_chromobius=True), None):
+            key = (*condition, case.decoder, case.mode)
+            inventory[key] = CanonicalArm(references[key], point, case)
+    return {key: inventory[key] for key in references}
 
 
 def _circuit(family: str, record: Reference, root: Path, extended: bool) -> dict:
@@ -141,49 +145,6 @@ def _reference_point(family: str, reference: Reference, root: Path) -> CircuitSp
     else:
         artifact = (root / family / "configs" / parameters.pop("path")).resolve()
     return CircuitSpec(recipe["provider"], parameters, recipe["provider_version"], artifact)
-
-
-def _canonical_inventory(
-    family: str, spec: DatasetSpec, root: Path, *, require_full_coverage: bool = True
-) -> dict[ReferenceKey, CanonicalArm]:
-    references = {row.key: row for row in load_reference(family, root)}
-    physical = defaultdict(list)
-    for row in references.values():
-        physical[row.key[:3]].append(row)
-    inventory = {}
-    for condition, rows in physical.items():
-        point = _reference_point(family, rows[0], root)
-        for case in _cases(_decoders(family, rows, stock_chromobius=True), None):
-            key = (*condition, case.decoder, case.mode)
-            inventory[key] = CanonicalArm(references[key], point, case)
-    configured = set()
-    provider = COLOR_PROVIDER if family == "color_code" else PAPER_PROVIDER
-    for point in spec.points:
-        if not isinstance(point, CircuitSpec) or point.provider != provider:
-            raise ValueError(f"Unexpected circuit provider in {family} canonical sweep")
-        condition = point.distance, point.rounds, probability(point.p)
-        for case in spec.cases:
-            key = (*condition, case.decoder, case.mode)
-            if key in configured:
-                raise ValueError(f"Duplicate canonical {family} arm {key}")
-            expected = inventory.get(key)
-            if expected is not None:
-                if point != expected.point:
-                    raise ValueError(
-                        f"Canonical point differs from the pinned {family} recipe at {condition}"
-                    )
-                if case != expected.case:
-                    raise ValueError(
-                        f"Canonical decoder differs from the pinned {family} recipe at {key}"
-                    )
-            configured.add(key)
-    missing = sorted(references.keys() - configured)
-    unexpected = sorted(configured - references.keys())
-    if (missing and require_full_coverage) or unexpected:
-        raise ValueError(
-            f"Canonical {family} coverage has missing arms {missing} and unexpected arms {unexpected}"
-        )
-    return {key: inventory[key] for key in references}
 
 
 def _legacy_recipe(
@@ -273,7 +234,7 @@ def build_plan(root: Path = ROOT, *, extended: bool = False) -> list[tuple[dict,
 
 def _canonical_summary(family: str, root: Path) -> dict:
     spec = canonical_spec(family, root)
-    inventory = _canonical_inventory(family, spec, root)
+    inventory = canonical_inventory(family, root)
     return {
         "family": family,
         "schema_version": spec.schema_version,
@@ -285,7 +246,7 @@ def _canonical_summary(family: str, root: Path) -> dict:
         "reference_arms": len(inventory),
         "primary_reference_arms": sum(arm.reference.primary for arm in inventory.values()),
         "policy": spec.policy.to_dict(),
-        "max_decoder_rows": len(inventory) * spec.policy.max_shots,
+        "max_decoder_rows": len(spec.points) * len(spec.cases) * spec.policy.max_shots,
     }
 
 

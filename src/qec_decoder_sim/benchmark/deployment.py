@@ -65,7 +65,10 @@ def _file_hash(path: Path) -> str:
 
 
 def _release_path(name: str) -> bool:
-    return name.startswith(_SOURCE_DIR) or Path(name).suffix in _RELEASE_SUFFIXES
+    suffix = Path(name).suffix
+    if name.startswith("reproduction/") and suffix in {".yaml", ".yml"}:
+        return False
+    return name.startswith(_SOURCE_DIR) or suffix in _RELEASE_SUFFIXES
 
 
 def checkout_identity(checkout: Path) -> tuple[str, dict[str, str]]:
@@ -269,7 +272,10 @@ def verify(checkout: Path, prefix: Path) -> str:
     saved = json.loads(path.read_text(encoding="utf-8"))
     if saved.get("schema_version") != 1:
         raise ValueError(f"unknown cluster install receipt version in {path}")
-    previous = saved["checkout_files"]
+    # Older receipts included the editable reproduction YAML files.
+    previous = {
+        name: digest for name, digest in saved["checkout_files"].items() if _release_path(name)
+    }
     if previous != source:
         difference = sorted(
             k for k in previous.keys() | source.keys() if previous.get(k) != source.get(k)
