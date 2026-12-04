@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-#PBS -N qec_sim_local
-#PBS -l select=1:ncpus=8
-#PBS -l walltime=24:00:00
-#PBS -o logs/qec_simulation_local.o
-#PBS -e logs/qec_simulation_local.e
+#PBS -N qec-sim-test
+#PBS -l select=1:ncpus=96:host=CPUcluster040
+#PBS -o logs/qec-sim-test.o
+#PBS -e logs/qec-sim-test.e
 
+cd "$PBS_O_WORKDIR"
 set -euo pipefail
+
+ulimit -s unlimited
+
+# Activate environment if needed
+CONDA_ENV="qec-decoder-sim"
+source activate ${CONDA_ENV}
+
 
 # Set the experiment YAML relative to the repository root or use an absolute path.
 export CONFIG_FILE='reproduction/surface_code/configs/pilot.yaml'
