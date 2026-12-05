@@ -1,5 +1,8 @@
 # Prepare and submit campaigns on a shell-only PBS login node
 
+For the shared container virtual environment and ordinary qsub, see the
+[Apptainer workflow](APPTAINER.md).
+
 Create a research project directory on storage visible to both login and
 compute nodes. Put a schema-4 campaign YAML and a PBS runtime YAML in the
 project. Set the runtime's `scheduler.environment` to the chosen Python

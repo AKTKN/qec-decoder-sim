@@ -1,0 +1,14 @@
+# PBS allocation: select=1:ncpus=96:mem=350gb
+schema_version: 1
+execution:
+  cpus: 96
+  memory_limit: 350GiB
+  tuning: auto
+storage:
+  path: results/apptainer
+  scratch: auto
+  checkpoint: auto
+logging:
+  level: summary
+scheduler:
+  kind: local

@@ -44,7 +44,7 @@ decoders:
       input_dem: decomposed
 execution:
   cpus: 8
-  memory_limit: auto
+  memory_limit: 8GiB
 storage:
   path: ../outputs/surface_code_pilot
   format: parquet

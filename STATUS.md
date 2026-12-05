@@ -236,3 +236,18 @@ a scheduler fixture. The instrumented and retired IDs retain their existing
 migration and archived-environment contracts.
 [Install and run](docs/development/extended_decoders/beamsearch-stock.md) ·
 [Verification record](docs/development/extended_decoders/beamsearch-stock-verification.md)
+
+## Direct PBS Apptainer migration
+
+The direct PBS Apptainer helper, allocation-matched runtime profiles and
+legacy YAML runner are now part of the tracked source. The package payload
+and historical Conda entry points retain their existing behavior.
+
+The local deployment, adapter and runtime regression group passed 82 tests;
+the wheel built from the integration staged tree imported from an isolated
+environment outside the source checkout. The migration deployment manifest
+was checked on CPUcluster-PRISM. The existing legacy-YAML launch checkout
+stays pinned to the installed wheel receipt at `0d80951699fe`. Before using
+the legacy YAML runner from the new main, record and verify the deployment
+against its expanded executable inventory on an allocated compute node.
+See the [direct PBS Apptainer runbook](docs/development/package_first/APPTAINER.md).

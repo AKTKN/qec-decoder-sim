@@ -1,5 +1,8 @@
 # Install the simulator and selected decoders
 
+For the shared container virtual environment and ordinary qsub, see the
+[Apptainer workflow](APPTAINER.md).
+
 Use a user-owned environment with a compatible Python on the host that will
 run the jobs. The tested combination is CPython 3.12.16 on Linux x86-64 with
 glibc 2.35. If the login node cannot run Python, use the compute environment

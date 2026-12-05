@@ -287,16 +287,33 @@ def test_launcher_fake_qsub_passes_args_env_and_exit_code(fake_cluster, selector
     assert "345.mock" in completed.stdout and config in completed.stdout
 
 
-def test_submission_script_selects_yaml_without_qsub_options(fake_cluster):
+def test_submission_template_uses_container_and_matches_legacy_pilot(fake_cluster, tmp_path):
     env, _ = fake_cluster
     workdir = Path(env["PBS_O_WORKDIR"])
     config = "reproduction/surface_code/configs/pilot.yaml"
     (workdir / config).parent.mkdir(parents=True)
     (workdir / config).write_text("execution:\n  cpus: 8\n", encoding="utf-8")
     (workdir / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
+    helper = tmp_path / "container launcher"
+    _executable(
+        helper,
+        r"""
+        #!/usr/bin/env bash
+        set -eu
+        if [[ $1 == --pbs-allocation ]]; then
+            printf '8 8589934592\n'
+            exit
+        fi
+        printf '%s\n' "$@" > "$FAKE_TRACE"
+        printf '%s\n' "$$" >> "$FAKE_TRACE"
+        exit 130
+        """,
+    )
+    env["QEC_EXEC"] = str(helper)
+    template = ROOT / "scripts/submit_cluster_simulation_template.sh"
 
     completed = subprocess.run(
-        ["qsub", str(ROOT / "scripts/submit_cluster_simulation_template.sh")],
+        ["qsub", str(template)],
         check=False,
         env=env,
         text=True,
@@ -304,14 +321,15 @@ def test_submission_script_selects_yaml_without_qsub_options(fake_cluster):
         timeout=10,
     )
 
-    assert completed.returncode == 0, completed.stderr
-    trace = [json.loads(line) for line in Path(env["FAKE_TRACE"]).read_text().splitlines()]
-    check, run = trace
-    assert check["args"] == ["verify", "--checkout", str(workdir), "--log-identity"]
-    assert run["args"] == ["run", config, "--revision", "a" * 40]
-    assert run["pid"] == int(Path(env["FAKE_JOB_PID"]).read_text())
-    for key in ("FAKE_WRAPPER_ACTIVATION", "FAKE_ACTIVATION"):
-        assert Path(env[key]).read_text().splitlines() == ["qec-decoder-sim"]
+    assert completed.returncode == 130, completed.stderr
+    assert "ncpus=8:mem=8gb" in template.read_text()
+    assert Path(env["FAKE_TRACE"]).read_text().splitlines() == [
+        "python", "-I", str(workdir / "scripts/cluster/container_deployment.py"),
+        "run", "--checkout", str(workdir), "--cpus", "8", "--memory-bytes", "8589934592",
+        "--", config, Path(env["FAKE_JOB_PID"]).read_text().strip(),
+    ]
+    assert not Path(env["FAKE_ACTIVATION"]).exists()
+    assert not Path(env["FAKE_FORBIDDEN"]).exists()
 
 
 @pytest.mark.parametrize(
