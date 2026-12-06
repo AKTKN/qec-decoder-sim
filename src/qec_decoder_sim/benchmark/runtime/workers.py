@@ -18,6 +18,7 @@ from threadpoolctl import threadpool_limits
 
 from ..models import DecoderDescriptor
 from ..serial import PointExecutor, PointPlan, TaskResult
+from .memory import MemoryPressureError, MemoryWatch
 from .resources import RuntimePlan
 from .tuning import MicrobatchCalibrator, TaskSizer
 
@@ -69,6 +70,7 @@ class _Worker:
         cache_bytes: int,
         expected_descriptors: dict[str, DecoderDescriptor] | None,
         expected_sampler: dict | None,
+        ready=None,
     ) -> None:
         if plan.sample_set_id != parent_sample_set:
             raise RuntimeError("worker sampling identity differs from the coordinator")
@@ -78,6 +80,7 @@ class _Worker:
         self._expected_sampler = expected_sampler
         self._package_origin = os.path.realpath(sys.modules["qec_decoder_sim"].__file__)
         self._executor: PointExecutor | None = None
+        self._ready = ready
 
     def evaluate(self, work: _Work) -> _Report:
         setup_seconds = 0.0
@@ -93,6 +96,9 @@ class _Worker:
                 cache_bytes=self._cache_bytes,
                 expected_descriptors=self._expected_descriptors,
             )
+            if self._ready is not None:
+                with self._ready.get_lock():
+                    self._ready.value += 1
             setup_seconds = perf_counter() - before_setup
         start = perf_counter()
         result = self._executor.evaluate(
@@ -119,11 +125,12 @@ def _initialize_worker(
     cache_bytes: int,
     expected_descriptors: dict[str, DecoderDescriptor] | None,
     expected_sampler: dict | None,
+    ready=None,
 ) -> None:
     global _WORKER, _THREAD_LIMIT
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     _THREAD_LIMIT = threadpool_limits(limits=1)
-    _WORKER = _Worker(plan, parent_sample_set, cache_bytes, expected_descriptors, expected_sampler)
+    _WORKER = _Worker(plan, parent_sample_set, cache_bytes, expected_descriptors, expected_sampler, ready)
 
 
 def _evaluate_in_worker(work: _Work) -> _Report:
@@ -414,12 +421,24 @@ class _Schedule:
         )
 
 
-def _run_pool(executor: ProcessPoolExecutor, schedule: _Schedule) -> BrokenProcessPool | None:
+_MODEL_STARTUP_BATCH = 8
+
+
+def _check_pool(watch: MemoryWatch | None, ready, in_flight: int) -> bool:
+    if watch is None:
+        return True
+    watch.check()
+    return in_flight < ready.value + _MODEL_STARTUP_BATCH
+
+
+def _run_pool(
+    executor: ProcessPoolExecutor, schedule: _Schedule, watch: MemoryWatch | None, ready
+) -> BrokenProcessPool | None:
     active: dict[Future[_Report], _Work] = {}
     reserved = 0
     broken: BrokenProcessPool | None = None
     while True:
-        while broken is None:
+        while broken is None and _check_pool(watch, ready, len(active)):
             work = schedule.take(reserved, len(active))
             if work is None:
                 break
@@ -436,7 +455,11 @@ def _run_pool(executor: ProcessPoolExecutor, schedule: _Schedule) -> BrokenProce
         if not active:
             return broken
 
-        done, not_done = wait(active, return_when=FIRST_COMPLETED)
+        done, not_done = wait(
+            active, return_when=FIRST_COMPLETED, timeout=watch.interval if watch else None
+        )
+        if watch is not None:
+            watch.check()
         del not_done
         while done:
             future = done.pop()
@@ -455,7 +478,7 @@ def _run_pool(executor: ProcessPoolExecutor, schedule: _Schedule) -> BrokenProce
 
 
 def _run_ordered_pool(
-    executor: ProcessPoolExecutor, schedule: _Schedule
+    executor: ProcessPoolExecutor, schedule: _Schedule, watch: MemoryWatch | None, ready
 ) -> BrokenProcessPool | None:
     # Finished successors stay charged in their futures while the oldest task
     # is delayed. Delivery can never fill a decision prefix across a failed gap.
@@ -464,7 +487,7 @@ def _run_ordered_pool(
     broken: BrokenProcessPool | None = None
     failed_submit = None
     while True:
-        while broken is None:
+        while broken is None and _check_pool(watch, ready, len(active)):
             work = schedule.take(reserved, len(active))
             if work is None:
                 break
@@ -483,11 +506,17 @@ def _run_ordered_pool(
                 schedule.retries.appendleft(failed_submit)
             return broken
 
-        future, work = active.popleft()
+        future, work = active[0]
         wait_started = perf_counter()
+        if watch is not None:
+            done, _ = wait((future,), timeout=watch.interval)
+            watch.check()
+            if not done:
+                continue
         try:
             report = future.result()
         except BrokenProcessPool as error:
+            active.popleft()
             # Successful reports past the failed task cannot be admitted. Replay
             # all unadmitted ranges in their original order in the fresh pool.
             replay = [work, *(item for _, item in active)]
@@ -496,6 +525,9 @@ def _run_ordered_pool(
             schedule.retries.extendleft(reversed(replay))
             _discard_after_gap(schedule, active, reserved - work.reserved_bytes)
             return error
+        if watch is not None:
+            watch.check()
+        active.popleft()
         schedule.deliver(
             work,
             report,
@@ -565,20 +597,42 @@ def execute_point(
                 schedule.deliver(work, worker.evaluate(work), work.reserved_bytes, 1)
         return
 
+    watch = MemoryWatch(policy.memory_stop_bytes) if policy.memory_stop_bytes is not None else None
+    context = mp.get_context("spawn")
     try:
         for attempt in range(2):
+            ready = context.Value("i", 0) if watch is not None else None
             with ProcessPoolExecutor(
                 max_workers=policy.workers,
-                mp_context=mp.get_context("spawn"),
+                mp_context=context,
                 initializer=_initialize_worker,
-                initargs=initargs,
+                initargs=(*initargs, ready),
             ) as executor:
                 run_pool = _run_ordered_pool if ordered else _run_pool
-                failed = run_pool(executor, schedule)
+                try:
+                    failed = run_pool(executor, schedule, watch, ready)
+                except MemoryPressureError:
+                    # Python 3.10–3.13 have no public immediate pool shutdown.
+                    # Kill only this pool's workers, then join through its context.
+                    processes = tuple(executor._processes.values())
+                    descendants = []
+                    for process in processes:
+                        try:
+                            descendants.extend(psutil.Process(process.pid).children(recursive=True))
+                        except psutil.NoSuchProcess:
+                            continue
+                    for process in (*processes, *descendants):
+                        try:
+                            process.kill()
+                        except (ProcessLookupError, psutil.NoSuchProcess):
+                            continue
+                    raise
                 if failed is None:
                     schedule.event("pool_drained")
             if failed is None or schedule.stopping():
                 return
+            if watch is not None:
+                raise RuntimeError("Measured-admission worker pool failed; resume from committed progress") from failed
             if attempt:
                 raise RuntimeError("benchmark worker pool died after one restart") from failed
             schedule.event("worker_restart", retry_ranges=len(schedule.retries))

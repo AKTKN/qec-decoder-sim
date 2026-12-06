@@ -15,6 +15,7 @@ from threadpoolctl import threadpool_limits
 
 from ..api import _MIB, _durable_mkdir, _existing_parent, _filesystem
 from ..runtime import execute_point
+from ..runtime.memory import MemoryPressureError
 from ..runtime.observations import RuntimeRecorder
 from ..runtime.resources import ResourceSnapshot, discover_resources
 from ..statistics import stopping_decision
@@ -380,7 +381,12 @@ def _run_point(
     point = prepared.identity.point
     labels = {"distance": point.get("distance"), "p": point.get("p"), "point_store_id": point_id}
     recorder = RuntimeRecorder(path, spec.logging, on_progress, summary_notify=on_summary)
-    recorder({"event": "point_start", **labels, **job, "already_complete": not active})
+    memory_pressure = None
+    measured_plan = (
+        {"workers": runtime.workers, "cpus": runtime.cpus, "memory_stop_bytes": runtime.memory_stop_bytes}
+        if runtime.memory_stop_bytes is not None else {}
+    )
+    recorder({"event": "point_start", **labels, **job, **measured_plan, "already_complete": not active})
 
     if active and not stop():
         mapping = {alias: prepared.cases[alias].decoder_case_id for alias in active}
@@ -411,6 +417,8 @@ def _run_point(
                 active_case=admission.active,
                 expected_sampler=prepared.identity.sampler_fingerprint,
             )
+        except MemoryPressureError as error:
+            memory_pressure = error
         finally:
             if not store.tainted:
                 generation = store.progress["generation"]
@@ -424,7 +432,7 @@ def _run_point(
                         "writer_peak_buffered_bytes": store.peak_buffered_bytes,
                     }
                 )
-        if spec.storage.compaction is not False and not stop():
+        if spec.storage.compaction is not False and not stop() and memory_pressure is None:
             store.compact(min_segments=2 if spec.storage.compaction else 4)
         observations = recorder.summary(
             store.progress, store.progress.get("runtime", {}).get("observations")
@@ -437,6 +445,7 @@ def _run_point(
                 "observations": observations,
                 "writer_peak_buffered_bytes": store.peak_buffered_bytes,
                 **job,
+                **({"memory_stop": str(memory_pressure)} if memory_pressure else {}),
             }
         )
 
@@ -450,6 +459,8 @@ def _run_point(
     if before != store.progress["generation"] or _summary_is_stale(path, store.progress):
         _write_summary(path, store)
     recorder({"event": "point_end", **labels, **asdict(outcome)})
+    if memory_pressure is not None:
+        raise memory_pressure
     return outcome
 
 

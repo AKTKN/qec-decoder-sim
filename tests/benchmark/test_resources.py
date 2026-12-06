@@ -320,3 +320,20 @@ def test_explicit_ipc_and_in_flight_limits_are_independent():
             ExecutionSpec(tuning=ExecutionTuning(ipc_buffer_bytes=4096)),
             task_profiles=CASES, snapshot=MACHINE,
         )
+
+
+def test_measured_admission_uses_cpu_budget_with_bounded_buffers():
+    snapshot = ResourceSnapshot(96, 350 * GIB)
+    case = replace(MATCHING, model_bytes=59 * GIB)
+    estimated = plan_resources(ExecutionSpec(), task_profiles=(case,), snapshot=snapshot)
+    measured = plan_resources(
+        ExecutionSpec(tuning=ExecutionTuning(worker_admission="measured")),
+        task_profiles=(case,),
+        snapshot=snapshot,
+    )
+    assert estimated.workers == 5
+    assert "memory_stop_bytes" not in estimated.to_dict()
+    assert measured.workers == 95
+    assert measured.memory_stop_bytes == 350 * GIB * 95 // 100
+    assert measured.ipc_target_slots >= measured.workers
+    assert measured.result_bytes == 350 * GIB // 8

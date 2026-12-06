@@ -296,6 +296,7 @@ class ExecutionTuning:
     max_in_flight_tasks: int | None = None
     ipc_buffer_bytes: int | None = None
     native_workspace_bytes: int | None = None
+    worker_admission: str = "estimated"
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,6 +304,12 @@ class ExecutionSpec:
     cpus: int | None = None
     memory_limit: int | None = None
     tuning: ExecutionTuning = ExecutionTuning()
+
+    def to_dict(self) -> dict:
+        value = asdict(self)
+        if self.tuning.worker_admission == "estimated":
+            value["tuning"].pop("worker_admission")
+        return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -444,7 +451,7 @@ class ExperimentSpec:
         result = {
             **self.scientific_spec,
             "name": self.name,
-            "execution": asdict(self.execution),
+            "execution": self.execution.to_dict(),
             "storage": _plain(asdict(self.storage)),
         }
         if self.logging is not None:
@@ -782,9 +789,12 @@ def _execution(value: Any) -> ExecutionSpec:
     execution = _mapping(value, "execution", optional=("cpus", "memory_limit", "tuning"))
     fields = (
         "task_shots", "decoder_microbatch_shots", "max_in_flight_tasks", "ipc_buffer_bytes",
-        "native_workspace_bytes",
+        "native_workspace_bytes", "worker_admission",
     )
     tuning = _mapping(execution.get("tuning", {}), "execution.tuning", optional=fields)
+    worker_admission = tuning.get("worker_admission", "estimated")
+    if worker_admission not in ("estimated", "measured"):
+        raise ValueError("execution.tuning.worker_admission must be estimated or measured")
     return ExecutionSpec(
         cpus=_auto(execution, "cpus", "execution", _int),
         memory_limit=_auto(execution, "memory_limit", "execution", _bytes),
@@ -795,6 +805,7 @@ def _execution(value: Any) -> ExecutionSpec:
             ),
             max_in_flight_tasks=_auto(tuning, "max_in_flight_tasks", "execution.tuning", _int),
             ipc_buffer_bytes=_auto(tuning, "ipc_buffer_bytes", "execution.tuning", _bytes),
+            worker_admission=worker_admission,
             native_workspace_bytes=(
                 None if tuning.get("native_workspace_bytes") is None
                 else _auto(tuning, "native_workspace_bytes", "execution.tuning", _bytes)

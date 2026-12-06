@@ -323,6 +323,7 @@ class RuntimePlan:
     task_profiles: tuple[CaseResources, ...]
     reasons: tuple[str, ...]
     requested_ipc_buffer_bytes: int | None = None
+    memory_stop_bytes: int | None = None
 
     @property
     def ipc_target_slots(self) -> int:
@@ -355,8 +356,11 @@ class RuntimePlan:
         """Serialize the resource plan and its full-roster task capacities."""
         cases = tuple(case.case_id for case in self.task_profiles)
         slots = self.ipc_target_slots
+        record = asdict(self)
+        if self.memory_stop_bytes is None:
+            record.pop("memory_stop_bytes")
         return {
-            **asdict(self),
+            **record,
             "ipc_target_slots": slots,
             "task_capacity_shots": self.result_capacity_shots(cases),
             "writer_task_capacity_shots": _writer_capacity_shots(
@@ -475,9 +479,23 @@ def plan_resources(
     nominal_ipc = memory // 8
     serial_model_bytes = model_bytes + _CACHE_PER_WORKER
     minimum_worker_bytes = worker_model_bytes + increment
-    for workers in range(min(cpus - 1, available // minimum_worker_bytes), -1, -1):
+    admission = execution.tuning.worker_admission
+    if admission not in ("estimated", "measured"):
+        raise ValueError("execution.tuning.worker_admission must be estimated or measured")
+    measured = admission == "measured"
+    if measured and (cpus < 2 or (snapshot.memory_is_fallback and execution.memory_limit is None)):
+        raise ValueError("Measured worker admission requires at least two CPUs and a known memory budget")
+    worker_counts = (
+        (cpus - 1,) if measured else range(min(cpus - 1, available // minimum_worker_bytes), -1, -1)
+    )
+    for workers in worker_counts:
         max_in_flight = requested_slots or max(1, 2 * workers)
-        mandatory = workers * minimum_worker_bytes if workers else serial_model_bytes + increment
+        if measured:
+            # Keep one model's startup budget and the normal bounded result queue.
+            # Oversubscription of model estimates is covered by the live RSS guard.
+            mandatory = minimum_worker_bytes
+        else:
+            mandatory = workers * minimum_worker_bytes if workers else serial_model_bytes + increment
         remaining_for_ipc = available - mandatory
         if requested_ipc is None:
             minimum_slots = min(max_in_flight, max(1, workers))
@@ -509,7 +527,9 @@ def plan_resources(
         )
 
     worker_memory = available - result_bytes
-    if workers:
+    if measured:
+        scratch_limit = worker_memory - worker_model_bytes
+    elif workers:
         scratch_limit = worker_memory // workers - worker_model_bytes
     else:
         scratch_limit = worker_memory - serial_model_bytes
@@ -529,9 +549,11 @@ def plan_resources(
 
     reasons = [
         "CPU budget includes one coordinator" if workers else "Decoder runs in the coordinator",
-        "Worker count limited by available memory"
-        if workers < cpus - 1
-        else "Worker count fits the CPU allocation",
+        (
+            "CPU-sized worker pool with a live process-tree RSS stop at 95% of memory budget"
+            if measured else "Worker count limited by available memory"
+            if workers < cpus - 1 else "Worker count fits the CPU allocation"
+        ),
         "Memory reserves include a ten percent headroom and writer encoding",
     ]
     if snapshot.memory_is_fallback and execution.memory_limit is None:
@@ -563,4 +585,5 @@ def plan_resources(
         task_profiles,
         tuple(reasons),
         requested_ipc,
+        memory * 95 // 100 if measured else None,
     )

@@ -251,3 +251,14 @@ stays pinned to the installed wheel receipt at `0d80951699fe`. Before using
 the legacy YAML runner from the new main, record and verify the deployment
 against its expanded executable inventory on an allocated compute node.
 See the [direct PBS Apptainer runbook](docs/development/package_first/APPTAINER.md).
+
+
+## Measured worker admission
+
+A dedicated runtime can use `execution.tuning.worker_admission: measured`
+to size the worker pool from its CPU allocation. Model startup is staggered,
+result buffering stays bounded, and reaching 95% of the memory budget in
+sampled process-tree RSS stops workers and preserves the committed prefix.
+The historical source compatibility inventory includes this exact
+runtime-only transition. The local regression suite passed 91 tests,
+including native continuation after the new memory stop.

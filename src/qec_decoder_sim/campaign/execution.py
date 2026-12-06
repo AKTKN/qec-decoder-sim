@@ -211,7 +211,7 @@ def _execution_receipt(plan, runtime, context, allocation, selected, outcomes, i
         "requested_scratch": str(runtime.storage.scratch_directory)
         if runtime.storage.scratch_directory
         else None,
-        "requested_execution": asdict(runtime.execution),
+        "requested_execution": runtime.execution.to_dict(),
         "selected_shards": [point["point_store_id"] for point in selected],
         "outcomes": [asdict(outcome) for outcome in outcomes],
         "interrupted": interrupted,

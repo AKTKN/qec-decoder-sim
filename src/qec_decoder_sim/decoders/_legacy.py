@@ -49,7 +49,7 @@ _MOVED = {
 }
 _AUDITED_CURRENT = {
     "benchmark/adapters/__init__.py": "1f5aead4df51087f0a67c7370eeb50e0d3852caf3cc6e3719b19a9f1d5cb309a",
-    "benchmark/config.py": "8df9a69cadfc73117436dcc84fddc9d541435f34b79622fbf990ea241dae64e1",
+    "benchmark/config.py": "99a03f3f75c75ea0899ef44340c3ed07c713ec1d9b7ac0397240f3f31b03cfc8",
     "benchmark/models.py": "0c8d6de24b6a8fba38f44ba5664cf0046db360a95dc522034ad7a91a174ec116",
     "decoder_api/__init__.py": "50898b96a323839f72ee0c3e23c2e6f2453f866293e251ce992860f5ad44fc9f",
     "decoder_api/_parameters.py": "22132205c6722ab24d19906e0be2e53273013f0408c85d3105e90c2fb1725963",

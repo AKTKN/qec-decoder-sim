@@ -1,5 +1,6 @@
 """Prepared campaign relocation, continuation and scheduler behavior."""
 
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -181,3 +182,48 @@ def test_pbs_auto_memory_respects_discovery_without_qstat(tmp_path):
     adjusted = _execution(profile, discovered)
     assert adjusted.memory_limit == fallback_bytes
     assert adjusted.cpus == 1
+
+
+def test_measured_memory_stop_preserves_prefix_for_native_resume(tmp_path, monkeypatch):
+    from qec_decoder_sim.benchmark.runtime.memory import MemoryPressureError, MemoryWatch
+
+    cpus = discover_resources().cpu_limit
+    if cpus < 2:
+        pytest.skip("requires two CPUs for a spawn worker")
+    plan = prepare_campaign(_experiment(), output=tmp_path / "lock.json", offline=True)
+    path = tmp_path / "runtime.yaml"
+    legacy = _runtime(path)
+    prefix = run_campaign(plan, runtime=legacy, max_shots=129)
+    assert prefix.decoder_rows == 129
+    old_rows = _scientific_rows(prefix.path)
+
+    spec = yaml.safe_load(path.read_text())
+    spec["execution"] = {
+        "cpus": 2,
+        "memory_limit": "1GiB",
+        "tuning": {"worker_admission": "measured", "task_shots": 64},
+    }
+    path.write_text(yaml.safe_dump(spec))
+    runtime = load_runtime_profile(path)
+    calls = []
+
+    def trigger_after_submit(watch):
+        calls.append(1)
+        if watch.parent.children(recursive=True):
+            raise MemoryPressureError(watch.threshold_bytes, watch.threshold_bytes)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(MemoryWatch, "check", trigger_after_submit)
+        with pytest.raises(MemoryPressureError, match="resume from committed progress"):
+            run_campaign(plan, runtime=runtime)
+    assert calls
+    [point] = (prefix.path / "points").iterdir()
+    assert "memory_stop" in json.loads((point / "summary.json").read_text())["runtime"]
+    assert open_dataset(prefix.path).verify().column("shots").to_pylist() == [129]
+
+    resumed = run_campaign(plan, runtime=runtime)
+    assert resumed.complete and resumed.decoder_rows == 259
+    assert resumed.dataset_id == prefix.dataset_id
+    for before, after in zip(old_rows, _scientific_rows(resumed.path), strict=True):
+        np.testing.assert_array_equal(before, after[:129])
+    assert open_dataset(resumed.path).verify().column("shots").to_pylist() == [259]

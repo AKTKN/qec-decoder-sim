@@ -147,3 +147,20 @@ workflows keep their Python/Conda executables and `scheduler.kind: pbs`
 profiles. The manual helper does not transport a PBS runtime's allocation
 metadata. Use the direct templates with the local profiles for Apptainer.
 [Generated PBS workflows](PBS.md)
+
+
+## Measured worker admission
+
+For a dedicated allocation with validated worker memory, set
+`execution.tuning.worker_admission: measured` and an explicit
+`execution.memory_limit` in the runtime profile. With 96 CPUs the plan starts
+up to 95 worker processes and reserves one CPU for the coordinator. It limits
+concurrent model startup and still bounds writer and IPC buffers. The default
+`estimated` mode retains estimate-based worker admission.
+
+The coordinator polls the RSS sum of its process tree. When the sample reaches
+95% of the effective memory budget, it stops the pool and commits the available
+complete decision prefix before exiting with an error. Use the same compatible
+lock and dataset to resume. The guard samples memory, so a rapid allocation
+between samples can still be interrupted by the kernel or PBS. Do not use an
+unbounded or shared host allocation for this mode.

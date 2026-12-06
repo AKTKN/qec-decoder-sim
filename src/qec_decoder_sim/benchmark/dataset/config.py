@@ -259,7 +259,7 @@ class DatasetSpec:
             "points": [point.to_dict() for point in self.points],
             "cases": [case.to_dict() for case in self.cases],
             "sampling": {**sampling, **self.policy.to_dict()},
-            "execution": {**asdict(self.execution), "logging": asdict(self.logging)},
+            "execution": {**self.execution.to_dict(), "logging": asdict(self.logging)},
             "storage": _plain(asdict(self.storage)),
             "analysis": {**asdict(self.analysis), "id": self.analysis.id},
         }
